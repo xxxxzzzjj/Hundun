@@ -2082,6 +2082,7 @@ async function editPlayer(p) {
     ? `<img src="${escapeHtml(avatar)}" style="width:24vw;height:24vw;max-width:96px;max-height:96px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,.2);">`
     : `<div style="width:24vw;height:24vw;border-radius:6px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:3vw;">无头像</div>`;
   // 关键修复：显示打工状态（用户要求：在 DM/门派下面一行展示"玩家 - 工作名字 - 打工中"）
+  const baseValue = (key, fallback = 0) => (Number(p[key] ?? fallback) || 0) - (Number(p['passive_' + key]) || 0);
   const workingHtml = p.is_working
     ? `<div style="font-size:2.8vw;color:rgba(255,255,255,.4);margin-top:.5vw;">打工：<span style="color:#ffd700;font-weight:bold;">${escapeHtml(p.job_name || '（工作中）')}</span> <span style="background:#2ee84e;color:#000;padding:.5vw 1.4vw;border-radius:999px;font-size:2.4vw;font-weight:bold;margin-left:1vw;">🛠️ 打工中</span></div>`
     : `<div style="font-size:2.8vw;color:rgba(255,255,255,.3);margin-top:.5vw;">打工：<span style="color:rgba(255,255,255,.4);">空闲</span></div>`;
@@ -2107,28 +2108,29 @@ async function editPlayer(p) {
     <div style="font-size:2.4vw;color:rgba(255,255,255,.35);margin-top:-1vw;margin-bottom:2vw;">
       💡 上方输入框是「后台自定义门派名」，留空时玩家面板显示 <span style="font-family:monospace;color:#0ff;">${escapeHtml(p.sect||'（无门派）')}</span>（来自门派绑定）。填了之后强制显示这个字符串；解绑门派后仍保留覆盖。
     </div>
-    <div class="form-row"><div><label>等级</label><input id="m_lv" type="number" min="1" value="${p.lv||1}"></div>
-      <div><label>玄币</label><input id="m_gold" type="number" value="${p.gold||0}"></div></div>
-    <div class="form-row"><div><label>🗺️ 寻宝次数余额</label><input id="m_treasure_count" type="number" min="0" value="${p.treasure_count||0}"></div>
+    <div class="muted" style="font-size:2.6vw;margin-bottom:1vw;">以下数值按基础值编辑，被动增益会另行结算。</div>
+    <div class="form-row"><div><label>等级</label><input id="m_lv" type="number" min="1" value="${baseValue('lv', 1)}"></div>
+      <div><label>玄币</label><input id="m_gold" type="number" value="${baseValue('gold')}"></div></div>
+    <div class="form-row"><div><label>🗺️ 寻宝次数余额</label><input id="m_treasure_count" type="number" min="0" value="${baseValue('treasure_count')}"></div>
       <div><label>（每日上限在"寻宝" tab 设置）</label><div style="font-size:2.6vw;color:rgba(255,255,255,.4);padding:1.5vw 0;">全局每日上限可加次数</div></div></div>
     <div style="font-size:2.4vw;color:rgba(255,255,255,.4);margin-bottom:1vw;">💡 修改寻宝次数后自动刷新到今天；每天首次访问按每日上限重置，admin 加的额外次数保留</div>
-    <div class="form-row"><div><label>健康</label><input id="m_health" type="number" value="${p.health||100}"></div>
-      <div><label>欠款</label><input id="m_debt" type="number" value="${p.debt||0}"></div></div>
+    <div class="form-row"><div><label>健康</label><input id="m_health" type="number" value="${baseValue('health', 100)}"></div>
+      <div><label>欠款</label><input id="m_debt" type="number" value="${baseValue('debt')}"></div></div>
     <div class="form-row"><div><label>位置 ID</label><input id="m_place" placeholder="如 place1" value="${escapeHtml(p.place_id||'')}"></div>
-      <div><label>蓝条（精神蓝条：决斗/技能消耗）</label><input id="m_stock" type="number" value="${p.stock||0}"></div></div>
+      <div><label>蓝条（精神蓝条：决斗/技能消耗）</label><input id="m_stock" type="number" value="${baseValue('stock')}"></div></div>
     <!-- 基础属性 3 列：精神 / 感知 / 体魄（按用户要求排序） -->
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr;">
-      <div><label>🧠 精神</label><input id="m_spirit" type="number" value="${p.spirit||0}"></div>
-      <div><label>👁️ 感知</label><input id="m_sense" type="number" value="${p.sense||0}"></div>
-      <div><label>💪 体魄</label><input id="m_body" type="number" value="${p.body||0}"></div>
+      <div><label>🧠 精神</label><input id="m_spirit" type="number" value="${baseValue('spirit')}"></div>
+      <div><label>👁️ 感知</label><input id="m_sense" type="number" value="${baseValue('sense')}"></div>
+      <div><label>💪 体魄</label><input id="m_body" type="number" value="${baseValue('body')}"></div>
     </div>
     <!-- 扩展属性 4 列：敏捷 / 魅力 / 血脉 / 悟性（按用户要求排序 -->
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr;">
-      <div><label>⚡ 敏捷</label><input id="m_agile" type="number" value="${p.agile||0}"></div>
-      <div><label>✨ 魅力</label><input id="m_charm" type="number" value="${p.charm||0}"></div>
-      <div><label>🩸 血脉</label><input id="m_blood" type="number" value="${p.blood||0}"></div>
-      <div><label>🔮 悟性</label><input id="m_wisdom" type="number" value="${p.wisdom||0}"></div>
-        <div><label>📜 觉悟</label><input id="m_enlighten" type="number" value="${p.enlighten||0}"></div>
+      <div><label>⚡ 敏捷</label><input id="m_agile" type="number" value="${baseValue('agile')}"></div>
+      <div><label>✨ 魅力</label><input id="m_charm" type="number" value="${baseValue('charm')}"></div>
+      <div><label>🩸 血脉</label><input id="m_blood" type="number" value="${baseValue('blood')}"></div>
+      <div><label>🔮 悟性</label><input id="m_wisdom" type="number" value="${baseValue('wisdom')}"></div>
+        <div><label>📜 觉悟</label><input id="m_enlighten" type="number" value="${baseValue('enlighten')}"></div>
     </div>
     <!-- 关键修复：默认开启"绑定上限值"勾选（cap_bound=1）—— 玩家属性超过 *_cap 时不再无限增长 -->
     <div class="form-row"><div>
@@ -2148,7 +2150,12 @@ async function editPlayer(p) {
     </div></div>
   `, async () => {
     const fields = {};
-    const v = id => { const el = $(id); if (el && el.value !== '') return parseInt(el.value); return undefined; };
+    const v = id => {
+      const el = $(id);
+      if (!el || el.value === '' || el.value === el.defaultValue) return undefined;
+      const value = Number(el.value);
+      return Number.isFinite(value) ? value : undefined;
+    };
     const n = $("m_name").value.trim(); if (n) fields.name = n;
     // 门派自定义覆盖（永远发，空串 = 清空覆盖回到绑定门派）
     fields.sect_override = $("m_sect").value.trim();
@@ -2184,7 +2191,7 @@ async function editPlayer(p) {
     const capBoundEl = $("m_cap_bound");
     if (capBoundEl) fields.cap_bound = capBoundEl.checked ? 1 : 0;
     if (!Object.keys(fields).length) return toast('未修改', 'err');
-    const res = await api('/api/admin/updatePlayer', { method: 'POST', body: JSON.stringify({ id, fields }) });
+    const res = await api('/api/admin/updatePlayer', { method: 'POST', body: JSON.stringify({ id, fields, base_values: true }) });
     if (res.error) return toast(res.error, 'err');
     toast('已更新'); closeModal();
     // 后端返回更新后的玩家（包含被动属性补偿后的真实值），只更新本地卡片
@@ -2915,31 +2922,25 @@ function showCreatePlayer() {
     <div class="form-row"><div><label>门派</label><input id="c_sect" value="散人" maxlength="20"></div>
       <div><label>等级</label><input id="c_lv" type="number" value="1" min="1"></div></div>
     <div class="form-row"><div><label>初始金币</label><input id="c_gold" type="number" value="0"></div>
-      <div><label>蓝条（精神蓝条：决斗/技能消耗）</label><input id="c_stock" type="number" value="0"></div></div>
+      <div><label>蓝条（初始值及上限）</label><input id="c_stock" type="number" value="0" readonly></div></div>
     <div class="form-row"><div><label>健康</label><input id="c_health" type="number" value="100"></div>
       <div><label>欠款</label><input id="c_debt" type="number" value="0"></div></div>
     <div class="form-row full"><div><label>位置 ID</label><input id="c_place" placeholder="如 place1（留空 = 不在地图）" maxlength="32"></div></div>
     <!-- 基础属性 3 列：精神 / 感知 / 体魄（与编辑玩家保持一致） -->
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr;">
-      <div><label>🧠 精神</label><input id="c_spirit" type="number" value="0"></div>
-      <div><label>👁️ 感知</label><input id="c_sense" type="number" value="0"></div>
-      <div><label>💪 体魄</label><input id="c_body" type="number" value="0"></div>
+      <div><label>🧠 精神</label><input id="c_spirit" type="number" value="0" max="14"></div>
+      <div><label>👁️ 感知</label><input id="c_sense" type="number" value="0" max="14"></div>
+      <div><label>💪 体魄</label><input id="c_body" type="number" value="0" max="14"></div>
     </div>
     <!-- 扩展属性 4 列：敏捷 / 魅力 / 血脉 / 悟性（与编辑玩家保持一致） -->
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr;">
-      <div><label>⚡ 敏捷</label><input id="c_agile" type="number" value="0"></div>
-      <div><label>✨ 魅力</label><input id="c_charm" type="number" value="0"></div>
-      <div><label>🩸 血脉</label><input id="c_blood" type="number" value="0"></div>
-      <div><label>🔮 悟性</label><input id="c_wisdom" type="number" value="0"></div>
+      <div><label>⚡ 敏捷</label><input id="c_agile" type="number" value="0" max="14"></div>
+      <div><label>✨ 魅力</label><input id="c_charm" type="number" value="0" max="14"></div>
+      <div><label>🩸 血脉</label><input id="c_blood" type="number" value="0" max="14"></div>
+      <div><label>🔮 悟性</label><input id="c_wisdom" type="number" value="0" max="14"></div>
         <div><label>📜 觉悟</label><input id="c_enlighten" type="number" value="0"></div>
     </div>
-    <!-- 默认开启绑定上限值勾选（与编辑玩家保持一致） -->
-    <div class="form-row"><div>
-      <label style="display:flex;align-items:center;gap:1.5vw;cursor:pointer;">
-        <input type="checkbox" id="c_cap_bound" checked style="width:4vw;height:4vw;">
-        <span>🔒 默认开启绑定上限值（cap_bound=1）—— 属性到 cap 后不再无限增长</span>
-      </label>
-    </div></div>
+    <div class="muted" style="font-size:2.6vw;margin:1vw 0;">自动绑定上限。蓝条 0 点，精神、感知、体魄、敏捷、魅力、血脉、悟性各 14 点。</div>
     <div class="form-row full"><div><label>属性（attr）</label><input id="c_attr" maxlength="50" placeholder="可选"></div></div>
     <div class="form-row full"><div><label>专属 UID（不填则后端自动生成）</label><input id="c_uid" maxlength="16" placeholder="留空即可，用于跨玩家绑定的稳定身份"></div></div>
     <div class="form-row full"><div><label>头像（可本地上传转 base64，自动压到 60KB 以内）</label><textarea id="c_avatar" rows="2" placeholder="data:image/png;base64,..."></textarea></div>
@@ -2963,7 +2964,6 @@ function showCreatePlayer() {
       sect: $("c_sect").value.trim() || '散人',
       lv: parseInt($("c_lv").value) || 1,
       gold: parseInt($("c_gold").value) || 0,
-      stock: parseInt($("c_stock").value) || 0,     // 蓝条 = stock 字段（默认 0）
       spirit: parseInt($("c_spirit").value) || 0,   // 精神 = spirit 字段
       health: parseInt($("c_health").value) || 100,
       debt: parseInt($("c_debt").value) || 0,
@@ -2976,8 +2976,6 @@ function showCreatePlayer() {
       blood: parseInt($("c_blood").value) || 0,
       wisdom: parseInt($("c_wisdom").value) || 0,
       enlighten: parseInt($("c_enlighten").value) || 0,
-      // 绑定上限值勾选（与编辑玩家保持一致）
-      cap_bound: $("c_cap_bound").checked ? 1 : 0,
       attr: $("c_attr").value.trim(),
       uid: $("c_uid").value.trim(),
       avatar,
@@ -3553,7 +3551,7 @@ function renderNewFeaturesHTML(prefix, it) {
         <input type="checkbox" id="${prefix}_isPassive" ${isPassive ? 'checked' : ''} style="width:4vw;height:4vw;cursor:pointer;">
         <div style="flex:1;min-width:0;">
           <div style="font-weight:bold;font-size:2.8vw;color:#fff;">💚 增益（持有即生效）</div>
-          <div style="font-size:2.2vw;color:rgba(255,255,255,.5);">勾选后玩家背包里携带即可生效 effect（"使用"按钮会自动隐藏）；15 秒心跳结算一次，受 cap 限制</div>
+          <div style="font-size:2.2vw;color:rgba(255,255,255,.5);">勾选后携带道具即可获得固定加成，受上限限制。心跳会同步加成变化。</div>
         </div>
       </div>
       <!-- 2. 使用判定概率 -->
@@ -3855,6 +3853,9 @@ function showCreateItem() {
       <div>
       ${switchHTML('i', 'flight_mode', '✈️ 飞行模式（持有此道具的玩家 travel 免玄币）', '不生效', 'travel 免玄币', draft.flight_mode === true)}
     </div></div>
+    <div class="form-row full"><div>
+      ${switchHTML('i', 'single_in_bag', '只限一个', '可重复持有', '同 ID 在背包限 1 个', draft.single_in_bag === true)}
+    </div></div>
     <div class="form-row full"><div><label>使用效果（每格一个数字，正数=加，负数=减；留空=不改）</label>
       <div id="i_effect_grid">${renderAttrGridHTML('i', draftEffMap)}</div>
     </div></div>
@@ -3874,6 +3875,7 @@ function showCreateItem() {
       hide_use: getSwitch('i_hide_use'),
       hide_gift: getSwitch('i_hide_gift'),
       flight_mode: getSwitch('i_flight_mode'),
+      single_in_bag: getSwitch('i_single_in_bag'),
       ...collectNewFeatures('i'),
     };
     if (idRaw) fields.id = idRaw;
@@ -3892,6 +3894,7 @@ function showCreateItem() {
       hide_use: fields.hide_use,
       hide_gift: fields.hide_gift,
       flight_mode: fields.flight_mode,
+      single_in_bag: fields.single_in_bag,
       newFeatures: { isPassive: fields.isPassive, useChance: fields.useChance, sidejobBindMode: fields.sidejobBindMode, sidejobBindIds: fields.sidejobBindIds, sidejobBindInitCount: fields.sidejobBindInitCount, discount: fields.discount, isBox: fields.isBox, boxItems: fields.boxItems, boxQuantities: fields.boxQuantities, boxQtyRules: fields.boxQtyRules, boxRandomOne: fields.boxRandomOne, attrChoiceEnabled: fields.attrChoiceEnabled, attrChoiceDelta: fields.attrChoiceDelta },
     });
     toast(`已创建（ID: ${res.id || idRaw || '自动'}）`); closeModal(); loadItemsAdmin();
@@ -3958,6 +3961,9 @@ async function editLibraryItem(id) {
       <div>
       ${switchHTML('ei', 'flight_mode', '✈️ 飞行模式（持有此道具的玩家 travel 免玄币）', '不生效', 'travel 免玄币', !!it.flight_mode)}
     </div></div>
+    <div class="form-row full"><div>
+      ${switchHTML('ei', 'single_in_bag', '只限一个', '可重复持有', '同 ID 在背包限 1 个', it.single_in_bag === true)}
+    </div></div>
     <div style="font-size:2.6vw;color:rgba(255,215,0,.7);margin-top:1vw;">💡 价格/库存在"上架"时配置；这里只改道具定义</div>
     ${renderNewFeaturesHTML('ei', it)}
   `, async () => {
@@ -3971,10 +3977,11 @@ async function editLibraryItem(id) {
     fields.hide_use = getSwitch('ei_hide_use');
     fields.hide_gift = getSwitch('ei_hide_gift');
     fields.flight_mode = getSwitch('ei_flight_mode');
+    fields.single_in_bag = getSwitch('ei_single_in_bag');
     Object.assign(fields, collectNewFeatures('ei'));
     const res = await api('/api/admin/updateShop', { method: 'POST', body: JSON.stringify({ id, fields }) });
     if (res.error) return toast(res.error, 'err');
-    toast('已更新（不影响已上架副本）'); closeModal(); loadItemsAdmin();
+    toast('道具已更新'); closeModal(); loadItemsAdmin();
   });
   setTimeout(() => {
     bindImageUpload('ei_icon_file', 'ei_icon', 'ei_icon_preview', 60 * 1024);
@@ -7778,7 +7785,7 @@ async function loadMerchantChests() {
   const res = await api('/api/admin/chestList');
   if (res.error) { box.innerHTML = '<div class="empty">加载失败：' + escapeHtml(res.error) + '</div>'; return; }
   const list = res.chests || [];
-  if (!list.length) { box.innerHTML = '<div class="empty">地图上暂时没有宝箱（等心跳触发刷新，或把刷新间隔改小）</div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="empty">地图上暂时没有宝箱，系统会在设定间隔到期后检查刷新</div>'; return; }
   let html = '<table class="tbl"><thead><tr><th>格子</th><th>地区</th><th>类型</th><th>状态</th><th>奖励</th><th>操作</th></tr></thead><tbody>';
   for (const c of list) {
     const st = c.taken_by ? '已被领取' : (c.expired ? '已过期' : '待领取');
@@ -7801,7 +7808,7 @@ async function delMerchantChest(id) {
   toast('已删除'); loadMerchantChests();
 }
 async function clearMerchantChests() {
-  if (!await uiConfirm('清空所有【未被领取】的宝箱？下次心跳会重新刷。')) return;
+  if (!await uiConfirm('清空所有【未被领取】的宝箱？系统仍按原刷新时间检查。')) return;
   const res = await api('/api/admin/chestClear', { method: 'POST', body: JSON.stringify({}) });
   if (res.error) return toast(res.error, 'err');
   toast('已清空'); loadMerchantChests();
@@ -7977,10 +7984,10 @@ async function spawnChestsNow() {
   loadMerchantChests();
 }
 async function resetChestTimer() {
-  if (!await uiConfirm('清空所有宝箱记录（含已领取的）并重置刷新计时？\n下次任意玩家心跳时会立刻重新刷新。')) return;
+  if (!await uiConfirm('清空所有宝箱记录（含已领取的）并重置刷新计时？\n下次任意玩家心跳时会按宝箱开关检查刷新。')) return;
   const res = await api('/api/admin/chestResetAll', { method: 'POST', body: JSON.stringify({}) });
   if (res.error) return toast(res.error, 'err');
-  toast('已重置（清掉 ' + (res.removed || 0) + ' 条记录），下次心跳会立刻刷新');
+  toast('已重置（清掉 ' + (res.removed || 0) + ' 条记录），下次心跳将检查刷新');
   loadMerchantChests();
 }
 async function zoneDiagModal() {
