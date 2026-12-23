@@ -333,58 +333,6 @@ input:focus, textarea:focus { box-shadow:0 0 0 2px #ff4d5a; }
 
 
 /* ============================================================
-   后台玩家详情弹窗修正
-   1) 属性 8 个排成整齐的 1 排
-   2) 11 个操作按钮排成整齐的 2 排（6 列 × 2 行），高度不变
-   ============================================================ */
-.player-ops {
-  display:grid !important;
-  grid-template-columns:repeat(6, minmax(0, 1fr)) !important;
-  gap:.7vw !important;
-}
-.player-ops .row-op {
-  width:100% !important; box-sizing:border-box !important;
-  margin:0 !important;
-  padding:.9vw .2vw !important;
-  min-height:5.2vw;
-  font-size:2.2vw !important;
-  display:flex !important; align-items:center; justify-content:center;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  line-height:1.15;
-}
-
-
-/* ============================================================
-   后台玩家详情：属性行 + 按钮区（最终版）
-   问题根源：后台弹窗 max-width:480px，但字号用 vw
-            → 宽屏下字号被放大到超过格子宽度 → 文字断行
-   修法：字号加 px 上限 + nowrap + minmax(0,1fr) 防撑破
-   ============================================================ */
-.adm-stats {
-  display:grid !important;
-  grid-template-columns:repeat(8, minmax(0, 1fr)) !important;
-  gap:.5vw !important;
-  padding:1.5vw !important;
-  background:rgba(46,232,78,.08) !important;
-  border-radius:6px !important;
-  margin-bottom:1.5vw !important;
-}
-.adm-stats > div { min-width:0 !important; text-align:center; }
-.adm-stats > div > div:first-child {
-  font-size:min(2.2vw, 11px) !important;
-  color:rgba(255,255,255,.45) !important;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  line-height:1.3;
-}
-.adm-stats > div > div:last-child {
-  font-size:min(2.8vw, 14px) !important;
-  color:#2ee84e !important; font-weight:bold;
-  white-space:nowrap; line-height:1.3;
-}
-.player-ops .row-op { font-size:min(2.2vw, 11px) !important; }
-
-
-/* ============================================================
    五子棋卡牌编辑：参数按效果类型区分
    相关 → 绿色高亮可编辑；无关 → 灰色禁用
    ============================================================ */
@@ -1880,7 +1828,7 @@ function sectNamesOf(playerId) {
   if (!ids.length) return '<span class="muted">-</span>';
   return ids.map(sid => {
     const s = (ALL_SECTS || []).find(x => x.id === sid);
-    return `<span style="display:inline-block;padding:.4vw 1.5vw;margin:.5vw;background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.4);border-radius:4px;font-size:2.8vw;color:#ffd700;">${escapeHtml(s ? s.name : sid)}</span>`;
+    return `<span class="player-sect">${escapeHtml(s ? s.name : sid)}</span>`;
   }).join('');
 }
 
@@ -1892,8 +1840,7 @@ function _playerAvatarHtml(p, safeId) {
   const inner = avatar
     ? `<img src="${escapeHtml(avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
     : `<span>${letter}</span>`;
-  return `<div class="player-avatar" data-avatar-id="${safeId}" data-avatar-loaded="${cached ? '1' : '0'}"
-    style="width:13vw;height:13vw;min-width:46px;min-height:46px;max-width:64px;max-height:64px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;color:rgba(255,255,255,.55);font-size:4.4vw;font-weight:bold;">${inner}</div>`;
+  return `<div class="player-avatar" data-avatar-id="${safeId}" data-avatar-loaded="${cached ? '1' : '0'}">${inner}</div>`;
 }
 
 function _applyPlayerAvatar(el, avatar) {
@@ -1943,6 +1890,11 @@ function _initPlayerAvatars() {
 }
 
 
+const PLAYER_CARD_ATTRIBUTES = [
+  ['spirit', '精神'], ['sense', '感知'], ['body', '体魄'], ['agile', '敏捷'],
+  ['charm', '魅力'], ['blood', '血脉'], ['wisdom', '悟性'], ['enlighten', '觉悟'],
+];
+
 function renderPlayerList() {
   const _scrollY = window.scrollY || 0;
   const kw = _playerSearch.trim().toLowerCase();
@@ -1951,60 +1903,50 @@ function renderPlayerList() {
   let html = '';
   for (const p of filtered) {
     const so = p.sort_order || 0;
-    const soMark = so > 0 ? `<span style="background:#ffd700;color:#000;padding:.3vw 1.2vw;border-radius:6px;font-size:2.4vw;font-weight:bold;">#${so}</span>` : '';
+    const soMark = so > 0 ? `<span class="player-sort">#${so}</span>` : '';
     const placeName = escapeHtml(placeNameOf(p.place_id));
     const sectHtml = sectNamesOf(p.id);
     const safeId = escapeHtml(p.id);
     const safeName = escapeHtml(p.name||'');
     const safeDm = escapeHtml(p.dm || p.id);
-    // 每个玩家一张卡片（垂直布局：信息在上 → 操作在下）
-    html += `<div data-player-row data-pid="${safeId}" data-keywords="${escapeHtml((p.id+' '+p.name+' '+(p.dm||'')).toLowerCase())}" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:2.5vw;margin-bottom:2.5vw;">
-      <div style="display:flex;gap:2.5vw;align-items:flex-start;margin-bottom:2vw;">
+    const stats = PLAYER_CARD_ATTRIBUTES.map(([key, label]) =>
+      `<div><dt>${label}</dt><dd>${escapeHtml(p[key] ?? 0)}</dd></div>`).join('');
+    html += `<div class="admin-player-card" data-player-row data-pid="${safeId}" data-keywords="${escapeHtml((p.id+' '+p.name+' '+(p.dm||'')).toLowerCase())}">
+      <div class="admin-player-head">
         ${_playerAvatarHtml(p, safeId)}
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;gap:2vw;flex-wrap:wrap;margin-bottom:.5vw;">
-            <div style="font-size:4.4vw;font-weight:bold;color:#ff4d5a;line-height:1.2;">${safeName}</div>
+        <div class="admin-player-identity">
+          <div class="admin-player-name">
+            <strong>${safeName}</strong>
             ${soMark}
           </div>
-          <!-- DM + 门派 横着 1 排 -->
-          <div style="display:flex;align-items:center;gap:2vw;flex-wrap:wrap;font-size:2.6vw;color:rgba(255,255,255,.5);">
+          <div class="admin-player-meta">
             <span>DM：<span class="id-tag" style="cursor:pointer;" title="点击复制" onclick="copyItemId('${escapeHtml(p.dm || p.id)}')">${safeDm}</span></span>
             ${sectHtml ? `<span>门派：${sectHtml}</span>` : ''}
           </div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5vw;margin-bottom:1.5vw;padding:1.5vw;background:rgba(0,0,0,.25);border-radius:6px;">
-        <div style="text-align:center;"><div style="font-size:2.4vw;color:rgba(255,255,255,.4);">💰 玄币</div><div style="font-size:3.6vw;color:#ffd700;font-weight:bold;">${p.gold||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.4vw;color:rgba(255,255,255,.4);">❤️ 健康</div><div style="font-size:3.6vw;color:#2ee84e;font-weight:bold;">${p.health||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.4vw;color:rgba(255,255,255,.4);">🔵 蓝条</div><div style="font-size:3.6vw;color:#4d8cff;font-weight:bold;">${p.stock||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.4vw;color:rgba(255,255,255,.4);">📍 位置</div><div style="font-size:2.6vw;color:#fff;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${placeName}">${placeName}</div></div>
-      </div>
-      <!-- 8 个属性 1 排（含觉悟）-->
-      <div class="adm-stats">
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">🧠 精神</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.spirit||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">👁️ 感知</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.sense||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">💪 体魄</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.body||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">⚡ 敏捷</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.agile||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">✨ 魅力</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.charm||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">🩸 血脉</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.blood||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">🔮 悟性</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.wisdom||0}</div></div>
-        <div style="text-align:center;"><div style="font-size:2.2vw;color:rgba(255,255,255,.4);">📜 觉悟</div><div style="font-size:2.8vw;color:#2ee84e;font-weight:bold;">${p.enlighten||0}</div></div>
-      </div>
+      <dl class="admin-player-facts">
+        <div><dt>玄币</dt><dd class="gold">${escapeHtml(p.gold ?? 0)}</dd></div>
+        <div><dt>健康</dt><dd class="player-health">${escapeHtml(p.health ?? 0)}</dd></div>
+        <div><dt>蓝条</dt><dd class="player-stock">${escapeHtml(p.stock ?? 0)}</dd></div>
+        <div><dt>位置</dt><dd title="${placeName}">${placeName}</dd></div>
+      </dl>
+      <dl class="adm-stats">${stats}</dl>
       <div class="player-ops">
-      <button class="row-op" style="background:#8b5cf6;color:#fff;" onclick="admBackupPlayer('${safeId}')">💾 备份</button>
-      <button class="row-op" style="background:#0ea5e9;color:#fff;" onclick="jumpToBackups('${safeId}')" title="跳到「💾 备份」页并自动搜这个玩家">♻️ 备份记录</button>
-        <button class="row-op give" onclick="adjustGold('${safeId}', +100)">+100玄币</button>
-        <button class="row-op take" onclick="adjustGold('${safeId}', -100)">-100玄币</button>
-        <button class="row-op give" onclick="adjustGoldPrompt('${safeId}')">💰改玄币</button>
-        <button class="row-op edit" onclick='editPlayer(${JSON.stringify(p)})'>编辑</button>
-        <button class="row-op code" style="background:rgba(255,140,0,.2);border:1px solid #ff8c00;" onclick="openEditDmPanel('${safeId}','${safeDm}','${safeName}')">🔑改账号</button>
-        <button class="row-op code" onclick="setPlayerOrderPrompt('${safeId}',${so})">#顺序</button>
-        <button class="row-op code" onclick="openPlayerInventoryPanel('${safeId}','${safeName}')">🎒背包</button>
-        <button class="row-op code" style="background:rgba(46,232,78,.18);border:1px solid #2ee84e;" onclick="showPlayerCultivation('${safeId}','${safeName}')">🧘 修行 / 门派副业</button>
-        <button class="row-op code" style="background:rgba(255,77,90,.18);border:1px solid #ff4d5a;" onclick="openPlayerPinPanel('${safeId}','${safeName}')">🔐 口令</button>
-        <button class="row-op code" onclick="openTransferPlayerPanel('${safeId}','${safeName}')">📍改位置</button>
-        <button class="row-op code" onclick="openBindTitlePanel('${safeId}','${safeName}')">📛+称号</button>
-        <button class="row-op code" onclick="openManageTitlesPanel('${safeId}','${safeName}')">📛称号管理</button>
+        <button class="row-op" onclick="admBackupPlayer('${safeId}')">备份</button>
+        <button class="row-op" onclick="jumpToBackups('${safeId}')" title="查看该玩家的备份记录">备份记录</button>
+        <button class="row-op give" onclick="adjustGold('${safeId}', +100)" title="增加 100 玄币" aria-label="增加 100 玄币">+100</button>
+        <button class="row-op take" onclick="adjustGold('${safeId}', -100)" title="减少 100 玄币" aria-label="减少 100 玄币">−100</button>
+        <button class="row-op give" onclick="adjustGoldPrompt('${safeId}')">改玄币</button>
+        <button class="row-op edit" onclick="editPlayer('${safeId}')">编辑</button>
+        <button class="row-op code" onclick="openEditDmPanel('${safeId}','${safeDm}','${safeName}')">改账号</button>
+        <button class="row-op code" onclick="setPlayerOrderPrompt('${safeId}',${so})">顺序</button>
+        <button class="row-op code" onclick="openPlayerInventoryPanel('${safeId}','${safeName}')">背包</button>
+        <button class="row-op code" onclick="showPlayerCultivation('${safeId}','${safeName}')" title="修行、门派和副业">修行</button>
+        <button class="row-op code" onclick="openPlayerPinPanel('${safeId}','${safeName}')">口令</button>
+        <button class="row-op code" onclick="openTransferPlayerPanel('${safeId}','${safeName}')">改位置</button>
+        <button class="row-op code" onclick="openBindTitlePanel('${safeId}','${safeName}')">加称号</button>
+        <button class="row-op code" onclick="openManageTitlesPanel('${safeId}','${safeName}')">称号管理</button>
         <button class="row-op del" onclick="deletePlayer('${safeId}','${safeName}')">回收</button>
       </div>
     </div>`;
@@ -4027,28 +3969,36 @@ async function deleteLibraryItem(id, name) {
   _libraryCache = _libraryCache.filter(x => x.id !== id);
 }
 
-// 仓库区 → 商场区 上架（弹配置：价格 + 库存）
+// 未填写自定义 ID 时，商场沿用仓库道具的 ID。
 function showListShopEntry(libraryId, libraryName) {
   showModal(`🛒 上架【${libraryName||libraryId}】到商场`, `
-    <div style="font-size:3vw;color:rgba(255,255,255,.6);margin-bottom:2vw;">复制道具定义到商场区，玩家大厅可见。后续可在"商场区"独立编辑。</div>
-    <div class="form-row full"><div><label>自定义 ID（留空=自动生成；技能消耗道具时按这个 ID 绑定）</label>
-      <input id="le_entry_id" placeholder="如 potion_hp_001（留空则系统自动生成 shop_xxx）"></div></div>
+    <div class="form-row full"><div>
+      <label for="le_entry_id">自定义道具 ID（可留空）</label>
+      <input id="le_entry_id" placeholder="${escapeHtml(libraryId)}" aria-describedby="le_id_hint">
+      <p class="admin-field-hint" id="le_id_hint">留空沿用仓库 ID。填写新 ID 后，玩家背包会把它作为另一件道具计数。</p>
+    </div></div>
     <div class="form-row"><div><label>价格（玄币）</label><input id="le_price" type="number" min="0" value="10"></div>
       <div><label>库存上限（留空=不限）</label><input id="le_stock" type="number" min="0" placeholder="不限"></div></div>
-    <div style="font-size:2.6vw;color:rgba(255,255,255,.4);margin-top:1vw;">💡 上架后默认处于"上架"状态，玩家可购买；可在商场区随时下架。</div>
   `, async () => {
-    const price = parseInt($("le_price").value);
-    if (isNaN(price) || price < 0) return toast('价格必须 ≥ 0', 'err');
+    const priceValue = $("le_price").value.trim();
+    const price = Number(priceValue);
+    if (!priceValue || !Number.isSafeInteger(price) || price < 0) return toast('价格必须是非负整数', 'err');
     const stockV = $("le_stock").value.trim();
-    const stock = stockV === '' ? null : parseInt(stockV);
-    if (stock !== null && (isNaN(stock) || stock < 0)) return toast('库存必须 ≥ 0 或留空', 'err');
+    const stock = stockV === '' ? null : Number(stockV);
+    if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0)) return toast('库存必须是非负整数或留空', 'err');
     const entryIdRaw = $("le_entry_id").value.trim();
     const body = { library_id: libraryId, price, stock };
     if (entryIdRaw) body.entry_id = entryIdRaw;
-    const res = await api('/api/admin/listShopEntry', { method: 'POST', body: JSON.stringify(body) });
-    if (res.error) return toast(res.error, 'err');
-    toast(`已上架（ID: ${res.id}）`, 'ok', 1500);
-    closeModal(); loadItemsAdmin();
+    const confirm = $('modalOk');
+    confirm.disabled = true;
+    try {
+      const res = await api('/api/admin/listShopEntry', { method: 'POST', body: JSON.stringify(body) });
+      if (res.error) return toast(res.error, 'err');
+      toast(`已上架（ID: ${res.id}）`, 'ok', 1500);
+      closeModal(); loadItemsAdmin();
+    } finally {
+      confirm.disabled = false;
+    }
   }, '确认上架');
 }
 
@@ -4058,9 +4008,9 @@ async function editShopEntry(id) {
   if (!it) return toast('未找到该条目', 'err');
   const effMap = parseEffectToMap(it.effect);
   showModal('编辑商场条目：' + id, `
-    <div style="font-size:2.6vw;color:rgba(255,255,255,.5);margin-bottom:1vw;">💡 这是从仓库复制的独立副本；这里的修改不会同步回仓库。</div>
-    <div class="form-row full"><div><label>自定义 ID（技能配消耗道具时按此 ID 绑定）</label>
-      <input id="es_id" value="${escapeHtml(it.id||'')}" onblur="checkItemIdExist(this)"></div></div>
+    <div class="form-row full"><div><label for="es_id">商场道具 ID</label>
+      <input id="es_id" value="${escapeHtml(it.id||'')}"${it.library_id ? ' aria-describedby="es_library_id"' : ''}>
+      ${it.library_id ? `<p class="admin-field-hint" id="es_library_id">来源仓库 ID：${escapeHtml(it.library_id)}</p>` : ''}</div></div>
     <div class="form-row"><div><label>名称</label><input id="es_name" value="${escapeHtml(it.name||'')}"></div>
       <div><label>分类</label><select id="es_category"><option value="item"${it.category==='item'?' selected':''}>🎁 物品类</option><option value="special"${it.category==='special'?' selected':''}>✨ 特殊类</option><option value="pet"${it.category==='pet'?' selected':''}>🐾 宠物类</option><option value="material"${it.category==='material'?' selected':''}>🧪 材料类</option><option value="bind"${it.category==='bind'?' selected':''}>🔒 绑定类</option></select></div></div>
     <div class="form-row"><div><label>价格</label><input id="es_price" type="number" value="${it.price||''}" placeholder="0"></div>
@@ -4081,7 +4031,9 @@ async function editShopEntry(id) {
       <div id="es_effect_grid">${renderAttrGridHTML('es', effMap)}</div>
     </div></div>
     <div style="margin-top:1.5vw;padding:2vw;background:rgba(255,255,255,.05);border-radius:6px;">
-      <div style="font-size:3vw;color:#4d8cff;font-weight:bold;margin-bottom:1.5vw;">⚙️ 玩家端使用限制（与仓库区同步）</div>
+      <div class="admin-field-heading">玩家端持有和使用限制</div>
+      ${switchHTML('es', 'single_in_bag', '只限一个', '可重复持有', '同 ID 在背包限 1 个', it.single_in_bag === true)}
+      <p class="admin-field-hint">同 ID 的限持设置同步到仓库和背包。自定义 ID 单独生效。</p>
       <div class="form-row"><div>
         ${switchHTML('es', 'unlimited_use', '不消耗次数', '每次扣 1', '无限次使用', !!it.unlimited_use)}
       </div>
@@ -4103,21 +4055,32 @@ async function editShopEntry(id) {
     fields.name = $("es_name").value.trim();
     fields.category = $("es_category").value;
     const pV = $("es_price").value.trim();
-    fields.price = pV === '' ? 0 : parseInt(pV);
+    fields.price = Number(pV);
     const stockV = $("es_stock").value.trim();
-    fields.stock = stockV === '' ? null : parseInt(stockV);
+    const stock = stockV === '' ? null : Number(stockV);
+    if (!Number.isSafeInteger(fields.price) || fields.price < 0) return toast('价格必须是非负整数', 'err');
+    if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0)) return toast('库存必须是非负整数或留空', 'err');
+    if (stock !== (typeof it.stock === 'number' ? it.stock : null)) fields.stock = stock;
     fields.icon = $("es_icon").value.trim() || '📦';
     fields.enabled = parseInt($("es_enabled").value);
     fields.desc = $("es_desc").value.trim();
     fields.effect = effectMapToString(collectAttrGrid('es'));
+    const singleInBag = getSwitch('es_single_in_bag');
+    if (singleInBag !== (it.single_in_bag === true)) fields.single_in_bag = singleInBag;
     fields.unlimited_use = getSwitch('es_unlimited_use');
     fields.hide_use = getSwitch('es_hide_use');
     fields.hide_gift = getSwitch('es_hide_gift');
     fields.flight_mode = getSwitch('es_flight_mode');
     Object.assign(fields, collectNewFeatures('es'));
-    const res = await api('/api/admin/editShopEntry', { method: 'POST', body: JSON.stringify({ id, fields }) });
-    if (res.error) return toast(res.error, 'err');
-    toast('已更新'); closeModal(); loadItemsAdmin();
+    const confirm = $('modalOk');
+    confirm.disabled = true;
+    try {
+      const res = await api('/api/admin/editShopEntry', { method: 'POST', body: JSON.stringify({ id, fields }) });
+      if (res.error) return toast(res.error, 'err');
+      toast('已更新'); closeModal(); loadItemsAdmin();
+    } finally {
+      confirm.disabled = false;
+    }
   });
   setTimeout(() => {
     bindImageUpload('es_icon_file', 'es_icon', 'es_icon_preview', 60 * 1024);

@@ -1002,21 +1002,6 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
 
 /* ===== Toast / Modal ===== */
 
-.toast { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 14px); left:50%; transform:translateX(-50%);
-
-  background:rgba(0,0,0,.92); color:#fff; padding:3vw 6vw; border-radius:8px;
-
-  font-size:3.6vw; z-index:99999; opacity:0; transition:.2s; pointer-events:none;
-
-  border:1px solid #ff4d5a; max-width:80vw; text-align:center;
-  box-shadow:0 4px 16px rgba(0,0,0,.6); }
-
-.toast.show { opacity:1; }
-
-.toast.err { border-color:#e62836; }
-
-.toast.ok { border-color:#2ee84e; }
-
 .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:100;
 
   display:none; align-items:center; justify-content:center; padding:6vw; }
@@ -3055,7 +3040,7 @@ div:has(> #invSearchInput), div:has(> #shopSearchInput) {
   border:1px solid rgba(255,255,255,.12) !important;
   border-radius:9px !important;
   padding:2vw 2.4vw !important;
-  font-size:3vw !important; color:#fff !important; outline:none !important;
+  color:#fff !important; outline:none !important;
   box-sizing:border-box !important;
 }
 #invSearchInput::placeholder, #shopSearchInput::placeholder { color:rgba(255,255,255,.32) !important; }
@@ -3214,7 +3199,7 @@ div:has(> #annSearchInput) {
   border:1px solid rgba(255,255,255,.12) !important;
   border-radius:9px !important;
   padding:2vw 2.4vw !important;
-  font-size:3vw !important; color:#fff !important; outline:none !important;
+  color:#fff !important; outline:none !important;
   box-sizing:border-box !important;
 }
 #annSearchInput::placeholder { color:rgba(255,255,255,.32) !important; }
@@ -4101,7 +4086,7 @@ div:has(> #annSearchInput) {
 
 
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <audio id="btnSound" src="button.mp3" preload="auto"></audio>
 
@@ -4286,9 +4271,8 @@ let curCell = null;  // 玩家当前所在格子
 
 let curViewPlace = null;  // 当前查看的地图对象
 
-const sysTips = [];  // 服务器系统提示（顶部滚动条始终显示最新一条）
-
-const localTips = [];  // 本地操作产生的提示（只进历史列表，不顶滚动条）
+const sysTips = [];
+const localTips = [];
 
 
 
@@ -4299,22 +4283,43 @@ const localTips = [];  // 本地操作产生的提示（只进历史列表，不
 
 
 
-function toast(msg, type='ok', duration = 2000, noSysTip = false) {
+const floatingTips = [];
+let floatingTipTimer = null;
 
-  const t = $("toast");
+function showNextFloatingTip() {
+  if (document.hidden || floatingTipTimer !== null || !floatingTips.length) return;
+  const { msg, type } = floatingTips.shift();
+  const tip = $('toast');
+  tip.textContent = msg;
+  tip.className = 'toast show ' + type;
+  floatingTipTimer = setTimeout(() => {
+    tip.className = 'toast';
+    floatingTipTimer = null;
+    showNextFloatingTip();
+  }, 1000);
+}
 
-  t.textContent = msg;
+function showFloatingTip(message, type) {
+  const msg = String(message ?? '').trim();
+  if (!msg) return;
+  if (floatingTipTimer !== null && $('toast').textContent === msg) return;
+  if (floatingTips.some(tip => tip.msg === msg)) return;
+  floatingTips.push({ msg, type });
+  showNextFloatingTip();
+}
 
-  t.className = 'toast show ' + type;
+function clearFloatingTips() {
+  floatingTips.length = 0;
+  clearTimeout(floatingTipTimer);
+  floatingTipTimer = null;
+  $('toast').className = 'toast';
+}
 
-  if (t._timer) clearTimeout(t._timer);
+document.addEventListener('visibilitychange', showNextFloatingTip);
 
-  t._timer = setTimeout(() => t.className = 'toast', duration);
-
-  //   玩家不用去展开折叠区翻。（refreshSysbarRows 按时间取最新一条渲染）
-  if (!noSysTip && (type === 'ok' || type === 'err')) {
-    try { sysTip(msg, 'system'); } catch (e) { }
-  }
+function toast(msg, type = 'ok', _duration, noSysTip = false) {
+  showFloatingTip(msg, type);
+  if (!noSysTip && curId && (type === 'ok' || type === 'err')) recordLocalTip(msg, 'system');
 }
 
 
@@ -4412,24 +4417,18 @@ async function api(path, body) {
 
 
 function sysTip(msg, type = 'system') {
+  showFloatingTip(msg, type);
+  recordLocalTip(msg, type);
+}
 
+function recordLocalTip(msg, type) {
   const ts = Math.floor(Date.now() / 1000);
-
-
   for (let i = localTips.length - 1; i >= 0; i--) {
-
     if (localTips[i].msg === msg && localTips[i].type === type) localTips.splice(i, 1);
-
   }
-
   localTips.unshift({ time: fmtTimeFull(ts), msg, ts, type, _local: true });
-
   if (localTips.length > 300) localTips.length = 300;
-
-  renderSysbarLists();
-
   refreshSysbarRows();
-
 }
 
 
@@ -4756,12 +4755,6 @@ async function refreshAll(force) {
 
   if (!curId) return;
 
-  // 刷新按钮强制拉一次完整的最新系统提示，避免 since 增量漏掉同秒消息
-  if (force) {
-    try { _sysTipsFirstLoad = true; _lastSysTipTs = 0; } catch (e) { }
-  }
-
-
   const btn = document.querySelector('.realm-refresh');
 
   if (btn) {
@@ -4779,7 +4772,7 @@ async function refreshAll(force) {
 
     _hb,
 
-    pullSysTips(),
+    pullSysTips(null, force),
 
     refreshOnlineMap(),
 
@@ -4864,6 +4857,7 @@ function showLoginHint(msg) {
   if (!el) return;
   el.textContent = msg || '';
   el.style.display = msg ? 'block' : 'none';
+  if (msg) showFloatingTip(msg, 'err');
 }
 
 function openLoginPin(id) {
@@ -4976,6 +4970,7 @@ function forceBackToLogin(msg) {
   try { if (typeof clearModalQueue === 'function') clearModalQueue(); } catch (e) {}
   try { closeModal(); } catch (e) {}
   try { closeLoginPin(); } catch (e) {}
+  closeAnnImageViewer();
   try { showLoginHint(''); } catch (e) {}
   try { _stopNoticeAlt(); } catch (e) { }
   try { closeNoticePanel(); } catch (e) { }
@@ -4992,6 +4987,7 @@ function forceBackToLogin(msg) {
   //   下次登录时 verify() 会重新赋值，留着旧值没有危害。
   const hall = $('hallPage'); if (hall) hall.style.display = 'none';
   const start = $('startPage'); if (start) start.style.display = 'flex';
+  clearFloatingTips();
   try { if (typeof tryMusic === 'function') tryMusic(); } catch (e) { }
   try { toast(msg || '登录已过期，请重新登录', 'err', 3000); } catch (e) {}
 }
@@ -5069,6 +5065,8 @@ function enterHall() {
   _lastSysTipTs = 0;
 
   _sysTipsFirstLoad = true;
+  _seenSysTipKeys.clear();
+  clearFloatingTips();
 
 
   sysTips.length = 0;
@@ -5157,11 +5155,14 @@ function startSyncTimers() {
 
 async function syncTick() {
   if (!curId) return;
-  const since = _sysTipsFirstLoad ? 0 : (parseInt(_lastSysTipTs) || 0);
+  const playerId = curId;
+  const loginAt = _loginAt;
+  const since = _sysTipsFirstLoad ? 0 : Math.max(0, _lastSysTipTs - 1);
   let res = null;
   try {
-    res = await api('/api/sync?id=' + encodeURIComponent(curId) + (since > 0 ? '&since=' + since : ''));
+    res = await api('/api/sync?id=' + encodeURIComponent(playerId) + (since > 0 ? '&since=' + since : ''));
   } catch (e) { res = null; }
+  if (curId !== playerId || _loginAt !== loginAt) return;
   if (!res || res.error || !res.ok) {
     pullSysTips();
     refreshOnlineMap();
@@ -5433,121 +5434,65 @@ let _lastSysTipTs = 0;
 
 let _sysTipsFirstLoad = true;
 
-// 类型优先级（数字越小越靠前）：绿色（chat/gift） > 蓝色（announce） > 红色（system）
+const _seenSysTipKeys = new Set();
 
-const _TIP_TYPE_RANK = { gift: 0, chat: 0, announce: 1, system: 2 };
-
-
-
-async function pullSysTips(prefetched) {
-
+async function pullSysTips(prefetched, full = false) {
   if (!curId) return;
-
-  // prefetched：syncTick() 合并请求时传入；不传就自己发请求（单独调用行为不变）
-  const _sinceSafe = _lastSysTipTs > 0 ? Math.max(0, _lastSysTipTs - 1) : 0;
-
-  const url = _sysTipsFirstLoad
-
-    ? `/api/sysTips?id=${encodeURIComponent(curId)}`
-
-    : `/api/sysTips?id=${encodeURIComponent(curId)}&since=${_sinceSafe}`;
-
+  const playerId = curId;
+  const loginAt = _loginAt;
+  const since = Math.max(0, _lastSysTipTs - 1);
+  const url = '/api/sysTips?id=' + encodeURIComponent(playerId)
+    + (_sysTipsFirstLoad || full || !since ? '' : '&since=' + since);
   const res = prefetched || await api(url);
+  if (curId !== playerId || _loginAt !== loginAt || !res?.ok || !Array.isArray(res.tips)) return;
 
-  if (!res.ok || !res.tips) {
-
-    _sysTipsFirstLoad = false;
-
-    return;
-
-  }
-
-  // 已有 _id 集合（用 _id 做去重，简单可靠）
-
-  const existingIds = new Set(sysTips.map(t => t._id).filter(Boolean));
-
-  for (const t of res.tips) {
-
-    if (t._id && existingIds.has(t._id)) continue;  // 去重
-
-    // "顶替旧消息"：服务端来的 tip，如果本端缓存中有同 type+同 msg 的旧 tip，删旧留新
-
-
-    for (let i = sysTips.length - 1; i >= 0; i--) {
-
-      if (sysTips[i].msg === t.msg && sysTips[i].type === (t.type || 'system')) {
-
-        sysTips.splice(i, 1);
-
-      }
-
+  const firstLoad = _sysTipsFirstLoad;
+  const popupSince = firstLoad ? Math.floor(loginAt / 1000) : (full ? since : 0);
+  const newTips = [];
+  let changed = false;
+  for (const entry of res.tips) {
+    if (!entry || !entry.msg) continue;
+    const type = entry.type || 'system';
+    const ts = Number(entry.created_at) || 0;
+    const key = entry._id || JSON.stringify([entry.player_id, type, ts, entry.msg]);
+    if (_seenSysTipKeys.has(key)) continue;
+    _seenSysTipKeys.add(key);
+    if (_seenSysTipKeys.size > SYS_TIPS_CACHE_MAX * 4) {
+      _seenSysTipKeys.delete(_seenSysTipKeys.values().next().value);
     }
+    _lastSysTipTs = Math.max(_lastSysTipTs, ts);
 
-    // chat / gift / announce 类型的 msg 已经带了【发送方名】/原始内容，直接显示；其他类型按原逻辑加【】前缀
-    // 关键防重复：如果 msg 自身已经以 "【xxx】" 开头（说明后端已经在 msg 里写了名字），就不再加【发送方】
-    const isPersonal = t.type === 'chat' || t.type === 'gift' || t.type === 'announce';
-    const msgStartsWithName = /^\s*【[^】]+】/.test(t.msg || '');
+    const hasPrefix = /^\s*【[^】]+】/.test(entry.msg);
+    const author = entry.player_name && entry.player_id !== 'anon' ? entry.player_name : '系统';
+    const msg = type !== 'system' || hasPrefix ? entry.msg : '【' + author + '】 ' + entry.msg;
+    const history = {
+      time: fmtTimeFull(ts), msg, type, _id: entry._id, created_at: ts,
+      isGlobal: true, ts, meta: entry.meta || null,
+    };
+    const previous = sysTips.findIndex(tip => tip.msg === msg && tip.type === type);
+    if (previous === -1) sysTips.push(history);
+    else if (sysTips[previous].ts <= ts) sysTips[previous] = history;
+    changed = true;
 
-    sysTips.push({
+    const localEcho = entry.player_id === playerId && localTips.some(tip =>
+      Math.abs(tip.ts - ts) <= 3 && (tip.msg === entry.msg || tip.msg === msg));
+    if (ts > 0 && ts >= popupSince && !localEcho) newTips.push(history);
 
-      time: fmtTimeFull(t.created_at),
-
-      msg: isPersonal
-        ? t.msg
-        : (msgStartsWithName
-            ? t.msg
-            : `${(t.player_name && t.player_id !== 'anon')
-                  ? '【' + t.player_name + '】'
-                  : '【系统】'} ${t.msg}`),
-
-      type: t.type || 'system',
-
-      _id: t._id,
-
-      created_at: t.created_at,
-
-      isGlobal: true,
-
-      ts: t.created_at,
-
-      meta: t.meta || null,
-
-    });
-
-    if (t.created_at > _lastSysTipTs) _lastSysTipTs = t.created_at;
-
-    // 触发决斗相关事件（去重）
-
-
-
-    if (!_sysTipsFirstLoad && t.meta && t.meta.type && typeof window._handleDuelMeta === 'function') {
-
-      window._handleDuelMeta(t.meta, t);
-
+    if (!firstLoad && entry.meta?.type) {
+      if (typeof window._handleDuelMeta === 'function') window._handleDuelMeta(entry.meta, entry);
       if (typeof window._handleGomokuMeta === 'function') {
-        try { window._handleGomokuMeta(t.meta, t); } catch (e) { console.error('[gomoku meta]', e); }
+        try { window._handleGomokuMeta(entry.meta, entry); } catch (e) { console.error('[gomoku meta]', e); }
       }
-
     }
-
   }
 
   _sysTipsFirstLoad = false;
-
-  // 主数组按时间倒序（顶部滚动条取最新一条）
-
-  sysTips.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-
+  newTips.sort((a, b) => a.ts - b.ts).forEach(tip => showFloatingTip(tip.msg, tip.type));
+  if (!changed) return;
+  sysTips.sort((a, b) => b.ts - a.ts);
   if (sysTips.length > SYS_TIPS_CACHE_MAX) sysTips.length = SYS_TIPS_CACHE_MAX;
-
-  renderSysbarLists();
-
-  // 关键：永远显示 sysTips + localTips 中的最新一条（不再卡旧 tip）
-
   refreshSysbarRows();
-
 }
-
 
 
 // 时间戳 → HH:MM:SS（兼容秒/毫秒）
@@ -5696,6 +5641,8 @@ async function logout() {
   $("startPage").style.display = "flex";
 
   curId = null; curPlayer = null;
+  closeAnnImageViewer();
+  clearFloatingTips();
   window._friendIds = null;
   _friendIdsPromise = null;
   _titlesUid = ''; _titlesAt = 0; _titlesBusy = false;
@@ -9246,8 +9193,9 @@ function openAnnImageViewer(src) {
   closeAnnImageViewer();
   var box = document.createElement('div');
   box.id = 'annImageViewer';
+  box.returnFocus = document.activeElement;
   box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.97);display:flex;align-items:center;'
-    + 'justify-content:center;overflow:hidden;touch-action:none;';
+    + 'justify-content:center;overflow:hidden;overscroll-behavior:contain;touch-action:none;';
   box.innerHTML =
     '<img id="annIVImg" src="' + escapeHtml(src) + '" alt="" draggable="false" '
       + 'style="max-width:100%;max-height:100%;transform-origin:center center;will-change:transform;'
@@ -9259,7 +9207,12 @@ function openAnnImageViewer(src) {
     + '<div style="position:absolute;bottom:3vw;left:0;right:0;text-align:center;font-size:2.7vw;'
       + 'color:rgba(255,255,255,.52);pointer-events:none;">双指捏合放大 · 放大后单指拖动 · 双击放大/复位</div>';
   document.body.appendChild(box);
-  try { document.body.style.overflow = 'hidden'; } catch (e) { }
+  document.documentElement.classList.add('realm-image-open');
+  box.querySelector('button').focus({ preventScroll: true });
+  box.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeAnnImageViewer();
+    else if (['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(event.key)) event.preventDefault();
+  });
   var img = box.querySelector('#annIVImg');
   _annIV = { scale: 1, tx: 0, ty: 0, sx: 0, sy: 0, d: 0, lastTap: 0, px: 0, py: 0, tx0: 0, ty0: 0 };
   function apply() {
@@ -9334,9 +9287,11 @@ function openAnnImageViewer(src) {
   }, { passive: false });
 }
 function closeAnnImageViewer() {
-  var box = document.getElementById('annImageViewer');
-  if (box && box.parentNode) box.parentNode.removeChild(box);
-  try { document.body.style.overflow = ''; } catch (e) { }
+  const box = document.getElementById('annImageViewer');
+  if (!box) return;
+  box.remove();
+  document.documentElement.classList.remove('realm-image-open');
+  if (box.returnFocus?.isConnected) box.returnFocus.focus({ preventScroll: true });
 }
 
 window.gmkAnnRender = function () {
