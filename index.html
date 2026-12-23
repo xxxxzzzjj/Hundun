@@ -1391,37 +1391,6 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
 .hall-hero.fx-offscreen:not(.spinning) *::after { animation-play-state:paused; }
 .hall-hero.spinning .hero-avatar-wrap { animation-duration:1.1s; }
 
-/* 消息侧滑层（不挤压大厅） */
-.notice-overlay {
-  position:fixed; inset:0; z-index:95; background:rgba(3,4,9,.55);
-  opacity:0; visibility:hidden; pointer-events:none;
-  transition:opacity .24s ease;
-  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
-}
-.notice-overlay.show { opacity:1; visibility:visible; pointer-events:auto; }
-.notice-drawer {
-  position:absolute; top:0; left:0; width:min(88vw, 420px); height:100%;
-  padding:5vw 4vw; overflow-y:auto; -webkit-overflow-scrolling:touch;
-  background:linear-gradient(170deg, rgba(28,25,38,.98), rgba(9,10,17,.99));
-  border-right:1px solid rgba(255,215,0,.22);
-  box-shadow:20px 0 60px rgba(0,0,0,.55);
-  transform:translate3d(-102%,0,0); will-change:transform;
-  transition:transform .34s cubic-bezier(.22,1,.36,1);
-}
-.notice-overlay.show .notice-drawer { transform:translate3d(0,0,0); }
-.notice-drawer-head { display:flex; justify-content:flex-start; align-items:flex-start; gap:3vw; padding-bottom:3vw; border-bottom:1px solid rgba(255,255,255,.1); }
-.notice-drawer-title { font-size:4.4vw; font-weight:900; color:#ffd76a; letter-spacing:.08em; }
-.notice-drawer-sub { font-size:2.5vw; color:rgba(255,255,255,.4); margin-top:.8vw; }
-.notice-drawer-close { width:9vw; height:9vw; max-width:38px; max-height:38px; border-radius:50%;
-  border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.06); color:#fff; font-size:4.5vw; cursor:pointer; }
-.notice-section { margin-top:3.5vw; }
-.notice-section-title { display:flex; align-items:center; gap:1.5vw; font-size:2.8vw; font-weight:800; letter-spacing:.08em; margin-bottom:2vw; }
-.notice-section-title.red { color:#ff6b78; }
-.notice-section-title.green { color:#5bf07a; }
-.notice-dot { width:1.8vw; height:1.8vw; min-width:8px; min-height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor; }
-.notice-list { max-height:34vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-right:1vw; }
-.notice-list.green { border-left-color:rgba(46,232,78,.3); }
-
 @media (max-width:420px) {
   .hall-hero { --hero-r:calc(var(--hero-size) * .37); height:clamp(280px, 42vh, 340px); }
   .hero-btn-label { font-size:2.1vw; }
@@ -1446,9 +1415,249 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
 </style>
 
   <link rel="stylesheet" href="hall-layout.css">
+<style>
+/* 视口、顶部按钮和消息浮层随页面更新。 */
+html.realm-document {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
+#hallPage { max-width: 100%; min-width: 0; overflow-x: clip; }
+
+@media (max-width: 960px), (pointer: coarse) {
+  body[data-realm='ink'] input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden']),
+  body[data-realm='ink'] textarea,
+  body[data-realm='ink'] select {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px !important;
+  }
+}
+
+#hallPage .realm-utilities { display: flex; align-items: center; gap: 6px; }
+#hallPage .realm-utility {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  color: var(--accent, #e2bb78);
+  background: var(--wash, #c28b4617);
+  border: 1px solid var(--outline, #725436);
+  border-radius: var(--radius, 5px);
+  cursor: pointer;
+}
+#hallPage .realm-utility svg { display: block; width: 20px; height: 20px; pointer-events: none; }
+#hallPage .realm-refresh.spinning svg { animation: refreshSpin .65s ease; transform-origin: center; }
+#hallPage .realm-utility:active { background: var(--nav-active, #49321c); }
+
+#hallTips {
+  position: fixed;
+  z-index: 2147483647;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 6px 8px 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.hall-tip {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  max-width: min(100%, 420px);
+  max-height: 50px;
+  padding: 5px 10px;
+  border: 1px solid var(--outline, #725436);
+  border-radius: var(--radius, 5px);
+  background: var(--panel, #211910);
+  box-shadow: 0 3px 12px #0006;
+  color: var(--strong, #faebd2);
+  font: 600 13px/1.4 var(--body-font, "Microsoft YaHei", sans-serif);
+  text-align: center;
+}
+.hall-tip:not(.show) {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+}
+.hall-tip.ok { border-color: var(--ring, #a27447); }
+.hall-tip.err { border-color: #8d5042; color: #ebb0a6; }
+.hall-tip.announce { border-color: var(--mana, #6eb9e5); }
+.hall-tip.chat, .hall-tip.gift { border-color: var(--health, #83b783); }
+
+#noticeOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  background: #090705a8;
+  visibility: hidden;
+  pointer-events: none;
+}
+#noticeOverlay.show { visibility: visible; pointer-events: auto; }
+#noticeOverlay .notice-drawer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 88%;
+  max-width: 360px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  background: var(--surface, #1e1812);
+  border-right: 1px solid var(--outline, #725436);
+  color: var(--text, #e8dac6);
+  font: 400 13px/1.45 var(--body-font, "Microsoft YaHei", sans-serif);
+  transform: translateX(-100%);
+  transition: transform .24s ease-out;
+}
+#noticeOverlay.show .notice-drawer { transform: translateX(0); }
+#noticeOverlay .notice-drawer-head {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--line, #493626);
+}
+#noticeTitle {
+  min-width: 0;
+  gap: 6px;
+  font: 700 16px/1.25 var(--display-font, "SimSun", serif);
+}
+#noticeTitle .realm-command-icon { flex: 0 0 24px; width: 24px; height: 24px; }
+#noticeTitle img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#noticeClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--ring, #a27447);
+  border-radius: var(--radius, 5px);
+  background: var(--nav-active, #49321c);
+  color: var(--strong, #faebd2);
+  font: 650 13px/1.2 var(--body-font, "Microsoft YaHei", sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#noticeClose:focus-visible, #hallPage .realm-utility:focus-visible {
+  outline: 2px solid var(--accent, #e2bb78);
+  outline-offset: 2px;
+}
+.notice-drawer-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px;
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+}
+#noticeTitlesRow:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: 4px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+#noticeTitlesRow > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  max-height: calc(2.5em + 6px);
+  padding: 2px;
+  font-size: 9px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#noticeOverlay .notice-section {
+  padding: 7px;
+  margin-bottom: 7px;
+  border: 1px solid var(--line, #493626);
+  border-radius: var(--radius, 5px);
+  background: var(--panel, #211910);
+}
+#noticeOverlay .notice-section:last-child { margin-bottom: 0; }
+#noticeOverlay .notice-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--accent, #e2bb78);
+  font-size: 13px;
+  font-weight: 650;
+}
+#noticeOverlay .notice-dot {
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#noticeOverlay .notice-section-title.green .notice-dot { color: var(--health, #83b783); }
+#noticeOverlay .notice-list {
+  max-height: 32vh;
+  max-height: 32dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 2px 0 0;
+  border: none;
+}
+#noticeOverlay .sysbar-item {
+  padding: 4px 0;
+  border-color: var(--line, #493626);
+  color: var(--text, #e8dac6);
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+#noticeOverlay .sysbar-item .ts { margin-right: 5px; color: var(--muted, #bca991); font-size: 10px; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  #hallPage .realm-refresh.spinning svg { animation: none; }
+  #noticeOverlay .notice-drawer { transition: none; }
+}
+</style>
 </head>
 
 <body data-realm="ink">
+
+<div id="hallTips">
+  <div id="hallActionTip" class="hall-tip" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="hallIncomingTip" class="hall-tip" role="status" aria-live="polite" aria-atomic="true"></div>
+</div>
 
 
 
@@ -1504,8 +1713,16 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
     <header class="realm-masthead">
       <div class="realm-wordmark"><span class="realm-seal" aria-hidden="true">混</span><span>混沌纪元</span></div>
       <div class="realm-utilities">
-        <button type="button" class="realm-utility realm-refresh" onclick="hallRefresh()" title="刷新游戏数据" aria-label="刷新游戏数据"><span aria-hidden="true">↻</span></button>
-        <button type="button" class="realm-utility realm-home" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
+        <button type="button" class="realm-utility realm-refresh" onclick="hallRefresh()" title="刷新游戏数据" aria-label="刷新游戏数据">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M20 5v5h-5M4 19v-5h5M5.5 9a7 7 0 0 1 11.8-2.1L20 10M4 14l2.7 3.1A7 7 0 0 0 18.5 15"/>
+          </svg>
+        </button>
+        <button type="button" class="realm-utility realm-home" onclick="backToProfile(true)" title="返回个人主页" aria-label="返回个人主页" aria-controls="content-profile">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m3.5 11 8.5-7 8.5 7M6.5 9v11h11V9M10 20v-6h4v6"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -1745,44 +1962,26 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
 
 </div>
 
-<!-- ============== 消息折叠层：右侧滑出，不挤压大厅内容 ============== -->
-
-<div class="notice-overlay" id="noticeOverlay" onclick="if(event.target===this)closeNoticePanel()">
-
-  <div class="notice-drawer">
-
-    <div class="notice-drawer-head">
-
-      <div class="realm-panel-head">
-        <h2 class="realm-section-title"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/announce.webp" alt="" width="96" height="96"></span>消息中心</h2>
-        <button type="button" class="realm-button" onclick="closeNoticePanel()" aria-label="关闭消息中心">关闭</button>
-      </div>
-
-
+<!-- 消息中心 -->
+<div id="noticeOverlay" onclick="if(event.target===this)closeNoticePanel()">
+  <aside class="notice-drawer" aria-labelledby="noticeTitle">
+    <header class="notice-drawer-head">
+      <h2 class="realm-section-title" id="noticeTitle"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/announce.webp" alt="" width="96" height="96"></span>消息中心</h2>
+      <button type="button" id="noticeClose" onclick="closeNoticePanel()" aria-label="关闭消息中心">关闭</button>
+    </header>
+    <div class="notice-drawer-body">
+      <div class="realm-titles notice-titles" id="noticeTitlesRow" role="group" aria-label="角色称号"></div>
+      <section class="notice-section">
+        <h3 class="notice-section-title"><span class="notice-dot" aria-hidden="true"></span>系统 / 公告</h3>
+        <div class="sysbar-list notice-list" id="sysbarListRed"></div>
+      </section>
+      <section class="notice-section">
+        <h3 class="notice-section-title green"><span class="notice-dot" aria-hidden="true"></span>私人消息</h3>
+        <div class="sysbar-list notice-list" id="sysbarListGreen"></div>
+      </section>
     </div>
-
-    <div class="realm-titles notice-titles" id="noticeTitlesRow" role="group" aria-label="角色称号"></div>
-
-    <div class="notice-section">
-
-      <div class="notice-section-title red"><span class="notice-dot"></span>系统 / 公告</div>
-
-      <div class="sysbar-list notice-list" id="sysbarListRed"></div>
-
-    </div>
-
-    <div class="notice-section">
-
-      <div class="notice-section-title green"><span class="notice-dot"></span>私人消息</div>
-
-      <div class="sysbar-list notice-list green" id="sysbarListGreen"></div>
-
-    </div>
-
-  </div>
-
+  </aside>
 </div>
-
 
 <!-- ============== 设置抽屉 ============== -->
 
@@ -4086,8 +4285,6 @@ div:has(> #annSearchInput) {
 
 
 
-<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-
 <audio id="btnSound" src="button.mp3" preload="auto"></audio>
 
 
@@ -4283,45 +4480,66 @@ const localTips = [];
 
 
 
-const floatingActionTips = [];
-const floatingNoticeTips = [];
-let floatingTipTimer = null;
+const floatingTips = {
+  action: { node: $('hallActionTip'), queue: [], timer: null },
+  incoming: { node: $('hallIncomingTip'), queue: [], timer: null },
+};
 
-function showNextFloatingTip() {
-  if (document.hidden || floatingTipTimer !== null) return;
-  // 当前提示显示满一秒，接着优先显示玩家操作结果。
-  const next = floatingActionTips.shift() || floatingNoticeTips.shift();
+function hideFloatingTip(lane) {
+  clearTimeout(lane.timer);
+  lane.timer = null;
+  lane.node.className = 'hall-tip';
+  lane.node.textContent = '';
+}
+
+function showNextFloatingTip(lane) {
+  if (document.hidden || lane.timer !== null) return;
+  const next = lane.queue.shift();
   if (!next) return;
-  const { msg, type } = next;
-  const tip = $('toast');
-  tip.textContent = msg;
-  tip.className = 'toast show ' + type;
-  floatingTipTimer = setTimeout(() => {
-    tip.className = 'toast';
-    floatingTipTimer = null;
-    showNextFloatingTip();
+  lane.node.textContent = next.msg;
+  lane.node.className = 'hall-tip show ' + next.type;
+  lane.timer = setTimeout(() => {
+    hideFloatingTip(lane);
+    showNextFloatingTip(lane);
   }, 1000);
 }
 
-function showFloatingTip(message, type, isAction = true) {
+function showFloatingTip(message, type, lane = floatingTips.action) {
   const msg = String(message ?? '').trim();
   if (!msg) return;
-  if (!isAction && (floatingNoticeTips.some(tip => tip.msg === msg) ||
-      (floatingTipTimer !== null && $('toast').textContent === msg))) return;
-  const queue = isAction ? floatingActionTips : floatingNoticeTips;
-  queue.push({ msg, type });
-  showNextFloatingTip();
+  lane.queue.push({ msg, type });
+  showNextFloatingTip(lane);
 }
 
 function clearFloatingTips() {
-  floatingActionTips.length = 0;
-  floatingNoticeTips.length = 0;
-  clearTimeout(floatingTipTimer);
-  floatingTipTimer = null;
-  $('toast').className = 'toast';
+  for (const lane of Object.values(floatingTips)) {
+    lane.queue.length = 0;
+    hideFloatingTip(lane);
+  }
 }
 
-document.addEventListener('visibilitychange', showNextFloatingTip);
+document.addEventListener('visibilitychange', () => {
+  for (const lane of Object.values(floatingTips)) showNextFloatingTip(lane);
+});
+
+// 键盘或浏览器缩放改变可视区域时，浮层仍对准屏幕边缘。
+if (window.visualViewport) {
+  const viewport = window.visualViewport;
+  const tips = $('hallTips');
+  const overlay = $('noticeOverlay');
+  const alignOverlays = () => {
+    const { offsetTop, offsetLeft, width, height } = viewport;
+    for (const layer of [tips, overlay]) {
+      layer.style.top = offsetTop + 'px';
+      layer.style.left = offsetLeft + 'px';
+      layer.style.width = width + 'px';
+    }
+    overlay.style.height = height + 'px';
+  };
+  viewport.addEventListener('resize', alignOverlays);
+  viewport.addEventListener('scroll', alignOverlays);
+  alignOverlays();
+}
 
 function toast(msg, type = 'ok', _duration, noSysTip = false) {
   showFloatingTip(msg, type);
@@ -4589,25 +4807,26 @@ function toggleSysbarGreen() {
 function renderSysbarList() { renderSysbarLists(); }
 
 function toggleNoticePanel(force) {
-  const ov = $("noticeOverlay");
-  if (!ov) return;
-  const show = (force === true) ? true : !ov.classList.contains('show');
-  ov.classList.toggle('show', show);
-  $('mergedNotice').setAttribute('aria-expanded', String(show));
-  _noticeOverlayOpen = show;
-  if (show) {
-    _stopNoticeAlt();
-    renderSysbarLists();
-  } else {
-    refreshSysbarRows();
+  if (_noticeOverlayOpen && force !== true) {
+    closeNoticePanel();
+    return;
   }
+  $('noticeOverlay').classList.add('show');
+  $('mergedNotice').setAttribute('aria-expanded', 'true');
+  _noticeOverlayOpen = true;
+  _stopNoticeAlt();
+  renderSysbarLists();
+  $('noticeClose').focus({ preventScroll: true });
 }
 
 function closeNoticePanel() {
   const ov = $("noticeOverlay");
-  if (ov) ov.classList.remove('show');
-  $('mergedNotice').setAttribute('aria-expanded', 'false');
+  const restoreFocus = _noticeOverlayOpen && ov.contains(document.activeElement);
+  ov.classList.remove('show');
+  const trigger = $('mergedNotice');
+  trigger.setAttribute('aria-expanded', 'false');
   _noticeOverlayOpen = false;
+  if (restoreFocus) trigger.focus({ preventScroll: true });
   const hall = $("hallPage");
   if (hall && hall.style.display !== 'none') refreshSysbarRows();
   else _stopNoticeAlt();
@@ -5442,7 +5661,7 @@ async function pullSysTips(prefetched, full = false) {
   if (curId !== playerId || _loginAt !== loginAt || !res?.ok || !Array.isArray(res.tips)) return;
 
   const firstLoad = _sysTipsFirstLoad;
-  const popupSince = firstLoad ? Math.floor(loginAt / 1000) : (full ? since : 0);
+  const popupSince = Math.max(Math.floor(loginAt / 1000), full ? since : 0);
   const newTips = [];
   let changed = false;
   for (const entry of res.tips) {
@@ -5482,7 +5701,8 @@ async function pullSysTips(prefetched, full = false) {
   }
 
   _sysTipsFirstLoad = false;
-  newTips.sort((a, b) => a.ts - b.ts).forEach(tip => showFloatingTip(tip.msg, tip.type, false));
+  newTips.sort((a, b) => a.ts - b.ts);
+  for (const tip of newTips) showFloatingTip(tip.msg, tip.type, floatingTips.incoming);
   if (!changed) return;
   sysTips.sort((a, b) => b.ts - a.ts);
   if (sysTips.length > SYS_TIPS_CACHE_MAX) sysTips.length = SYS_TIPS_CACHE_MAX;
@@ -5661,6 +5881,10 @@ document.addEventListener('keydown', e => {
   }
 
   if (e.key === 'Escape') {
+    if (_noticeOverlayOpen) {
+      closeNoticePanel();
+      return;
+    }
     const m = $("diceMenu");
     if (m && m.style.display !== 'none') closeDiceMenu();
   }
@@ -5800,6 +6024,7 @@ function renderPlayerTitles(titles) {
   const badges = (titles || []).map(title => {
     const badge = document.createElement('span');
     badge.textContent = title.name;
+    badge.title = title.name;
     if (title.bg_color) badge.style.backgroundColor = title.bg_color;
     if (title.text_color) badge.style.color = title.text_color;
     return badge;
