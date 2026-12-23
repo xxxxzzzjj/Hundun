@@ -1,0 +1,1091 @@
+html.realm-document { overflow-y: auto; }
+
+body[data-realm] {
+  --display-font: 'Songti SC', 'Noto Serif CJK SC', 'SimSun', serif;
+  --body-font: Inter, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --page: #15110d;
+  --surface: #1e1812;
+  --panel: #211910;
+  --strong: #faebd2;
+  --text: #e8dac6;
+  --muted: #bca991;
+  --accent: #e2bb78;
+  --outline: #725436;
+  --line: #493626;
+  --wash: #c28b4617;
+  --seal: #983c2e;
+  --seal-text: #fff1d3;
+  --nav-bg: #211911;
+  --nav-active: #49321c;
+  --map-edge: #312317;
+  --ring: #a27447;
+  --mana: #6eb9e5;
+  --health: #83b783;
+  --main-width: 876px;
+  --gutter: clamp(12px, 3vw, 32px);
+  --spacing: clamp(12px, 1.8vw, 19px);
+  --radius: 5px;
+  --art-opacity: .43;
+  --entry-shade: #1a110c;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--body-font);
+  overflow: visible;
+}
+
+body[data-realm='jade'] {
+  --page: #12241f;
+  --surface: #203a31;
+  --panel: #e6ebd8;
+  --strong: #1c3e34;
+  --text: #27483e;
+  --muted: #466358;
+  --accent: #98cdb4;
+  --outline: #6d9884;
+  --line: #a0b7a6;
+  --wash: #2f735e0c;
+  --seal: #7f3c32;
+  --seal-text: #fdf0d8;
+  --nav-bg: #1a332a;
+  --nav-active: #325748;
+  --map-edge: #182e27;
+  --ring: #8cb9a1;
+  --mana: #327fae;
+  --health: #427954;
+  --main-width: 964px;
+  --radius: 13px;
+  --art-opacity: .62;
+  --entry-shade: #10251f;
+}
+
+body[data-realm='star'] {
+  --page: #110f24;
+  --surface: #1c1832;
+  --panel: #221a39;
+  --strong: #f4e8ff;
+  --text: #e1d5ef;
+  --muted: #beaecd;
+  --accent: #d5b5ff;
+  --outline: #725b99;
+  --line: #493a66;
+  --wash: #bd97ff15;
+  --seal: #6d488d;
+  --seal-text: #f9edff;
+  --nav-bg: #251d3e;
+  --nav-active: #4a366c;
+  --map-edge: #211832;
+  --ring: #a78bc7;
+  --mana: #7aacee;
+  --health: #87caae;
+  --main-width: 820px;
+  --radius: 9px;
+  --art-opacity: .49;
+  --entry-shade: #18102c;
+}
+
+#hallPage {
+  background: radial-gradient(ellipse at 52% 0%, #5c3b22 0%, var(--page) 48rem);
+  padding-bottom: max(26px, env(safe-area-inset-bottom));
+}
+
+[data-realm='jade'] #hallPage {
+  background: radial-gradient(ellipse at 66% 1%, #346452 0%, var(--page) 48rem);
+}
+
+[data-realm='star'] #hallPage {
+  background: radial-gradient(ellipse at 50% 0%, #4b326d 0%, var(--page) 46rem);
+}
+
+#hallPage::before,
+#hallPage::after {
+  content: none;
+}
+
+.realm-shell {
+  position: relative;
+  width: min(var(--main-width), calc(100% - 2 * var(--gutter)));
+  display: grid;
+  gap: var(--spacing);
+  align-content: start;
+  margin: 0 auto;
+  padding-top: env(safe-area-inset-top);
+}
+
+.realm-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: clamp(55px, 6vw, 70px);
+  padding: 0 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 27%, transparent);
+}
+
+.realm-wordmark,
+.realm-entry-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #fbecd7;
+  font-family: var(--display-font);
+  font-size: clamp(23px, 3vw, 31px);
+  font-weight: 700;
+  letter-spacing: .10em;
+}
+
+[data-realm='jade'] .realm-wordmark { color: #e5efdc; }
+[data-realm='star'] .realm-wordmark { color: #f3e6ff; }
+
+.realm-seal {
+  display: inline-grid;
+  width: 33px;
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  background: var(--seal);
+  border: 1px solid color-mix(in srgb, var(--seal-text) 39%, var(--seal));
+  border-radius: 4px 2px 5px 2px;
+  outline: 1px solid color-mix(in srgb, var(--seal-text) 37%, transparent);
+  outline-offset: -5px;
+  color: var(--seal-text);
+  font-family: var(--display-font);
+  font-size: 19px;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.realm-utilities { display: flex; gap: 7px; }
+
+.realm-utility {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--wash);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 31%, transparent);
+  border-radius: var(--radius);
+  font: 500 22px/1 var(--body-font);
+  cursor: pointer;
+}
+
+.realm-utility.spinning span { animation: refreshSpin .65s ease; }
+
+.realm-player {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(13px, 2.6vw, 23px);
+  background: var(--panel);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 29px #0004, inset 0 0 0 4px var(--wash);
+}
+
+.realm-player::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 1px 1px 1px 26%;
+  border-radius: inherit;
+  opacity: var(--art-opacity);
+  background: linear-gradient(90deg, var(--panel), transparent 69%),
+    linear-gradient(0deg, var(--panel) 11%, transparent 90%), url('realm-art.webp') center 50% / cover no-repeat;
+  pointer-events: none;
+}
+
+.realm-player::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--outline) 72%, transparent);
+  border-radius: calc(var(--radius) - 2px);
+  pointer-events: none;
+}
+
+[data-realm='jade'] .realm-player {
+  background: linear-gradient(130deg, #eff1e0, var(--panel) 62%, #d1e0cf);
+  box-shadow: 0 8px 29px #091d1480;
+  border-top: 3px solid #8eb39c;
+}
+
+[data-realm='jade'] .realm-player::before {
+  background: linear-gradient(90deg, #e6ebd8, #e6ebd84a 83%),
+    linear-gradient(0deg, var(--panel) 12%, transparent 86%), url('realm-art.webp') center 62% / cover no-repeat;
+}
+
+[data-realm='jade'] .realm-player::after { border: 0; }
+
+[data-realm='star'] .realm-player {
+  background: radial-gradient(ellipse at 50% -9%, #503a70 0%, var(--panel) 70%);
+  border-top-color: #9e83bf;
+}
+
+[data-realm='star'] .realm-player::before {
+  inset: 1px;
+  background: linear-gradient(0deg, var(--panel) 14%, #23163222 87%),
+    url('realm-art.webp') center 45% / cover no-repeat;
+  opacity: .36;
+}
+
+[data-realm='star'] .realm-player::after {
+  inset: 5px;
+  border-color: #a98bcd3b;
+}
+
+.realm-player-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(155px, .84fr) auto;
+  grid-template-areas: 'portrait identity meters actions';
+  gap: clamp(12px, 2.4vw, 25px);
+  align-items: center;
+}
+
+.realm-portrait {
+  grid-area: portrait;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(65px, 8.8vw, 94px);
+  aspect-ratio: 1;
+  padding: 4px;
+  background: linear-gradient(135deg, #533823, #20160f);
+  border: 1px solid var(--ring);
+  border-radius: 4px 4px 25% 4px;
+  color: #f3cea2;
+  cursor: pointer;
+}
+
+.realm-portrait::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #f8e9c145;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.realm-portrait img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+#hallAvatarFallback {
+  font: 600 clamp(28px, 4vw, 42px)/1 var(--display-font);
+  position: relative;
+}
+
+[data-realm='jade'] .realm-player-summary {
+  grid-template-columns: minmax(0, 1fr) minmax(155px, .84fr) auto auto;
+  grid-template-areas: 'identity meters actions portrait';
+}
+
+[data-realm='jade'] .realm-portrait {
+  border-radius: 50%;
+  color: #edf3dd;
+  background: linear-gradient(155deg, #51826b, #26483d);
+  outline: 1px solid #749784;
+  outline-offset: 3px;
+}
+
+[data-realm='star'] .realm-player-summary {
+  grid-template-columns: minmax(110px, 1fr) minmax(110px, 1fr) minmax(155px, 1fr);
+  grid-template-areas: 'meters portrait actions' 'meters identity actions';
+  gap: 7px 24px;
+}
+
+[data-realm='star'] .realm-portrait {
+  justify-self: center;
+  width: clamp(64px, 7.6vw, 88px);
+  border-radius: 50%;
+  outline: 1px solid #dec1ff45;
+  outline-offset: 4px;
+  color: #f1d7ff;
+  background: radial-gradient(circle at 35% 20%, #5c4982, #291c42 73%);
+  box-shadow: 0 0 0 8px #cfacff14, 0 0 25px #8d61b873;
+}
+
+.realm-identity { grid-area: identity; min-width: 0; }
+
+.realm-identity h1 {
+  color: var(--strong);
+  font: 700 clamp(22px, 3.5vw, 37px)/1.18 var(--display-font);
+  letter-spacing: .035em;
+  overflow-wrap: anywhere;
+  margin: 0 0 4px;
+}
+
+[data-realm='star'] .realm-identity { text-align: center; }
+
+[data-realm='star'] .realm-identity h1 { font-size: clamp(23px, 3.3vw, 34px); }
+
+.realm-account {
+  padding: 0;
+  min-height: 27px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  font: 600 11px/1.2 var(--body-font);
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+
+.realm-titles {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
+}
+
+.realm-titles:empty { display: none; }
+[data-realm='star'] .realm-titles { justify-content: center; }
+
+.realm-titles span {
+  flex: none;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--outline) 68%, transparent);
+  border-radius: 40px;
+  background: var(--panel);
+  color: var(--strong);
+  font-size: 10px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.realm-meters { grid-area: meters; display: grid; gap: 12px; }
+
+.realm-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.realm-meter b { color: var(--strong); font-weight: 600; }
+
+.realm-track {
+  grid-column: 1 / -1;
+  height: 5px;
+  background: color-mix(in srgb, var(--line) 51%, var(--panel));
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.realm-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--mana);
+  transition: width 150ms ease-out;
+}
+
+.realm-meter.vitality .realm-track i { background: var(--health); }
+
+.realm-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.realm-actions button,
+.realm-return {
+  min-height: 40px;
+  padding: 0 13px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel) 87%, var(--ring));
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  font: 600 11px/1 var(--body-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#hallPage .realm-actions #signBtn:not(:disabled) {
+  background: var(--accent) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #2a1c12 !important;
+}
+
+#hallPage .realm-actions #signBtn:disabled {
+  color: var(--muted) !important;
+  background: var(--wash) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+[data-realm='jade'] #hallPage .realm-actions #signBtn:not(:disabled) {
+  background: #32634e !important;
+  color: #f5f0db !important;
+}
+
+[data-realm='star'] .realm-actions { justify-self: end; }
+
+.realm-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+  margin-top: 13px;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  background: var(--wash);
+}
+
+.realm-facts > div {
+  min-width: 0;
+  padding: 1px clamp(4px, 1.4vw, 12px);
+  text-align: center;
+}
+
+.realm-facts > div + div { border-inline-start: 1px solid var(--line); }
+
+.realm-facts dt { color: var(--muted); font-size: 11px; line-height: 1.35; }
+
+#hallPage .realm-facts dd {
+  margin: 4px 0 0;
+  color: var(--strong) !important;
+  font-size: clamp(11px, 1.9vw, 15px);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none !important;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+[data-realm='ink'] #hallPlayer #attr-gold { color: #f3d29e !important; }
+[data-realm='jade'] #hallPlayer #attr-gold { color: #72512f !important; }
+[data-realm='star'] #hallPlayer #attr-gold { color: #f3d29e !important; }
+
+.realm-stats {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.realm-stats .stat-item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  min-height: 45px;
+  justify-items: center;
+  align-content: center;
+  padding: 2px 0;
+  background: var(--wash) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: calc(var(--radius) - 1px);
+  cursor: pointer;
+}
+
+.realm-stats .stat-name { color: var(--muted) !important; font: 500 11px/1.25 var(--body-font); }
+
+.realm-stats .stat-value {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--strong) !important;
+  text-shadow: none !important;
+  font: 700 clamp(13px, 1.9vw, 18px)/1.1 var(--body-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.realm-notice.merged-notice {
+  height: 38px;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 12px;
+  max-height: none;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--outline) 68%, var(--surface));
+  border-radius: var(--radius);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  text-align: left;
+  font-family: var(--body-font);
+}
+
+.realm-notice.merged-notice::before { content: none; }
+.realm-notice .merged-notice-dot { width: 6px; height: 6px; min-width: 6px; min-height: 6px; box-shadow: none; }
+.realm-notice-label { color: var(--accent); font-size: 11px; flex: none; }
+.realm-notice .merged-notice-text { color: #e2d9ca; font-size: 12px; }
+.realm-notice .merged-notice-arrow { font-size: 18px; }
+
+.realm-map .realm-notice {
+  height: 32px;
+  min-height: 32px;
+  margin-top: 8px;
+  padding-inline: 5px;
+  border: 0;
+  background: none;
+}
+
+.realm-map {
+  padding: 0 9px 9px;
+  background: var(--map-edge);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 24px #0005;
+}
+
+.realm-map-head {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px clamp(1px, 1vw, 8px);
+}
+
+.realm-map-head h2,
+.realm-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 clamp(15px, 2.5vw, 23px)/1.25 var(--display-font);
+  letter-spacing: .055em;
+}
+
+.realm-map-head h2 { color: #f8e4bf; white-space: nowrap; }
+[data-realm='jade'] .realm-map-head h2 { color: #e0f1db; }
+[data-realm='star'] .realm-map-head h2 { color: #eed9ff; }
+
+.realm-heading-glyph {
+  width: 10px;
+  height: 10px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+  color: var(--accent);
+  opacity: .82;
+  flex: none;
+}
+
+.realm-heading-glyph::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 2px;
+  background: currentColor;
+}
+
+.realm-legend {
+  display: flex;
+  gap: clamp(5px, 1.5vw, 17px);
+  margin: 0;
+  color: #ded6ca;
+  list-style: none;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.realm-legend li { display: flex; align-items: center; gap: 4px; }
+
+.realm-legend li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a1a3ab;
+}
+
+.realm-legend .mine::before { background: #fa727b; }
+.realm-legend .friend::before { background: #69cb8e; }
+
+.realm-map-frame {
+  position: relative;
+  isolation: isolate;
+  background: #171820 url('realm-map-poster.webp') center / 100% 100% no-repeat;
+  border: 1px solid var(--ring);
+  border-radius: max(2px, calc(var(--radius) - 3px));
+  overflow: hidden;
+}
+
+.realm-map-frame::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  box-shadow: inset 0 0 20px #100c0b4d, inset 0 0 0 1px #13131372;
+  pointer-events: none;
+}
+
+#hallPage .realm-map .map-area { width: 100%; max-width: none; margin: 0; }
+#hallPage .realm-map :is(.map-bg, .map-overlay) { border-radius: 0; }
+#hallPage .realm-map .map-bg { background: transparent; }
+#hallPage .realm-map .map-cell.highlight:not(:hover) { background: transparent; }
+#hallPage .realm-map .player-dot { box-shadow: 0 0 0 1px #090909b0, 0 0 5px var(--pin-color); }
+#hallPage .realm-map .player-dot::after { content: none; }
+
+[data-realm='ink'] .realm-map { padding-inline: clamp(8px, 1.6vw, 18px); }
+[data-realm='ink'] .realm-map-frame {
+  outline: 1px solid #d2a36350;
+  outline-offset: 3px;
+}
+
+[data-realm='ink'] .realm-map-frame::before {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  inset: 3px;
+  color: #fff0c98f;
+  background:
+    linear-gradient(currentColor, currentColor) left top / 15px 1px,
+    linear-gradient(currentColor, currentColor) left top / 1px 15px,
+    linear-gradient(currentColor, currentColor) right top / 15px 1px,
+    linear-gradient(currentColor, currentColor) right top / 1px 15px,
+    linear-gradient(currentColor, currentColor) left bottom / 15px 1px,
+    linear-gradient(currentColor, currentColor) left bottom / 1px 15px,
+    linear-gradient(currentColor, currentColor) right bottom / 15px 1px,
+    linear-gradient(currentColor, currentColor) right bottom / 1px 15px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+[data-realm='jade'] .realm-map { padding-bottom: 8px; }
+[data-realm='jade'] .realm-map-head { padding-inline: 6px; }
+
+[data-realm='star'] .realm-map {
+  background: linear-gradient(120deg, #32244a, var(--map-edge) 70%);
+  border-radius: 16px 5px 16px 5px;
+  border-top-color: #b8a0d0;
+}
+
+.realm-command-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  padding: 4px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--nav-bg);
+  box-shadow: 0 5px 18px #0003;
+}
+
+.realm-command {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 61px;
+  padding: 4px 0;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 1px);
+  background: transparent;
+  color: #f5e3bf;
+  font: 600 11px/1.25 var(--body-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.realm-command-icon {
+  display: grid;
+  width: clamp(28px, 5vw, 42px);
+  aspect-ratio: 1;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+}
+
+.realm-command-icon img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  mask-image: radial-gradient(ellipse at center, #000 50%, transparent 75%);
+  transition: transform 140ms ease-out;
+}
+
+.realm-command.active {
+  color: white;
+  background: var(--nav-active);
+  border-color: var(--outline);
+}
+
+.realm-command .hero-dot {
+  top: 3px;
+  right: max(2px, 13%);
+  width: 7px;
+  height: 7px;
+  min-width: 0;
+  min-height: 0;
+  animation: none;
+  box-shadow: none;
+}
+
+.realm-command:active .realm-command-icon img { transform: scale(.88); }
+.realm-command-row.spinning .realm-command:focus .realm-command-icon img { animation: realm-tap 200ms ease-out; }
+@keyframes realm-tap { 55% { transform: translateY(-2px) scale(1.07); } }
+
+[data-realm='jade'] .realm-command-row {
+  gap: clamp(2px, .8vw, 8px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-realm='jade'] .realm-command {
+  color: #ebf3df;
+  background: #223f34;
+  border-color: #426a57;
+  border-radius: 9px;
+}
+
+[data-realm='jade'] .realm-command.active { background: #3a6a56; border-color: #9ac9ac; }
+
+[data-realm='star'] .realm-command-row {
+  border-radius: 22px 6px 22px 6px;
+  background: linear-gradient(120deg, #392953, #211a36 67%);
+}
+
+[data-realm='star'] .realm-command { color: #ede1ff; }
+[data-realm='star'] .realm-command-icon img { filter: hue-rotate(16deg) saturate(.74); }
+[data-realm='star'] .realm-command.active { color: white; }
+
+#hallPage .realm-content.info-panel {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0;
+  margin: 0 !important;
+  padding: clamp(13px, 2.6vw, 23px);
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible !important;
+  box-shadow: 0 9px 27px #0004;
+}
+
+.realm-section-title { color: #f3e4ce; }
+[data-realm='jade'] .realm-section-title { color: #e8f2de; }
+[data-realm='star'] .realm-section-title { color: #f3e7ff; }
+#hallPage #content-map { margin: 0; }
+.realm-map-help { color: #e4dbce; font-size: 13px; margin-block: 12px; }
+.realm-return { background: var(--nav-bg); color: var(--accent); }
+
+#hallPage #inlineSkillsHost { margin-top: 8px !important; }
+
+#hallPage #inlineSkillsHost .collapse-wrap {
+  margin: 0 0 5px !important;
+  padding: 0 !important;
+  background: var(--nav-bg) !important;
+  border: 1px solid var(--outline) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+}
+
+#hallPage #inlineSkillsHost .collapse-wrap:last-of-type { margin-bottom: 0 !important; }
+#hallPage #inlineSkillsHost .collapse-wrap::before,
+#hallPage #inlineSkillsHost .collapse-wrap::after { animation: none !important; content: none !important; }
+
+#hallPage #inlineSkillsHost .collapse-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 33px;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: var(--radius) !important;
+  color: var(--accent) !important;
+  font: 650 clamp(12px, 1.8vw, 16px)/1.3 var(--body-font) !important;
+  text-shadow: none !important;
+}
+
+#hallPage #inlineSkillsHost .collapse-head > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+#hallPage #inlineSkillsHost .collapse-head span[style] { font-size: 10px !important; }
+#hallPage #inlineSkillsHost .collapse-arrow { color: var(--accent) !important; font-size: 10px !important; }
+#hallPage #inlineSkillsHost .collapse-body { padding: 0 5px 5px !important; }
+
+#hallPage #inlineSkillsHost .profile-skill-row {
+  background: color-mix(in srgb, var(--surface) 91%, white) !important;
+  border: 1px solid color-mix(in srgb, var(--outline) 70%, transparent) !important;
+  padding: 5px 7px !important;
+  margin-bottom: 4px !important;
+  border-radius: var(--radius) !important;
+}
+#hallPage #inlineSkillsHost .profile-skill-row:last-child { margin-bottom: 0 !important; }
+#hallPage #inlineSkillsHost .profile-skill-row::after { font-size: 13px; right: 6px; color: var(--accent); }
+.profile-skill-layout { display: flex; align-items: center; gap: 6px; }
+.profile-skill-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.profile-skill-actions { display: flex; flex: 0 0 auto; justify-content: flex-end; flex-wrap: wrap; max-width: min(48%, 190px); gap: 3px; }
+.profile-skill-actions:not(:has(button)) { display: none; }
+@media (max-width: 540px) {
+  .skill-sidejob-row .profile-skill-actions:has(> button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+.profile-skill-layout:not(:has(button)) .profile-skill-info { padding-inline-end: 9px; }
+.profile-skill-desc, .profile-skill-note { margin-top: 1px; font: 400 11px/1.35 var(--body-font); color: var(--muted); }
+.profile-skill-note { color: #ddc59b; font-size: 10px; }
+#hallPage #inlineSkillsHost .profile-skill-name { color: var(--accent) !important; font-size: 13px !important; line-height: 1.3; text-shadow: none !important; }
+#hallPage #inlineSkillsHost .profile-skill-name > span { font-size: 10px !important; }
+#hallPage #inlineSkillsHost :is(.profile-skill-row, .pager-bar) button {
+  min-height: 27px;
+  max-width: 100%;
+  padding: 3px 5px !important;
+  border-radius: var(--radius) !important;
+  font-size: 11px !important;
+  overflow-wrap: anywhere;
+}
+#hallPage #inlineSkillsHost .empty,
+#hallPage .realm-content > div > .empty { padding: 12px 6px; color: #ded5ca; font-size: 12px; }
+
+#hallPage #placeInfo .place-info { margin: 0 0 15px; border-color: var(--outline); padding: 13px; }
+#hallPage #placeInfo .place-name { font-size: clamp(17px, 3vw, 25px); color: var(--accent); }
+#hallPage #placeInfo .place-image { min-height: min(30vw, 160px); }
+#hallPage #placeInfo .place-content { font-size: clamp(13px, 2vw, 16px); padding: 12px; }
+
+body[data-realm] :is(.modal, .notice-drawer, .drawer-content, .login-pin-card) {
+  background: var(--surface) !important;
+  border-color: var(--outline) !important;
+  box-shadow: 0 16px 43px #0007 !important;
+}
+
+body[data-realm] :is(.modal-title, .notice-drawer-title, .set-title, .login-pin-title) {
+  color: var(--accent) !important;
+  font-size: clamp(18px, 4.1vw, 26px);
+  border-color: var(--outline) !important;
+  text-shadow: none;
+}
+
+body[data-realm] .modal { padding: clamp(14px, 4.1vw, 24px); }
+body[data-realm] .modal-bg { backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-realm] .modal::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+body[data-realm] .drawer-content { width: min(100%, 610px); margin-inline: auto; }
+body[data-realm] .drawer-content .set-card { margin-inline: clamp(12px, 3vw, 25px); }
+body[data-realm] .drawer-content .row { font-size: clamp(14px, 3.2vw, 18px); margin-block: 13px; }
+body[data-realm] .sw.on { background: var(--ring); }
+
+.realm-shell button:focus-visible,
+.realm-entry :is(input, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .realm-shell :is(.realm-utility, .realm-return, .realm-actions button, .realm-command):hover { border-color: var(--ring); }
+  .realm-stats .stat-item:hover { background: color-mix(in srgb, var(--panel) 79%, var(--ring)) !important; }
+}
+
+@media (min-width: 761px) {
+  .realm-shell { gap: 14px; }
+  .realm-masthead { min-height: 60px; }
+  .realm-player { padding-block: 16px; }
+  .realm-facts { padding-block: 7px; }
+  .realm-map-head { min-height: 44px; }
+  .realm-map-frame { width: min(100%, 75svh); margin-inline: auto; }
+  .realm-map .realm-notice { width: min(100%, 75svh); margin-inline: auto; }
+  [data-realm='jade'] .realm-map {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) min(77%, 75svh);
+    align-items: center;
+    gap: 16px;
+    padding: 10px 12px 10px 18px;
+  }
+  [data-realm='jade'] .realm-map-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  [data-realm='jade'] .realm-legend { display: grid; gap: 4px; }
+  [data-realm='jade'] .realm-map-frame { width: 100%; }
+}
+
+@media (max-width: 610px) {
+  .realm-shell { gap: 11px; }
+  .realm-player-summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'portrait identity actions';
+    gap: 9px 11px;
+  }
+  [data-realm='jade'] .realm-player-summary {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'identity actions portrait' 'meters meters portrait';
+  }
+  [data-realm='star'] .realm-player-summary {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: '. portrait actions' 'identity identity identity' 'meters meters meters';
+    gap: 7px 8px;
+  }
+  [data-realm='ink'] .realm-meters { grid-area: auto; grid-column: 1 / -1; }
+  .realm-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .realm-meter { gap: 3px 4px; }
+  .realm-actions { gap: 4px; }
+  .realm-actions button { min-height: 35px; padding: 0 8px; }
+  [data-realm='star'] .realm-actions { flex-direction: column; align-self: start; }
+  [data-realm='star'] .realm-actions button { min-height: 31px; }
+  .realm-facts { margin-top: 10px; padding: 7px 0; }
+  .realm-facts dt, .realm-stats .stat-name { font-size: 10px; }
+  .realm-stats { gap: 3px; margin-top: 7px; }
+  .realm-stats .stat-item { min-height: 42px; }
+  .realm-map-head { min-height: 42px; }
+  .realm-command { min-height: 50px; }
+}
+
+@media (max-width: 359px) {
+  .realm-player { padding-inline: 10px; }
+  .realm-portrait { width: 56px; }
+  .realm-actions button { padding-inline: 6px; }
+  .realm-meters { gap: 7px; }
+  .realm-meter { font-size: 11px; }
+  .realm-legend { gap: 5px; font-size: 10px; }
+  .realm-map-head h2 { gap: 7px; }
+  .realm-command-row { padding-inline: 2px; }
+}
+
+/* Login */
+#startPage.realm-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: max(24px, env(safe-area-inset-top)) var(--gutter) max(24px, env(safe-area-inset-bottom));
+  isolation: isolate;
+  color: #f9ecd7;
+  background: var(--entry-shade);
+}
+
+.realm-entry-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #120e0b90, transparent 64%),
+    linear-gradient(0deg, var(--entry-shade) 7%, #0d0b0928 85%), url('realm-art.webp') center / cover no-repeat;
+  opacity: .87;
+}
+
+[data-realm='jade'] .realm-entry-art { background-position: center, center, 69% center; }
+[data-realm='star'] .realm-entry-art { background-position: center, center, 53% 29%; }
+
+.realm-entry-content { width: min(100%, 400px); }
+
+.realm-entry-brand {
+  margin-bottom: clamp(21px, 5vw, 43px);
+  justify-content: center;
+  gap: 15px;
+  text-shadow: 0 2px 15px #000a;
+}
+
+.realm-entry-brand h1 { font-size: clamp(38px, 7.2vw, 66px); line-height: 1.1; }
+.realm-entry-brand .realm-seal { width: 42px; font-size: 24px; }
+
+.realm-entry-form {
+  display: grid;
+  gap: 10px;
+  padding: clamp(19px, 5vw, 32px);
+  background: var(--panel);
+  border: 1px solid var(--ring);
+  border-radius: var(--radius);
+  color: var(--text);
+  box-shadow: 0 14px 48px #0006, inset 0 0 0 4px var(--wash);
+}
+
+.realm-entry-form h2 { color: var(--strong); font: bold 23px/1.2 var(--display-font); margin: 0 0 7px; }
+.realm-entry-form label { color: var(--muted); font-size: 12px; }
+
+.realm-entry-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  background: color-mix(in srgb, var(--panel) 79%, var(--surface));
+  color: var(--strong);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  font: 400 16px/1.25 var(--body-font);
+}
+
+[data-realm='jade'] .realm-entry-form input { background: #f7f7ed; }
+.realm-entry-form input::placeholder { color: var(--muted); }
+
+.realm-entry-submit {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #281c1b;
+  font: 700 13px/1 var(--body-font);
+  cursor: pointer;
+}
+
+[data-realm='jade'] .realm-entry-submit { background: #345b4d; color: #f5f0de; }
+.realm-entry-submit span { font-size: 19px; }
+
+.realm-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: #000c;
+}
+
+.realm-confirm-card {
+  width: min(100%, 410px);
+  max-height: calc(100% - 10px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 35px #0009;
+}
+
+.realm-confirm-title { margin-bottom: 5px; color: var(--strong); font: 700 16px/1.4 var(--display-font); overflow-wrap: anywhere; }
+.realm-confirm-message { font: 400 13px/1.55 var(--body-font); white-space: pre-wrap; overflow-wrap: anywhere; }
+.realm-confirm-input {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--strong);
+  font: 400 16px/1.25 var(--body-font);
+}
+.realm-confirm-actions { display: flex; gap: 6px; margin-top: 10px; }
+.realm-confirm-actions button {
+  flex: 1;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: 600 12px/1.35 var(--body-font);
+  cursor: pointer;
+}
+.realm-confirm-actions .realm-confirm-primary { background: var(--accent); border-color: var(--accent); color: #2a1c12; }
+.realm-confirm :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#startPage .realm-entry-form .hint { width: auto; max-width: none; margin: 0; font-size: 12px; color: #f88e86; }
+[data-realm='jade'] #startPage .realm-entry-form .hint { color: #8e392d; }
+#startPage .realm-entry-content .notice { width: auto; margin: 15px 0 0; padding: 0; color: #f4e8da; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .realm-shell .realm-utility span,
+  .realm-shell .realm-command-icon img,
+  .realm-shell .realm-track i { animation: none !important; transition: none !important; }
+}
