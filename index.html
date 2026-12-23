@@ -1504,8 +1504,8 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
     <header class="realm-masthead">
       <div class="realm-wordmark"><span class="realm-seal" aria-hidden="true">混</span><span>混沌纪元</span></div>
       <div class="realm-utilities">
-        <button type="button" class="realm-utility" onclick="hallBack()" title="返回上一页" aria-label="返回上一页"><span aria-hidden="true">←</span></button>
         <button type="button" class="realm-utility realm-refresh" onclick="hallRefresh()" title="刷新游戏数据" aria-label="刷新游戏数据"><span aria-hidden="true">↻</span></button>
+        <button type="button" class="realm-utility realm-home" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
       </div>
     </header>
 
@@ -1671,7 +1671,7 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
       <div id="content-map" style="display:none;">
         <h2 class="realm-section-title"><span class="realm-heading-glyph" aria-hidden="true"></span>地图操作</h2>
         <p class="realm-map-help">点选地图上的区域，查看地点与前往方式。</p>
-        <button type="button" class="realm-return" onclick="hallNav('profile', { recordHistory:false, showPanel:true })">返回修行与职业</button>
+        <button type="button" class="realm-return" onclick="backToProfile(true)">返回修行与职业</button>
       </div>
       <div id="content-profile">
         <h2 class="realm-section-title"><span class="realm-heading-glyph" aria-hidden="true"></span>修行与职业</h2>
@@ -1681,7 +1681,7 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
     <section id="content-posts" class="realm-subpanel" aria-labelledby="realm-title-posts" style="display:none;">
         <header class="realm-panel-head">
           <h2 class="realm-section-title" id="realm-title-posts"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/channel.webp" alt="" width="96" height="96"></span>世界频道</h2>
-          <button type="button" class="realm-return" onclick="hallBack()">返回</button>
+          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
         </header>
         <div class="realm-post-toolbar" id="postFabWrap" style="display:none;">
           <button type="button" class="realm-button realm-primary" onclick="showCreatePlayerPost()">发帖</button>
@@ -1693,7 +1693,7 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
     <section id="content-shop" class="realm-subpanel" aria-labelledby="realm-title-shop" style="display:none;">
         <header class="realm-panel-head">
           <h2 class="realm-section-title" id="realm-title-shop"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/shop.webp" alt="" width="96" height="96"></span>特殊商场</h2>
-          <button type="button" class="realm-return" onclick="hallBack()">返回</button>
+          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
         </header>
         <div class="realm-panel-body" id="realm-body-shop"><div class="empty">加载中…</div></div>
       </section>
@@ -1701,7 +1701,7 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
     <section id="content-announce" class="realm-subpanel" aria-labelledby="realm-title-announce" style="display:none;">
         <header class="realm-panel-head">
           <h2 class="realm-section-title" id="realm-title-announce"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/announce.webp" alt="" width="96" height="96"></span>公告</h2>
-          <button type="button" class="realm-return" onclick="hallBack()">返回</button>
+          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
         </header>
         <div class="realm-panel-body" id="realm-body-announce"><div class="empty">加载中…</div></div>
       </section>
@@ -1709,7 +1709,7 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
     <section id="content-inventory" class="realm-subpanel" aria-labelledby="realm-title-inventory" style="display:none;">
         <header class="realm-panel-head">
           <h2 class="realm-section-title" id="realm-title-inventory"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/backpack.webp" alt="" width="96" height="96"></span>背包</h2>
-          <button type="button" class="realm-return" onclick="hallBack()">返回</button>
+          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
         </header>
         <div class="realm-panel-body" id="realm-body-inventory"><div class="empty">加载中…</div></div>
       </section>
@@ -1719,7 +1719,7 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
     <section id="content-friends" class="realm-subpanel" aria-labelledby="realm-title-friends" style="display:none;">
         <header class="realm-panel-head">
           <h2 class="realm-section-title" id="realm-title-friends"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/friends.webp" alt="" width="96" height="96"></span>好友</h2>
-          <button type="button" class="realm-return" onclick="hallBack()">返回</button>
+          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
         </header>
         <div class="realm-panel-body" id="realm-body-friends"><div class="empty">加载中…</div></div>
       </section>
@@ -3946,7 +3946,7 @@ div:has(> #annSearchInput) {
 
 </style>
 
-<link rel="stylesheet" href="ink-player.css">
+<link rel="stylesheet" href="ink-player.css?v=20261223">
 
 <div class="gmk-layer gmk-lv-lobby" id="gmkLobby">
   <img class="gmk-bg" src="imgs/gomoku/bg_white.png" onerror="this.style.display='none'">
@@ -4283,12 +4283,16 @@ const localTips = [];
 
 
 
-const floatingTips = [];
+const floatingActionTips = [];
+const floatingNoticeTips = [];
 let floatingTipTimer = null;
 
 function showNextFloatingTip() {
-  if (document.hidden || floatingTipTimer !== null || !floatingTips.length) return;
-  const { msg, type } = floatingTips.shift();
+  if (document.hidden || floatingTipTimer !== null) return;
+  // 当前提示显示满一秒，接着优先显示玩家操作结果。
+  const next = floatingActionTips.shift() || floatingNoticeTips.shift();
+  if (!next) return;
+  const { msg, type } = next;
   const tip = $('toast');
   tip.textContent = msg;
   tip.className = 'toast show ' + type;
@@ -4299,17 +4303,19 @@ function showNextFloatingTip() {
   }, 1000);
 }
 
-function showFloatingTip(message, type) {
+function showFloatingTip(message, type, isAction = true) {
   const msg = String(message ?? '').trim();
   if (!msg) return;
-  if (floatingTipTimer !== null && $('toast').textContent === msg) return;
-  if (floatingTips.some(tip => tip.msg === msg)) return;
-  floatingTips.push({ msg, type });
+  if (!isAction && (floatingNoticeTips.some(tip => tip.msg === msg) ||
+      (floatingTipTimer !== null && $('toast').textContent === msg))) return;
+  const queue = isAction ? floatingActionTips : floatingNoticeTips;
+  queue.push({ msg, type });
   showNextFloatingTip();
 }
 
 function clearFloatingTips() {
-  floatingTips.length = 0;
+  floatingActionTips.length = 0;
+  floatingNoticeTips.length = 0;
   clearTimeout(floatingTipTimer);
   floatingTipTimer = null;
   $('toast').className = 'toast';
@@ -4976,7 +4982,6 @@ function forceBackToLogin(msg) {
   try { closeNoticePanel(); } catch (e) { }
   try { _stopNoticeAlt(); } catch (e) { }
   try { stopHallBadgeWatch(); } catch (e) { }
-  _hallHistory = [];
   const _hero = $('hallHero'); if (_hero) _hero.classList.remove('spinning');
   curId = '';
   window._friendIds = null;
@@ -5022,9 +5027,8 @@ function enterHall() {
 
   $("hallPage").style.display = "flex";
 
-  // 进大厅默认回到玩家信息页，并清空上一次的内容历史
+  // 进入大厅时显示个人主页
   curTab = 'profile';
-  _hallHistory = [];
   _hallNavBusy = false;
   try { hideAllContentPanels(); } catch (e) { }
   const _cp = $("content-profile");
@@ -5255,24 +5259,15 @@ async function heartbeat() {
 
 
 // 刷新在线玩家分布（更新地图圆点）
-
 async function refreshOnlineMap(prefetched) {
-
-  if (!curId) return;
-
-  // prefetched：syncTick() 合并请求时传入；不传就自己发请求（单独调用行为不变）
+  const playerId = curId;
+  const loginAt = _loginAt;
+  if (!playerId) return;
   const res = prefetched || await api('/api/places');
-
-  if (res.ok && res.places) {
-
-    PLACES = res.places;
-
-    await highlightPlaces();
-
-  }
-
+  if (curId !== playerId || _loginAt !== loginAt || !res?.ok || !Array.isArray(res.places)) return;
+  PLACES = res.places;
+  highlightPlaces();
 }
-
 
 
 // 拉好友申请数，更新好友 tab 上的红点 + 新申请 toast
@@ -5487,7 +5482,7 @@ async function pullSysTips(prefetched, full = false) {
   }
 
   _sysTipsFirstLoad = false;
-  newTips.sort((a, b) => a.ts - b.ts).forEach(tip => showFloatingTip(tip.msg, tip.type));
+  newTips.sort((a, b) => a.ts - b.ts).forEach(tip => showFloatingTip(tip.msg, tip.type, false));
   if (!changed) return;
   sysTips.sort((a, b) => b.ts - a.ts);
   if (sysTips.length > SYS_TIPS_CACHE_MAX) sysTips.length = SYS_TIPS_CACHE_MAX;
@@ -5602,7 +5597,6 @@ async function logout() {
   try { closeNoticePanel(); } catch (e) { }
   try { _stopNoticeAlt(); } catch (e) { }
   try { stopHallBadgeWatch(); } catch (e) { }
-  _hallHistory = [];
   _hallNavBusy = false;
   const _logoutHero = $('hallHero'); if (_logoutHero) _logoutHero.classList.remove('spinning');
 
@@ -5879,303 +5873,83 @@ function buildGrid() {
 
 
 async function loadMap() {
-
-
   if (!window._friendIds) await loadFriendIds();
-
-  const res = await api('/api/places');
-
-  PLACES = (res.ok && res.places) ? res.places : [];
-
-  await highlightPlaces();
+  await refreshOnlineMap();
   try { await loadMapObjects(); } catch (e) {}
-
 }
 
+function highlightPlaces() {
+  const grid = $('mapGrid');
+  if (!grid) return;
+  const cells = new Map(Array.from(grid.querySelectorAll('.map-cell'), cell => [cell.dataset.cell, cell]));
+  const normalizeCell = cell => String(cell ?? '').trim().toUpperCase();
+  const areas = PLACES.map(place => {
+    const rawCells = Array.isArray(place.cell) ? place.cell : String(place.cell || '').split(',');
+    return { place, keys: rawCells.map(normalizeCell).filter(cell => cells.has(cell)) };
+  }).filter(area => area.keys.length);
 
+  const myUid = String(curPlayer?.uid ?? '').trim();
+  const currentCell = normalizeCell(curPlayer?.current_cell);
+  const myPlaceId = String(curPlayer?.place_id ?? '').trim();
+  const myArea = areas.find(({ place }) => String(place.id) === myPlaceId);
+  const currentArea = myArea?.keys.includes(currentCell) ? myArea
+    : areas.find(area => area.keys.includes(currentCell)) || myArea;
+  const myCell = currentArea?.keys.includes(currentCell) ? currentCell : currentArea?.keys[0];
 
-
-// 关键：按 cell 独立渲染 —— 每个 cell 只显示"实际在这个 cell 上"的玩家，
-
-// 同一个 place 的不同 cell 之间互不传染。
-
-
-async function highlightPlaces() {
-
-  document.querySelectorAll('.map-cell').forEach(c => {
-
-    c.classList.remove('highlight');
-
-    const old = c.querySelector('.player-pin');
-
-    if (old) old.remove();
-
-  });
-
-  if (!PLACES || !PLACES.length) return;
-
-
-
-
-  if (!window._friendIds || window._friendIds.size === 0) {
-
-    try { await loadFriendIds(); } catch (e) {}
-
+  // 同一 UID 只取一个位置，优先使用明确的格子和较新的记录。
+  const players = new Map();
+  for (const { place, keys } of areas) {
+    for (const player of place.playersAt || []) {
+      const uid = String(player?.uid ?? '').trim();
+      if (!uid || uid === myUid) continue;
+      const recordedCell = normalizeCell(player.cell);
+      const exact = keys.includes(recordedCell);
+      const time = Number(player.last_seen ?? player.updated_at) || 0;
+      const previous = players.get(uid);
+      if (previous && (previous.exact === exact ? previous.time >= time : previous.exact)) continue;
+      const fallback = !recordedCell && place === currentArea?.place ? myCell : keys[0];
+      players.set(uid, { uid, name: player.name, place, cell: exact ? recordedCell : fallback, exact, time });
+    }
   }
 
-
-
-  const myPlaceId = curPlayer && curPlayer.place_id != null ? String(curPlayer.place_id).trim() : '';
-
-  // 自己所在 cell：优先取 curPlayer.current_cell（从后端文档读，最权威 —— "玩家真正在哪个格子"），
-
-  // fallback 顺序：
-
-  //   1) curPlayer.current_cell （最权威，玩家真正所在的格子）
-
-  //   2) 后端 places 里 myPlaceId 对应的第一个 cell（兜底：改 DM 后 current_cell 没被复制）
-
-  //   3) ⚠️ 不再用全局 curCell —— 那是"用户点击的 cell"，不是玩家所在的 cell，会导致红点漂移
-
-  let myCell = '';
-
-  if (curPlayer && curPlayer.current_cell) myCell = String(curPlayer.current_cell);
-
-  if (!myCell) {
-
-    const myPlace = myPlaceId ? PLACES.find(p => String(p.id) === myPlaceId) : null;
-
-    if (myPlace && myPlace.cell) myCell = Array.isArray(myPlace.cell) ? myPlace.cell[0] : myPlace.cell;
-
+  const markers = new Map();
+  if (myCell) markers.set(myCell, { place: currentArea.place, mine: true, others: [] });
+  for (const player of players.values()) {
+    if (!markers.has(player.cell)) markers.set(player.cell, { place: player.place, mine: false, others: [] });
+    markers.get(player.cell).others.push(player);
   }
 
+  // 清空上一帧的所有点位后同步绘制，避免两个刷新交错追加。
+  grid.querySelectorAll('.player-pin').forEach(pin => pin.remove());
+  cells.forEach(cell => cell.classList.remove('highlight'));
+  for (const [cellKey, marker] of markers) {
+    const cell = cells.get(cellKey);
+    const { place, mine, others } = marker;
+    const pin = document.createElement('div');
+    pin.className = mine ? 'player-pin pin-mine' : 'player-pin';
+    pin.dataset.placeId = place.id;
+    pin.dataset.placeName = place.name || '';
+    pin.dataset.cellKey = cellKey;
 
-
-  const myUid = curPlayer && curPlayer.uid;
-
-
-
-  PLACES.forEach(p => {
-
-    // 兼容 cell 字符串或数组
-
-    const pCells = Array.isArray(p.cell) ? p.cell : (p.cell ? [p.cell] : []);
-
-    if (!pCells.length) return;
-
-
-
-    // 按 cell 分桶：每个 cell 上"实际在这个 cell 上"的玩家列表
-
-    const listByCell = {};
-
-    pCells.forEach(c => { listByCell[c] = []; });
-
-
-
-    // 收集该 place 所有在线玩家（包括自己 —— 自己可能因为 last_seen 边界漏在 places.playersAt 中）
-
-    const allAt = [];
-
-    (p.playersAt || []).forEach(pp => {
-
-      if (!pp.uid) return;  // 没 uid 的脏数据忽略
-
-      allAt.push(pp);
-
-    });
-
-
-
-    // 关键修复：places 接口若漏返回"自己"，强制补一次 curPlayer 数据（保证红点一定画）
-
-    if (myUid && p.id === myPlaceId && myCell && pCells.includes(myCell)) {
-
-      if (!allAt.some(pp => pp.uid === myUid)) {
-
-        allAt.push({ uid: myUid, name: curPlayer.name || '', cell: myCell, _self: true });
-
-      }
-
+    const dot = document.createElement('div');
+    const allFriends = others.every(({ uid }) => window._friendIds?.has(uid));
+    dot.className = 'player-dot ' + (mine ? 'me' : allFriends ? 'friend' : 'stranger');
+    const count = others.length + Number(mine);
+    if (count > 1) {
+      const number = document.createElement('span');
+      number.className = 'num';
+      number.textContent = count;
+      dot.appendChild(number);
     }
-
-
-
-    // 按 cell 分桶（按玩家自己的 cell 字段）
-
-    allAt.forEach(pp => {
-
-      const c = (pp.cell || '').toString().toUpperCase();
-
-      if (c && listByCell[c]) {
-
-        listByCell[c].push(pp);
-
-      } else if (c && !listByCell[c]) {
-
-        // cell 不在合法 cell 列表（如管理员改 place.cell）：归入第一个合法 cell（保证至少画一个点）
-
-        const first = pCells[0] || '';
-
-        if (first) listByCell[first].push(pp);
-
-      } else if (!c && p.id === myPlaceId && myCell && pCells.includes(myCell)) {
-
-        // 缺 cell（老数据），按 place 归属自己 cell
-
-        listByCell[myCell].push(pp);
-
-      } else if (!c && p.id !== myPlaceId) {
-
-        // 缺 cell 且不在自己 place：归入第一个合法 cell（让别的玩家也能看到这个点）
-
-        const first = pCells[0] || '';
-
-        if (first) listByCell[first].push(pp);
-
-      }
-
+    pin.appendChild(dot);
+    pin.addEventListener('click', event => {
+      event.stopPropagation();
+      onPinClick(place, cellKey, others);
     });
-
-
-
-    // 过滤掉自己所在 place 的所有玩家中，自己不出现的 cell 上的"幽灵"数据（防御性）
-
-    // 如果整个 place 没人，且这里也不是我的 cell → 跳过
-
-    const totalHere = Object.values(listByCell).reduce((s, arr) => s + arr.length, 0);
-
-    if (totalHere === 0 && (!myCell || !pCells.includes(myCell))) return;
-
-
-
-
-    // 其他 cell 只画该 cell 上真正有其他在线玩家的标点
-
-    const drawOn = (cellKey, isMinePin) => {
-
-      const cell = document.querySelector(`.map-cell[data-cell="${cellKey}"]`);
-
-      if (!cell) return;
-
-      const cellList = listByCell[cellKey] || [];
-
-
-      const others = myUid ? cellList.filter(pp => pp.uid !== myUid) : cellList;
-
-      const cellCount = cellList.length;   // 总人数（含自己）→ 用于显示数字
-
-      const isMine = myCell === cellKey;
-
-
-
-      cell.classList.add('highlight');
-
-
-
-
-      if (cellCount === 0 && !isMine) return;
-
-
-
-      const pin = document.createElement('div');
-
-      pin.className = 'player-pin' + (isMinePin ? ' pin-mine' : '');
-
-
-
-
-      //   - 自己（isMine）→ 红
-
-
-
-
-      let dotCls;
-
-      if (isMine) {
-
-        dotCls = 'me';
-
-      } else {
-
-        const allFriends = others.length > 0 && others.every(pp => (window._friendIds || new Set()).has(pp.uid));
-
-        dotCls = allFriends ? 'friend' : 'stranger';
-
-      }
-
-
-
-      const dot = document.createElement('div');
-
-      dot.className = 'player-dot ' + dotCls;
-
-
-      if (cellCount > 1) {
-
-        const num = document.createElement('span');
-
-        num.className = 'num';
-
-        num.textContent = cellCount;
-
-        dot.appendChild(num);
-
-      }
-
-      pin.appendChild(dot);
-
-
-
-      // 把数据挂到 pin 上，方便点 cell 时取出来
-
-      pin.dataset.placeId = p.id;
-
-      pin.dataset.placeName = p.name || '';
-
-      pin.dataset.cellKey = cellKey;
-
-      pin.addEventListener('click', e => {
-
-        e.stopPropagation();
-
-        onPinClick(p, cellKey);
-
-      });
-
-
-
-      cell.appendChild(pin);
-
-    };
-
-
-
-    // 1. 自己的格子：玩家实际所在的 cell 才画自己（如果有 myCell）
-
-    if (myCell && pCells.includes(myCell)) {
-
-      drawOn(myCell, true);  // 自己的 pin 加 .pin-mine 类，确保永远在最顶端
-
-    }
-
-    // 2. 同一 place 下的其他 cell：只有该 cell 真正有其他在线玩家时才画
-
-    pCells.forEach(cellKey => {
-
-      if (cellKey === myCell) return; // 已处理
-
-      const cellList = listByCell[cellKey] || [];
-
-      const others = myUid ? cellList.filter(pp => pp.uid !== myUid) : cellList;
-
-      if (others.length > 0) drawOn(cellKey, false);
-
-    });
-
-  });
-
-  try { fitPlayerDots(); } catch (e) { }
+    cell.classList.add('highlight');
+    cell.appendChild(pin);
+  }
+  fitPlayerDots();
 }
 
 // 用格子短边算像素尺寸，彻底摆脱 cqw/cqh 兼容性和格子比例影响。
@@ -6212,30 +5986,30 @@ function highlightMyPlace() {
 
 
 
-async function onPinClick(place, cellKey) {
-  // 关键：同步 curCell，保证之后点"立即前往"用对格子
-  if (cellKey) curCell = String(cellKey);
-  // 点「玩家的圆点」→ 弹玩家资料（独立弹窗，完全不碰 #placeInfo，所以点地区介绍不受影响）
-  const ck = String(cellKey || "").toUpperCase();
-  const at = (place.playersAt || []).filter(pp => pp && pp.uid && String(pp.cell || "").toUpperCase() === ck);
-  const myUid = (curPlayer && curPlayer.uid) || "";
-  const others = at.filter(pp => pp.uid !== myUid);
+function onPinClick(place, cellKey, others) {
+  curCell = cellKey;
   if (others.length === 1) {
-    showPlaceInfo(place);                      // 同时把地区简介显示到下面板
-    return showMapPlayerModal(others[0].uid, place);
+    showPlaceInfo(place);
+    return showMapPlayerModal(others[0].uid, others[0].place);
   }
   if (others.length > 1) {
     let html = '<div style="font-size:3.2vw;color:rgba(255,255,255,.6);margin-bottom:2.5vw;">此格共有 ' + others.length + ' 名玩家</div>';
     html += '<div style="display:flex;flex-direction:column;gap:2vw;">';
-    others.forEach((pp, i) => {
-      // 关键修复：原来这里把局部变量 place 直接拼进内联 onclick（onclick="...showMapPlayerModal('uid', place)"），
-      //   但内联属性里的代码跑在全局作用域，看不到函数里的 place → 点一下必报 ReferenceError: place is not defined。
-      //   改为把地名转成字符串字面量传进去（showMapPlayerModal 只用到 placeHint.name）。
-      const placeArg = JSON.stringify({ name: place.name || '' }).replace(/"/g, '&quot;');
-      html += '<button class="action-btn" onclick="closeModal();showMapPlayerModal(\'' + escapeHtml(pp.uid) + '\',' + placeArg + ')"><img class="btn-bg-img" src="btn_bg.png"><span class="btn-text">' + escapeHtml(pp.name || ("玩家" + (i + 1))) + "</span></button>";
+    others.forEach((player, index) => {
+      html += '<button type="button" class="action-btn" data-map-player="' + index +
+        '"><img class="btn-bg-img" src="btn_bg.png"><span class="btn-text">' +
+        escapeHtml(player.name || ('玩家 ' + (index + 1))) + '</span></button>';
     });
-    html += "</div>";
-    return showModal("此格的玩家", html, null, "关闭", null, true);
+    html += '</div>';
+    return showModal('此格的玩家', html, null, '关闭', null, true, () => {
+      $('modalBody').querySelectorAll('[data-map-player]').forEach(button => {
+        const target = others[Number(button.dataset.mapPlayer)];
+        button.addEventListener('click', () => {
+          closeModal();
+          showMapPlayerModal(target.uid, target.place);
+        });
+      });
+    });
   }
   showPlaceInfo(place);
 }
@@ -6728,10 +6502,6 @@ function hidePlaceInfo() {
 
 }
 
-function closePlaceInfoToMap() {
-  try { if (typeof mapDockClose === 'function') mapDockClose(); else hidePlaceInfo(); } catch (e) { hidePlaceInfo(); }
-}
-
 
 
 
@@ -7129,12 +6899,10 @@ async function handlePlaceBtn(action, placeId) {
 
 
 
-function backToProfile() {
-
+function backToProfile(showPanel = false) {
   hidePlaceInfo();
-
   hallShowProfileCached();
-
+  if (showPanel) $('content-profile').scrollIntoView({ block: 'start' });
 }
 
 
@@ -7205,6 +6973,7 @@ async function doTravel(place) {
   curPlayer = res.player;
   if (res.cell) curCell = res.cell;
   renderPlayer();
+  highlightPlaces();
   if (res.left_job_place_id) {
     const previous = PLACES.find(p => String(p.id) === String(res.left_job_place_id));
     sysTip(`⚠️ 你离开了打工区域「${previous?.name || res.left_job_place_id}」，已自动离职（不计今日次数）`, 'system');
@@ -7241,7 +7010,6 @@ async function doTravel(place) {
 
 // ============ 大厅导航 / 齿轮加载 ============
 
-let _hallHistory = [];
 let _hallNavBusy = false;
 
 function _hallSleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -7574,7 +7342,6 @@ async function hallNav(tab, opts) {
   try {
     ok = await switchTab(tab, {
       force: true,
-      recordHistory: opts.recordHistory !== false,
       deferReveal: true,
     });
   } catch (e) {
@@ -7587,8 +7354,9 @@ async function hallNav(tab, opts) {
     if (remain > 0) await _hallSleep(remain);
   }
   hallSpinStop();
-  hallRevealContent(ok ? tab : (curTab || tab));
   _hallNavBusy = false;
+  if (ok && curTab !== tab) return;
+  hallRevealContent(curTab || tab);
   if (ok && opts.showPanel) {
     $(tab === 'map' ? 'hallMapSection' : 'infoPanel').scrollIntoView({ block:'nearest' });
   }
@@ -7601,7 +7369,6 @@ async function hallRefresh() {
   if (_hallNavBusy) return;
   _hallNavBusy = true;
   const useSpin = _wheelSpinEnabled && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const revealTab = curTab || 'profile';
   if (useSpin) {
     hallSpinStart();
     hideAllContentPanels();
@@ -7612,7 +7379,7 @@ async function hallRefresh() {
     const now = (window.performance && performance.now) ? performance.now() : Date.now();
     const remain = HALL_SPIN_MIN_MS - (now - started);
     if (remain > 0) await _hallSleep(remain);
-    hallRevealContent(revealTab);
+    hallRevealContent(curTab || 'profile');
   }
   hallSpinStop();
   _hallNavBusy = false;
@@ -7646,44 +7413,6 @@ function hallOpenEntertainment() {
   return hallSpinThen(() => showEntertainment());
 }
 
-async function hallBack() {
-  if (_hallNavBusy) return;
-
-  if (typeof window._gmkBackHandler === 'function') {
-    try { if (window._gmkBackHandler()) return; } catch (e) { console.warn('[gmk back]', e); }
-  }
-
-  // 浮层优先关闭，不触发齿轮
-  const ov = $('noticeOverlay');
-  if (ov && ov.classList.contains('show')) { closeNoticePanel(); return; }
-  const st = $('settings');
-  if (st && st.classList.contains('show')) { closeSettings(); return; }
-  if ($('modal') && $('modal').classList.contains('show')) { closeModal(); return; }
-  if ($('travelModal') && $('travelModal').classList.contains('show')) { closeTravelModal(); return; }
-  const placeInfo = $('placeInfo');
-  if (placeInfo && placeInfo.style.display === 'block') { closePlaceInfoToMap(); return; }
-
-  // 地图上打开了地区悬浮按钮：第一次返回只收起按钮/详情，仍留在地图
-  const mapDock = $('mapDock');
-  if (curTab === 'map' && mapDock && mapDock.style.display === 'flex') { mapDockClose(); return; }
-
-  // 有内容历史：直接显示已经加载好的上一页，不重新请求、不重新刷新个人信息
-  if (_hallHistory.length) {
-    const prev = _hallHistory.pop();
-    if (['posts', 'friends', 'shop', 'inventory', 'announce', 'map'].indexOf(prev) >= 0) _clearHallBadge(prev);
-    curTab = prev;
-    hallRevealContent(prev);
-    return;
-  }
-
-  if (curTab !== 'profile') {
-    curTab = 'profile';
-    hallRevealContent('profile');
-    return;
-  }
-  logout();
-}
-
 // ============ Tab 切换 ============
 
 async function switchTab(tab, opts) {
@@ -7694,13 +7423,6 @@ async function switchTab(tab, opts) {
   if (tab === 'posts'    && !GAME_CONFIG.world_channel_enabled)  { sysTip('系统调整中', 'chat'); return false; }
   if (tab === 'shop'     && !GAME_CONFIG.special_mall_enabled)   { sysTip('系统调整中', 'chat'); return false; }
   if (tab === 'announce' && !GAME_CONFIG.announcement_enabled)   { sysTip('系统调整中', 'chat'); return false; }
-
-  const isSameTab = curTab === tab;
-
-  if (!isSameTab && curTab && opts.recordHistory !== false) {
-    _hallHistory.push(curTab);
-    if (_hallHistory.length > 30) _hallHistory.shift();
-  }
 
   curTab = tab;
 
@@ -9107,29 +8829,19 @@ async function buyItem(itemId) {
 
     closeModal();
 
-    const res = await api('/api/buy', { dm: curId, itemId, qty });
+    const playerId = curId;
+    const loginAt = _loginAt;
+    const res = await api('/api/buy', { dm: playerId, itemId, qty });
+    if (curId !== playerId || _loginAt !== loginAt) return;
+    if (res?.error) return toast(`❌ 购买失败：${res.error}`, 'err');
+    if (!res?.ok) return toast('暂未收到购买结果，请查看背包', 'err');
 
-    if (res.error) {
-
-      // 错误也走系统提示栏（带去重）
-
-      sysTip(`❌ 购买失败：${res.error}`, 'system');
-
-      return;
-
+    const name = res.itemName || item?.name || itemId;
+    sysTip(`🛒 购买成功：${name} ×${res.qty ?? qty}`, 'chat');
+    if (res.player) {
+      curPlayer = res.player;
+      renderPlayer();
     }
-
-    curPlayer = res.player;
-
-    renderPlayer();
-
-    // 关键：购买成功提示走 sysTip（顶部系统提示栏）
-
-    // 同内容会自动顶替旧消息，不会弹出弹窗干扰视觉
-
-    sysTip(`🛒 购买成功：${res.itemName} ×${qty}`, 'chat');
-
-    // 重新加载商城（折叠状态完全由 GAME_CONFIG 默认决定，玩家临时操作不保留）
 
     await loadShop();
 

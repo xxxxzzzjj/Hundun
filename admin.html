@@ -384,7 +384,7 @@ input:focus, textarea:focus { box-shadow:0 0 0 2px #ff4d5a; }
 .gmk-param.off input:focus { border-color:rgba(255,215,0,.6) !important; }
 </style>
 <link rel="stylesheet" href="hall-layout.css">
-<link rel="stylesheet" href="ink-admin.css">
+<link rel="stylesheet" href="ink-admin.css?v=20261223-cultivation">
 </head>
 <body class="ink-admin" data-realm="ink">
 
@@ -446,19 +446,21 @@ input:focus, textarea:focus { box-shadow:0 0 0 2px #ff4d5a; }
 
   <!-- 玩家 -->
   <div id="tab-players">
-    <div class="card">
-      <div class="card-title">玩家管理
-        <div class="ops">
-          <input id="playerSearch" placeholder="🔍 按姓名/ID 搜索" oninput="filterPlayers(this.value)" style="width:30vw;padding:1.5vw 2vw;background:#222;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;margin-right:2vw;">
-          <button class="mini-op" onclick="showCreatePlayer()">+ 新建</button>
-          <button class="mini-op" onclick="openPlayerCapPanel()" style="margin-left:2vw;">📊 上限值设置</button>
-          <button class="mini-op" onclick="openTitleManager()" style="margin-left:2vw;">📛 编辑称号</button>
-          <button class="mini-op red" onclick="showRecycleBin()" style="margin-left:2vw;">🗑️ 回收站</button>
-          <button class="mini-op" onclick="openAdminLogDrawer()" style="margin-left:2vw;background:rgba(255,215,0,.13);border:1px solid rgba(255,215,0,.45);">📋 日志</button>
-        </div>
+    <section class="admin-player-directory" aria-labelledby="adminPlayersTitle">
+      <header class="admin-player-toolbar">
+        <h2 id="adminPlayersTitle">玩家管理</h2>
+        <input id="playerSearch" type="search" placeholder="姓名 / ID" aria-label="按姓名、账号或 UID 搜索玩家" oninput="filterPlayers(this.value)">
+        <button type="button" class="mini-op admin-player-create" onclick="showCreatePlayer()">新建</button>
+        <button type="button" class="mini-op player-tools-toggle" aria-label="更多玩家管理操作" aria-controls="adminPlayerTools" aria-expanded="false" onclick="togglePlayerTools(this)">更多</button>
+      </header>
+      <div id="adminPlayerTools" class="admin-player-extra" hidden>
+        <button type="button" class="mini-op" onclick="openPlayerCapPanel()">上限值设置</button>
+        <button type="button" class="mini-op" onclick="openTitleManager()">编辑称号</button>
+        <button type="button" class="mini-op red" onclick="showRecycleBin()">回收站</button>
+        <button type="button" class="mini-op" onclick="openAdminLogDrawer()">日志</button>
       </div>
       <div id="playerList"><div class="empty">加载中…</div></div>
-    </div>
+    </section>
   </div>
 
   <!-- 地点 -->
@@ -1825,7 +1827,6 @@ function placeNameOf(placeId) {
 
 function sectNamesOf(playerId) {
   const ids = (ALL_SECT_BINDS || []).filter(b => b.player_id === playerId).map(b => b.sect_id);
-  if (!ids.length) return '<span class="muted">-</span>';
   return ids.map(sid => {
     const s = (ALL_SECTS || []).find(x => x.id === sid);
     return `<span class="player-sect">${escapeHtml(s ? s.name : sid)}</span>`;
@@ -1838,7 +1839,7 @@ function _playerAvatarHtml(p, safeId) {
   const avatar = cached ? (_PLAYER_AVATAR_CACHE.get(p.id) || '') : '';
   const letter = escapeHtml(String(p.name || p.id || '?').slice(0, 1));
   const inner = avatar
-    ? `<img src="${escapeHtml(avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
+    ? `<img src="${escapeHtml(avatar)}" alt="" width="30" height="30">`
     : `<span>${letter}</span>`;
   return `<div class="player-avatar" data-avatar-id="${safeId}" data-avatar-loaded="${cached ? '1' : '0'}">${inner}</div>`;
 }
@@ -1847,7 +1848,7 @@ function _applyPlayerAvatar(el, avatar) {
   if (!el) return;
   el.dataset.avatarLoaded = '1';
   if (!avatar) return;
-  el.innerHTML = `<img src="${escapeHtml(avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+  el.innerHTML = `<img src="${escapeHtml(avatar)}" alt="" width="30" height="30">`;
 }
 
 async function _loadPlayerAvatar(id, el) {
@@ -1898,17 +1899,21 @@ const PLAYER_CARD_ATTRIBUTES = [
 function renderPlayerList() {
   const _scrollY = window.scrollY || 0;
   const kw = _playerSearch.trim().toLowerCase();
-  const filtered = ALL_PLAYERS.filter(p => !kw || (p.id + ' ' + p.name).toLowerCase().includes(kw));
+  const filtered = ALL_PLAYERS.filter(p => !kw || [p.id, p.name, p.dm, p.uid].join(' ').toLowerCase().includes(kw));
   if (!filtered.length) { $("playerList").innerHTML = '<div class="empty">无匹配玩家</div>'; return; }
   let html = '';
-  for (const p of filtered) {
-    const so = p.sort_order || 0;
+  for (const [index, p] of filtered.entries()) {
+    const so = Number(p.sort_order) || 0;
     const soMark = so > 0 ? `<span class="player-sort">#${so}</span>` : '';
     const placeName = escapeHtml(placeNameOf(p.place_id));
     const sectHtml = sectNamesOf(p.id);
     const safeId = escapeHtml(p.id);
-    const safeName = escapeHtml(p.name||'');
+    const safeName = escapeHtml(p.name || '');
     const safeDm = escapeHtml(p.dm || p.id);
+    const idArg = escapeHtml(JSON.stringify(String(p.id)));
+    const nameArg = escapeHtml(JSON.stringify(p.name || ''));
+    const dmArg = escapeHtml(JSON.stringify(p.dm || p.id));
+    const toolsId = 'playerTools-' + index;
     const stats = PLAYER_CARD_ATTRIBUTES.map(([key, label]) =>
       `<div><dt>${label}</dt><dd>${escapeHtml(p[key] ?? 0)}</dd></div>`).join('');
     html += `<div class="admin-player-card" data-player-row data-pid="${safeId}" data-keywords="${escapeHtml((p.id+' '+p.name+' '+(p.dm||'')).toLowerCase())}">
@@ -1920,7 +1925,7 @@ function renderPlayerList() {
             ${soMark}
           </div>
           <div class="admin-player-meta">
-            <span>DM：<span class="id-tag" style="cursor:pointer;" title="点击复制" onclick="copyItemId('${escapeHtml(p.dm || p.id)}')">${safeDm}</span></span>
+            <span class="admin-player-account"><span>DM</span><button type="button" class="id-tag" title="复制 DM" onclick="copyItemId(this.textContent)">${safeDm}</button></span>
             ${sectHtml ? `<span>门派：${sectHtml}</span>` : ''}
           </div>
         </div>
@@ -1933,21 +1938,24 @@ function renderPlayerList() {
       </dl>
       <dl class="adm-stats">${stats}</dl>
       <div class="player-ops">
-        <button class="row-op" onclick="admBackupPlayer('${safeId}')">备份</button>
-        <button class="row-op" onclick="jumpToBackups('${safeId}')" title="查看该玩家的备份记录">备份记录</button>
-        <button class="row-op give" onclick="adjustGold('${safeId}', +100)" title="增加 100 玄币" aria-label="增加 100 玄币">+100</button>
-        <button class="row-op take" onclick="adjustGold('${safeId}', -100)" title="减少 100 玄币" aria-label="减少 100 玄币">−100</button>
-        <button class="row-op give" onclick="adjustGoldPrompt('${safeId}')">改玄币</button>
-        <button class="row-op edit" onclick="editPlayer('${safeId}')">编辑</button>
-        <button class="row-op code" onclick="openEditDmPanel('${safeId}','${safeDm}','${safeName}')">改账号</button>
-        <button class="row-op code" onclick="setPlayerOrderPrompt('${safeId}',${so})">顺序</button>
-        <button class="row-op code" onclick="openPlayerInventoryPanel('${safeId}','${safeName}')">背包</button>
-        <button class="row-op code" onclick="showPlayerCultivation('${safeId}','${safeName}')" title="修行、门派和副业">修行</button>
-        <button class="row-op code" onclick="openPlayerPinPanel('${safeId}','${safeName}')">口令</button>
-        <button class="row-op code" onclick="openTransferPlayerPanel('${safeId}','${safeName}')">改位置</button>
-        <button class="row-op code" onclick="openBindTitlePanel('${safeId}','${safeName}')">加称号</button>
-        <button class="row-op code" onclick="openManageTitlesPanel('${safeId}','${safeName}')">称号管理</button>
-        <button class="row-op del" onclick="deletePlayer('${safeId}','${safeName}')">回收</button>
+        <button type="button" class="row-op edit" onclick="editPlayer(${idArg})">编辑</button>
+        <button type="button" class="row-op code" onclick="openPlayerInventoryPanel(${idArg},${nameArg})">背包</button>
+        <button type="button" class="row-op give" onclick="adjustGoldPrompt(${idArg})">改玄币</button>
+        <button type="button" class="row-op" onclick="admBackupPlayer(${idArg})">备份</button>
+        <button type="button" class="row-op player-tools-toggle" aria-controls="${toolsId}" aria-expanded="false" onclick="togglePlayerTools(this)">更多</button>
+      </div>
+      <div id="${toolsId}" class="admin-player-extra" hidden>
+        <button type="button" class="row-op" onclick="jumpToBackups(${idArg})">备份记录</button>
+        <button type="button" class="row-op give" onclick="adjustGold(${idArg}, +100)" title="增加 100 玄币" aria-label="增加 100 玄币">+100</button>
+        <button type="button" class="row-op take" onclick="adjustGold(${idArg}, -100)" title="减少 100 玄币" aria-label="减少 100 玄币">−100</button>
+        <button type="button" class="row-op code" onclick="openEditDmPanel(${idArg},${dmArg},${nameArg})">改账号</button>
+        <button type="button" class="row-op code" onclick="setPlayerOrderPrompt(${idArg},${so})">顺序</button>
+        <button type="button" class="row-op code" onclick="showPlayerCultivation(${idArg},${nameArg})" title="修行、门派和副业">修行</button>
+        <button type="button" class="row-op code" onclick="openPlayerPinPanel(${idArg},${nameArg})">口令</button>
+        <button type="button" class="row-op code" onclick="openTransferPlayerPanel(${idArg},${nameArg})">改位置</button>
+        <button type="button" class="row-op code" onclick="openBindTitlePanel(${idArg},${nameArg})">加称号</button>
+        <button type="button" class="row-op code" onclick="openManageTitlesPanel(${idArg},${nameArg})">称号管理</button>
+        <button type="button" class="row-op del" onclick="deletePlayer(${idArg},${nameArg})">回收</button>
       </div>
     </div>`;
   }
@@ -2011,6 +2019,17 @@ async function adjustGoldPrompt(id) {
   }, '关闭');
 }
 
+function togglePlayerTools(button) {
+  const panel = $(button.getAttribute('aria-controls'));
+  const expanded = $('tab-players').querySelector('.player-tools-toggle[aria-expanded="true"]');
+  if (expanded && expanded !== button) {
+    $(expanded.getAttribute('aria-controls')).hidden = true;
+    expanded.setAttribute('aria-expanded', 'false');
+  }
+  panel.hidden = !panel.hidden;
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+}
+
 function filterPlayers(kw) {
   _playerSearch = kw || '';
   renderPlayerList();
@@ -2025,21 +2044,22 @@ async function editPlayer(p) {
   // 头像预览
   const avatar = p.avatar || '';
   const avatarBlock = avatar
-    ? `<img src="${escapeHtml(avatar)}" style="width:24vw;height:24vw;max-width:96px;max-height:96px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,.2);">`
-    : `<div style="width:24vw;height:24vw;border-radius:6px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:3vw;">无头像</div>`;
+    ? `<img class="admin-player-edit-avatar" src="${escapeHtml(avatar)}" alt="" width="44" height="44">`
+    : '<span class="admin-player-edit-avatar" aria-hidden="true">无头像</span>';
   // 关键修复：显示打工状态（用户要求：在 DM/门派下面一行展示"玩家 - 工作名字 - 打工中"）
   const baseValue = (key, fallback = 0) => (Number(p[key] ?? fallback) || 0) - (Number(p['passive_' + key]) || 0);
   const workingHtml = p.is_working
-    ? `<div style="font-size:2.8vw;color:rgba(255,255,255,.4);margin-top:.5vw;">打工：<span style="color:#ffd700;font-weight:bold;">${escapeHtml(p.job_name || '（工作中）')}</span> <span style="background:#2ee84e;color:#000;padding:.5vw 1.4vw;border-radius:999px;font-size:2.4vw;font-weight:bold;margin-left:1vw;">🛠️ 打工中</span></div>`
-    : `<div style="font-size:2.8vw;color:rgba(255,255,255,.3);margin-top:.5vw;">打工：<span style="color:rgba(255,255,255,.4);">空闲</span></div>`;
+    ? `<p>打工：<strong>${escapeHtml(p.job_name || '工作中')}</strong> · 打工中</p>`
+    : '<p>打工：空闲</p>';
+  const confirmMove = [true, 1, '1'].includes(p.gomoku_confirm_move);
   showModal('编辑玩家：' + id, `
-    <div style="display:flex;gap:3vw;align-items:center;margin-bottom:3vw;padding:2vw;background:rgba(255,255,255,.04);border-radius:8px;">
+    <div class="admin-player-edit-head">
       ${avatarBlock}
-      <div style="flex:1;">
-        <div style="font-size:4.4vw;font-weight:bold;color:#ff4d5a;">${escapeHtml(p.name||'--')}</div>
-        <div style="font-size:2.8vw;color:rgba(255,255,255,.4);">账号：<span style="font-family:monospace;">${escapeHtml(id)}</span></div>
-        <div style="font-size:2.8vw;color:rgba(255,255,255,.4);margin-top:.5vw;">最近在线：${fmtRel(p.last_seen)}</div>
-        <div style="font-size:2.8vw;color:rgba(255,255,255,.4);margin-top:.5vw;">五子棋落子确认：<b style="color:${(p.gomoku_confirm_move === true || p.gomoku_confirm_move === 1 || p.gomoku_confirm_move === '1') ? '#8effa8' : '#ffd700'};">${(p.gomoku_confirm_move === true || p.gomoku_confirm_move === 1 || p.gomoku_confirm_move === '1') ? '开启' : '关闭（默认）'}</b></div>
+      <div class="admin-player-edit-meta">
+        <strong>${escapeHtml(p.name || '--')}</strong>
+        <p>账号：${escapeHtml(id)}</p>
+        <p>最近在线：${fmtRel(p.last_seen)}</p>
+        <p>五子棋落子确认：${confirmMove ? '开启' : '关闭（默认）'}</p>
         ${workingHtml}
       </div>
     </div>
@@ -2247,9 +2267,31 @@ async function clearPlayerPin(id) {
   closeModal();
 }
 
-// 🧘 查看玩家的修行灵力：门派技能（等级 / 是否解锁）+ 副业技能（剩余次数）
-//   直接复用玩家端的两个只读接口，后台不需要额外权限，也不新增后端代码。
-async function showPlayerCultivation(id, name) {
+// 玩家修行支持直接填写门派技能等级和副业剩余次数。
+function playerCultivationSkillHtml(skill, kind) {
+  const isSidejob = kind === 'sidejob';
+  const value = Math.max(0, parseInt(isSidejob ? skill.count : skill.level, 10) || 0);
+  const active = isSidejob ? value > 0 : skill.unlocked;
+  const label = isSidejob ? '剩余次数' : '等级';
+  const name = escapeHtml(skill.name || skill.id);
+  const requiredLv = escapeHtml(skill.lv_required || (isSidejob ? 0 : 1));
+  const zeroHint = isSidejob ? '' : ' title="设为 0 会收回该门派技能"';
+  return `<div class="cult-skill-row">
+    <div class="cult-skill-detail">
+      <strong class="${active ? 'cult-skill-active' : ''}">${active ? '✅' : '🔒'} ${name}</strong>
+      <div class="cult-skill-id">ID ${escapeHtml(skill.id)}</div>
+      <div class="cult-skill-meta">${isSidejob ? '' : `蓝耗 ${escapeHtml(skill.blue_cost || 0)} · `}需 Lv.${requiredLv}${skill.reachable ? '' : ' · 未达'}</div>
+      ${skill.effect_desc ? `<div class="cult-skill-effect">效果：${escapeHtml(skill.effect_desc)}</div>` : ''}
+      ${skill.desc ? `<div class="cult-skill-meta">说明：${escapeHtml(skill.desc)}</div>` : ''}
+    </div>
+    <form class="cult-value-form" data-kind="${kind}" data-skill-id="${escapeHtml(skill.id)}">
+      <label>${label}<input name="value" aria-label="${name}的${label}" type="number" min="0" max="9999" step="1" inputmode="numeric" required value="${value}"${zeroHint}></label>
+      <button type="submit" class="mini-op">保存</button>
+    </form>
+  </div>`;
+}
+
+async function showPlayerCultivation(id, name, previousPanel = null) {
   let sectRes = null, sjRes = null;
   try {
     const arr = await Promise.all([
@@ -2258,6 +2300,8 @@ async function showPlayerCultivation(id, name) {
     ]);
     sectRes = arr[0]; sjRes = arr[1];
   } catch (e) { return toast('读取失败：' + (e.message || e), 'err', 3000); }
+  if (previousPanel && (!previousPanel.isConnected || !$('modal').classList.contains('show'))) return;
+  if (previousPanel && (sectRes.error || sjRes.error)) return toast('已保存，修行列表刷新失败', 'err');
   const sects = (sectRes && sectRes.sects) || [];
   const sidejobs = (sjRes && sjRes.sidejobs) || [];
   if (!sects.length && !sidejobs.length && sectRes && sectRes.error && sjRes && sjRes.error) {
@@ -2287,25 +2331,7 @@ async function showPlayerCultivation(id, name) {
       if (!list.length) {
         body += '<div style="font-size:2.6vw;color:rgba(255,255,255,.35);">该门派还没配置技能</div>';
       } else {
-        list.forEach(function (s) {
-          const c = s.unlocked ? '#2ee84e' : 'rgba(255,255,255,.35)';
-          body += '<div style="display:flex;align-items:center;gap:2vw;padding:1.6vw 0;border-top:1px solid rgba(255,255,255,.07);">'
-            + '<div style="flex:1;min-width:0;">'
-            + '<div style="font-size:2.9vw;color:' + c + ';font-weight:bold;">' + (s.unlocked ? '✅ ' : '🔒 ') + escapeHtml(s.name) + '</div>'
-            + '<div style="font-size:2.3vw;color:rgba(255,255,255,.4);font-family:monospace;word-break:break-all;">ID: ' + escapeHtml(s.id) + '</div>'
-            + (s.effect_desc ? '<div style="font-size:2.35vw;color:#ffd766;margin-top:.5vw;line-height:1.45;">⚡ 效果：' + escapeHtml(s.effect_desc) + '</div>' : '')
-            + (s.desc ? '<div style="font-size:2.3vw;color:rgba(255,255,255,.5);margin-top:.35vw;line-height:1.45;">说明：' + escapeHtml(s.desc) + '</div>' : '')
-            + '</div>'
-            + '<div style="text-align:right;flex-shrink:0;font-size:2.5vw;line-height:1.7;color:rgba(255,255,255,.6);">'
-            + '<div>等级 <b style="color:#ffd700;">Lv.' + (s.level || 0) + '</b></div>'
-            + '<div>蓝耗 ' + (s.blue_cost || 0) + '</div>'
-            + '<div>需 Lv.' + (s.lv_required || 1) + (s.reachable ? '' : ' <span style="color:#ff4d5a;">(未达)</span>') + '</div>'
-            + '</div>'
-            + '<div style="display:flex;flex-direction:column;gap:.7vw;flex-shrink:0;">'
-            + '<button class="mini-op" style="padding:1vw 2vw;min-width:8vw;" onclick="adjustPlayerSkill(\'' + encodeURIComponent(id) + '\',\'sect\',\'' + encodeURIComponent(s.id) + '\',' + (s.level || 0) + ',1,\'' + encodeURIComponent(name || id) + '\')">＋1</button>'
-            + '<button class="mini-op" style="padding:1vw 2vw;min-width:8vw;opacity:' + ((s.level || 0) > 0 ? '1' : '.35') + ';" onclick="adjustPlayerSkill(\'' + encodeURIComponent(id) + '\',\'sect\',\'' + encodeURIComponent(s.id) + '\',' + (s.level || 0) + ',-1,\'' + encodeURIComponent(name || id) + '\')">－1</button>'
-            + '</div></div>';
-        });
+        list.forEach(s => { body += playerCultivationSkillHtml(s, 'sect'); });
       }
       body += '</div>';
     });
@@ -2325,25 +2351,7 @@ async function showPlayerCultivation(id, name) {
       if (!list.length) {
         body += '<div style="font-size:2.6vw;color:rgba(255,255,255,.35);">该副业还没配置技能</div>';
       } else {
-        list.forEach(function (s) {
-          const cnt = parseInt(s.count) || 0;
-          const c = cnt > 0 ? '#2ee84e' : 'rgba(255,255,255,.35)';
-          body += '<div style="display:flex;align-items:center;gap:2vw;padding:1.6vw 0;border-top:1px solid rgba(255,255,255,.07);">'
-            + '<div style="flex:1;min-width:0;">'
-            + '<div style="font-size:2.9vw;color:' + c + ';font-weight:bold;">' + (cnt > 0 ? '✅ ' : '🔒 ') + escapeHtml(s.name) + '</div>'
-            + '<div style="font-size:2.3vw;color:rgba(255,255,255,.4);font-family:monospace;word-break:break-all;">ID: ' + escapeHtml(s.id) + '</div>'
-            + (s.effect_desc ? '<div style="font-size:2.35vw;color:#ffd766;margin-top:.5vw;line-height:1.45;">⚡ 效果：' + escapeHtml(s.effect_desc) + '</div>' : '')
-            + (s.desc ? '<div style="font-size:2.3vw;color:rgba(255,255,255,.5);margin-top:.35vw;line-height:1.45;">说明：' + escapeHtml(s.desc) + '</div>' : '')
-            + '</div>'
-            + '<div style="text-align:right;flex-shrink:0;font-size:2.5vw;line-height:1.7;color:rgba(255,255,255,.6);">'
-            + '<div>剩余次数 <b style="color:' + c + ';font-size:3.4vw;">' + cnt + '</b></div>'
-            + '<div>需 Lv.' + (s.lv_required || 0) + (s.reachable ? '' : ' <span style="color:#ff4d5a;">(未达)</span>') + '</div>'
-            + '</div>'
-            + '<div style="display:flex;flex-direction:column;gap:.7vw;flex-shrink:0;">'
-            + '<button class="mini-op" style="padding:1vw 2vw;min-width:8vw;" onclick="adjustPlayerSkill(\'' + encodeURIComponent(id) + '\',\'sidejob\',\'' + encodeURIComponent(s.id) + '\',' + cnt + ',1,\'' + encodeURIComponent(name || id) + '\')">＋1</button>'
-            + '<button class="mini-op" style="padding:1vw 2vw;min-width:8vw;opacity:' + (cnt > 0 ? '1' : '.35') + ';" onclick="adjustPlayerSkill(\'' + encodeURIComponent(id) + '\',\'sidejob\',\'' + encodeURIComponent(s.id) + '\',' + cnt + ',-1,\'' + encodeURIComponent(name || id) + '\')">－1</button>'
-            + '</div></div>';
-        });
+        list.forEach(s => { body += playerCultivationSkillHtml(s, 'sidejob'); });
       }
       body += '</div>';
     });
@@ -2386,53 +2394,90 @@ async function showPlayerCultivation(id, name) {
     });
   }
 
-  showModal('🧘 ' + (name || id) + ' 的修行 / 门派副业', body, function () { closeModal(); }, '关闭');
-  setTimeout(function () {
-    document.querySelectorAll('#modal .cult-sect-edit').forEach(function (btn) {
-      btn.onclick = function () { openPlayerSectEditor(btn.dataset.sid, btn.dataset.sname); };
-    });
-    document.querySelectorAll('#modal .cult-sj-edit').forEach(function (btn) {
-      btn.onclick = function () { openPlayerSidejobEditor(btn.dataset.sjid, btn.dataset.sjname); };
-    });
-    document.querySelectorAll('#modal .cult-sect-unbind').forEach(function (btn) {
-      btn.onclick = async function () {
-        btn.disabled = true;
-        try { await unbindPlayerSect(btn.dataset.pid, btn.dataset.pname, btn.dataset.sid, btn.dataset.sname); }
-        finally { btn.disabled = false; }
-      };
-    });
-    document.querySelectorAll('#modal .cult-sj-unbind').forEach(function (btn) {
-      btn.onclick = async function () {
-        btn.disabled = true;
-        try { await unbindPlayerSidejob(btn.dataset.pid, btn.dataset.pname, btn.dataset.sjid, btn.dataset.sjname); }
-        finally { btn.disabled = false; }
-      };
-    });
-  }, 50);
+  mountPlayerCultivation(id, name, body, previousPanel);
 }
 
-// 后台直接增减玩家技能数量：门派 = 等级，副业 = 剩余次数
-async function adjustPlayerSkill(playerIdEnc, kind, skillIdEnc, current, delta, nameEnc) {
-  let playerId, skillId, name;
-  try {
-    playerId = decodeURIComponent(playerIdEnc);
-    skillId = decodeURIComponent(skillIdEnc);
-    name = decodeURIComponent(nameEnc || '');
-  } catch (e) {
-    return toast('参数错误', 'err');
+function mountPlayerCultivation(playerId, name, body, previousPanel) {
+  const modalBody = $('modalBody');
+  const skillKey = form => form.dataset.kind + ':' + form.dataset.skillId;
+  const drafts = new Map();
+  const scrollTop = modalBody.scrollTop;
+  if (previousPanel) {
+    for (const form of previousPanel.querySelectorAll('.cult-value-form')) {
+      const input = form.elements.value;
+      if (input.value !== input.defaultValue) drafts.set(skillKey(form), input.value);
+    }
   }
-  const cur = Math.max(0, parseInt(current) || 0);
-  const value = Math.max(0, Math.min(9999, cur + (parseInt(delta) || 0)));
-  if (value === cur) return;
-  const r = await api('/api/admin/setPlayerSkill', {
-    method: 'POST',
-    body: JSON.stringify({ player_id: playerId, skill_id: skillId, kind: kind, value: value })
+
+  const markup = '<section class="player-cultivation">' + body + '</section>';
+  if (previousPanel) modalBody.innerHTML = markup;
+  else showModal('🧘 ' + (name || playerId) + ' 的修行 / 门派副业', markup, closeModal, '关闭');
+  const panel = modalBody.firstElementChild;
+  for (const form of panel.querySelectorAll('.cult-value-form')) {
+    if (drafts.has(skillKey(form))) form.elements.value.value = drafts.get(skillKey(form));
+  }
+  if (previousPanel) modalBody.scrollTop = scrollTop;
+
+  let saving = false;
+  panel.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!form.matches('.cult-value-form')) return;
+    event.preventDefault();
+    if (saving) return toast('正在保存，请稍候');
+    const input = form.elements.value;
+    const value = input.valueAsNumber;
+    if (!Number.isInteger(value) || value < 0 || value > 9999) {
+      return toast('请输入 0 到 9999 的整数', 'err');
+    }
+
+    if (value === Number(input.defaultValue)) return toast('数值未改动');
+
+    const { kind, skillId } = form.dataset;
+    const button = form.querySelector('button[type="submit"]');
+    saving = true;
+    button.disabled = true;
+    input.readOnly = true;
+    try {
+      const result = await api('/api/admin/setPlayerSkill', {
+        method: 'POST',
+        body: JSON.stringify({ player_id: playerId, skill_id: skillId, kind, value }),
+      });
+      if (result.error) return toast('保存失败：' + result.error, 'err');
+      const saved = result.value ?? value;
+      input.defaultValue = String(saved);
+      input.value = String(saved);
+      const label = kind === 'sidejob' ? '剩余次数' : '技能等级';
+      toast('已保存' + label + '：' + saved);
+      if (panel.isConnected && $('modal').classList.contains('show')) {
+        await showPlayerCultivation(playerId, name, panel);
+      }
+    } finally {
+      saving = false;
+      button.disabled = false;
+      input.readOnly = false;
+    }
   });
-  if (r.error) return toast('保存失败：' + r.error, 'err');
-  toast((delta > 0 ? '已增加' : '已减少') + '：' + (kind === 'sidejob' ? '剩余次数' : '技能等级') + ' → ' + value, 'ok', 1800);
-  // 关闭旧窗口重新拉取，避免页面显示旧数量
-  closeModal();
-  await showPlayerCultivation(playerId, name || playerId);
+
+  panel.querySelectorAll('.cult-sect-edit').forEach(btn => {
+    btn.onclick = () => openPlayerSectEditor(btn.dataset.sid, btn.dataset.sname);
+  });
+  panel.querySelectorAll('.cult-sj-edit').forEach(btn => {
+    btn.onclick = () => openPlayerSidejobEditor(btn.dataset.sjid, btn.dataset.sjname);
+  });
+  panel.querySelectorAll('.cult-sect-unbind').forEach(btn => {
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try { await unbindPlayerSect(btn.dataset.pid, btn.dataset.pname, btn.dataset.sid, btn.dataset.sname); }
+      finally { btn.disabled = false; }
+    };
+  });
+  panel.querySelectorAll('.cult-sj-unbind').forEach(btn => {
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try { await unbindPlayerSidejob(btn.dataset.pid, btn.dataset.pname, btn.dataset.sjid, btn.dataset.sjname); }
+      finally { btn.disabled = false; }
+    };
+  });
 }
 
 // 玩家管理：查看该玩家绑定的门派/副业，快捷解绑或跳到技能管理
