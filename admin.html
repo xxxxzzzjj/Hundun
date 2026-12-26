@@ -843,6 +843,9 @@ body.ink-admin {
   background: var(--panel);
   text-align: center;
 }
+.admin-bag-item[hidden] { display: none; }
+.admin-bag-state { text-align: center; }
+.admin-bag-state .empty { padding: 12px 0; }
 .admin-bag-icon {
   display: grid;
   place-items: center;
@@ -867,6 +870,9 @@ body.ink-admin {
 .admin-bag-edit p { margin-bottom: 5px; color: var(--muted); overflow-wrap: anywhere; }
 .admin-bag-edit .admin-bag-description { color: var(--text); white-space: pre-wrap; }
 .admin-bag-edit .admin-bag-hint { margin-top: 4px; }
+#adminBagEditor { z-index: 1; background: rgba(0,0,0,.56); }
+.ink-admin #adminBagEditor .modal { max-width: 420px; }
+#adminBagEditFields { min-height: 0; overflow: auto; }
 @media (min-width: 540px) {
   .admin-bag-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -883,6 +889,7 @@ body.ink-admin {
   .ink-admin .topbar-title .realm-seal { width: 25px; height: 25px; font-size: 14px; }
 }
 </style>
+<link rel="stylesheet" href="shanhai-admin-map.css?v=20261226k">
 </head>
 <body class="ink-admin" data-realm="ink">
 
@@ -967,6 +974,62 @@ body.ink-admin {
       <div class="card-title">地点管理
         <div class="ops"><button class="mini-op" onclick="showCreatePlace()">+ 新建</button></div>
       </div>
+      <form id="workRotationForm" class="admin-work-rotation" aria-labelledby="workRotationTitle">
+        <div class="work-rotation-head"><strong id="workRotationTitle">随机工作</strong><span id="workRotationStatus" role="status">加载中…</span></div>
+        <fieldset id="workRotationFields" disabled>
+          <label class="work-rotation-toggle"><input type="checkbox" id="workRotationEnabled">启用随机工作</label>
+          <label>刷新周期
+            <select id="workRotationMode">
+              <option value="daily">每天 00:00（北京时间）</option>
+              <option value="interval">按小时</option>
+            </select>
+          </label>
+          <label id="workRotationHoursField" hidden>间隔小时数
+            <input type="number" id="workRotationHours" step="any" value="24" aria-label="间隔小时数">
+          </label>
+          <button type="submit" class="mini-op">保存</button>
+        </fieldset>
+      </form>
+      <section id="adminWorldMap" aria-label="山海地图编辑">
+        <div class="admin-map-bar">
+          <strong>山海地图</strong>
+          <button type="button" data-mode="points" aria-pressed="true">点位</button>
+          <button type="button" data-mode="grid" aria-pressed="false" disabled>地区格子</button>
+          <button type="button" data-editor="refresh">刷新</button>
+        </div>
+        <div class="admin-map-area-tools" hidden>
+          <select id="adminMapArea" aria-label="编辑地区"></select>
+          <button type="button" data-editor="center">定位</button>
+          <button type="button" data-editor="undo" disabled>撤销</button>
+          <button type="button" data-editor="save" disabled>保存格子</button>
+        </div>
+        <div class="admin-map-frame">
+          <div class="shanhai-map-viewport" tabindex="0" aria-label="拖动浏览地图，双指或按钮缩放">
+            <div class="shanhai-camera">
+              <img class="map-bg" src="images/hundun-world.jpg" width="2751" height="4403" alt="" draggable="false" decoding="async">
+              <div class="admin-map-layer admin-map-zones"></div>
+              <canvas class="admin-map-layer admin-map-grid" width="1000" height="1479" aria-hidden="true" hidden></canvas>
+              <div class="admin-map-drop" aria-hidden="true" hidden></div>
+              <div class="admin-map-layer admin-map-sites"></div>
+              <div class="admin-map-layer admin-map-players"></div>
+              <div class="admin-map-layer admin-map-zone-handles"></div>
+            </div>
+            <div class="admin-map-ghost" aria-hidden="true" hidden></div>
+          </div>
+          <div class="admin-map-zoom" aria-label="地图视野">
+            <button type="button" data-map-action="overview" aria-pressed="false">全图</button>
+            <button type="button" data-map-action="out" aria-label="缩小地图">−</button>
+            <button type="button" data-map-action="in" aria-label="放大地图">+</button>
+          </div>
+        </div>
+        <div class="admin-map-selection" hidden>
+          <strong class="admin-map-selected"></strong>
+          <select id="adminMapMembers" aria-label="选择同格玩家" hidden></select>
+          <button type="button" data-editor="restore-label" hidden>还原名称位置</button>
+          <button type="button" data-editor="clear">取消选中</button>
+        </div>
+        <p class="admin-map-status" role="status">加载地图数据…</p>
+      </section>
       <div id="placeList"><div class="empty">加载中…</div></div>
     </div>
   </div>
@@ -994,6 +1057,7 @@ body.ink-admin {
           <div style="font-size:2.6vw;color:rgba(255,255,255,.5);margin-bottom:2vw;">💡 在这里新建/编辑道具定义，点"上架"会复制一份到下方"商场区"。</div>
           <div style="margin-bottom:2vw;display:flex;gap:2vw;flex-wrap:wrap;align-items:center;">
             <button class="mini-op" style="background:linear-gradient(180deg,#ff9500,#cc7700);color:#fff;border:none;" onclick="syncShopToLibrary()" title="把商场区里已上架的道具定义复制一份到仓库区（用于仓库被清空时恢复数据）">📥 从商场区同步到仓库区</button>
+            <button type="button" class="mini-op" id="refreshInventoryIcons" onclick="publishInventoryIcons(this)">刷新全服背包图标</button>
             <span style="font-size:2.4vw;color:rgba(255,255,255,.45);">提示：只在仓库区为空或缺少部分道具时使用，已存在的道具不会被覆盖</span>
           </div>
           <!-- 仓库区/商场区共用搜索框 + 跳页输入框（避免道具过多超过 6MB 响应体上限） -->
@@ -1244,7 +1308,7 @@ body.ink-admin {
       <div class="form-row">
         <div><label>全服模式</label>
           <select id="cfg_wheel_spin_mode">
-            <option value="player">跟随玩家自己的开关（推荐）</option>
+            <option value="player">默认开启</option>
             <option value="on">全服强制开启</option>
             <option value="off">全服强制关闭</option>
           </select>
@@ -1252,11 +1316,11 @@ body.ink-admin {
         <div style="display:flex;gap:1.5vw;align-items:flex-end;flex-wrap:wrap;">
           <button class="mini-op green" onclick="setWheelSpinMode('on')">⚡ 一键全服开启</button>
           <button class="mini-op" onclick="setWheelSpinMode('off')">⛔ 一键全服关闭</button>
-          <button class="mini-op" onclick="setWheelSpinMode('player')">↩ 跟随玩家</button>
+          <button class="mini-op" onclick="setWheelSpinMode('player')">↩ 恢复默认</button>
         </div>
       </div>
       <div class="muted" style="font-size:2.5vw;margin-bottom:2vw;line-height:1.6;">
-        强制开启或关闭会锁定玩家端的动效开关。选择「跟随玩家」后，使用玩家自己的设置。<br>
+        统一设置玩家切换大厅界面时的短动效。<br>
         按钮会立即保存当前数据设置面板的全部配置。
       </div>
 
@@ -1270,17 +1334,14 @@ body.ink-admin {
       <div class="form-row">
         <div><label>动态地图</label>
           <select id="cfg_dynamic_map_enabled">
-            <option value="1">开启（底层用 hall_map.webp / .gif 动图）</option>
-            <option value="0">关闭（底层用静态 hall_map.png，省流量）</option>
+            <option value="1">开启云层流动和地图微浮</option>
+            <option value="0">关闭地图动画</option>
           </select>
         </div>
         <div></div>
       </div>
       <div style="font-size:2.6vw;color:rgba(255,255,255,.5);margin-top:1vw;line-height:1.7;">
-        💡 关闭后<b>只把最底层那张图</b>换成静态 <code style="color:#0ff;">hall_map.png</code>，
-        上层文字标注层（hall_map_overlay.png）、玩家圆点、宝箱、雷区<b style="color:#2ee84e;">全都不变</b>，
-        商人和雷区功能不受影响。<br>
-        改完玩家<b>刷新页面</b>生效（底图是页面加载时选定的）。
+        此设置控制山海大厅的云层流动和地图浮动。地图支持拖动、缩放和点选地点。保存后刷新玩家大厅即可查看效果。
       </div>
 
       <div class="card-title" style="border-left-color:#ff4d5a;font-size:4vw;margin-top:3vw;">📢 玩家端三大面板</div>
@@ -1738,6 +1799,16 @@ body.ink-admin {
       <button class="ok" id="modalOk">确定</button>
     </div>
   </div>
+  <div class="modal-bg" id="adminBagEditor" role="dialog" aria-modal="true" aria-labelledby="adminBagEditTitle">
+    <form class="modal">
+      <div class="modal-title" id="adminBagEditTitle"></div>
+      <div id="adminBagEditFields"></div>
+      <div class="modal-foot">
+        <button type="button" class="cancel">返回背包</button>
+        <button type="submit" class="ok">保存</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1823,6 +1894,7 @@ let _savingAll = false;
 // 云函数能力标记：null=还没检测；true=新后端支持对应功能；false=旧后端
 let BACKEND_HAS_HIDE_BTNS = null;
 let BACKEND_HAS_RENAME_SKILL = null;
+let BACKEND_HAS_SIDEJOB_REWARDS = null;
 let curTab = 'players';
 // 注意：$ 已在第一个 script 里用 var 提前定义（避免第一个 IIFE 抛 ReferenceError），这里不重复声明
 function toast(msg, type='ok', duration = 2000) {
@@ -1843,7 +1915,11 @@ function api(path, opts = {}) {
   // 关键修复：构造一个不包含 admin_pass 的 debug URL（之前直接打印 url → 控制台含密码明文）
   const safeUrl = url.replace(/([?&])admin_pass=[^&]*/, '$1admin_pass=***');
   return fetch(url, { ...opts, cache: 'no-store', headers: { ...headers, ...(opts.headers||{}) } })
-    .then(r => r.json().catch(() => ({})))
+    .then(async response => {
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 404) return { ...data, httpStatus: 404, error: data?.error || '接口不存在' };
+      return data;
+    })
     .then(data => {
       // 后端成功响应形如 { ok:true, ... }；错误形如 { error:'...' }（无论 HTTP 状态）
       // 如果是 401/500 等且没有 error 字段，造一个
@@ -2038,14 +2114,21 @@ function bindImageUpload(fileId, textareaId, previewId, maxBytes) {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
     if (!/^image\//.test(f.type)) return toast('请选择图片文件', 'err');
+    const upload = processImage(f, maxBytes);
+    fileEl.imageUpload = upload;
     toast('正在处理图片…');
-    processImage(f, maxBytes).then(dataUrl => {
+    upload.then(dataUrl => {
+      if (!fileEl.isConnected || fileEl.imageUpload !== upload) return;
       taEl.value = dataUrl;
       previewEl.src = dataUrl;
       previewEl.style.display = 'inline-block';
       const sizeKB = Math.round(dataUrl.length / 1024 * 0.75);  // base64 比真实字节略大
       toast('已就绪（约 ' + sizeKB + 'KB）');
-    }).catch(err => toast('处理失败：' + err.message, 'err'));
+    }).catch(err => {
+      if (fileEl.isConnected && fileEl.imageUpload === upload) toast('处理失败：' + err.message, 'err');
+    }).finally(() => {
+      if (fileEl.imageUpload === upload) delete fileEl.imageUpload;
+    });
   });
 }
 
@@ -2200,6 +2283,7 @@ async function doLogin() {
       if (ver && ver.ok) {
         BACKEND_HAS_HIDE_BTNS = !!(ver.features && ver.features.hide_btns);
         BACKEND_HAS_RENAME_SKILL = !!(ver.features && ver.features.rename_skill);
+        BACKEND_HAS_SIDEJOB_REWARDS = !!ver.features?.sidejob_rewards;
         if (!BACKEND_HAS_HIDE_BTNS || !BACKEND_HAS_RENAME_SKILL) {
           console.warn('[admin] 云函数版本过旧，缺少 hide_btns/rename_skill 特性：', ver);
           setTimeout(() => toast('⚠ 云函数未更新：请重新部署 backend/index.js，否则「单独隐藏按钮」/「改技能 ID」不会正常生效', 'err', 7000), 400);
@@ -2217,6 +2301,7 @@ async function doLogin() {
 async function logout() {
   if (!await uiConfirm('确认退出后台？')) return;
   ADMIN_PASS = '';
+  window.shanhaiAdminMap?.reset();
   _gameConfigLoaded = false;
   $("loginPass").value = '';
   $("loginBg").classList.remove('hide');
@@ -2266,7 +2351,7 @@ function refreshAll() {
   const active = document.activeElement;
   if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return;
   // 编辑中标志：某些表单需要在用户确认保存后才允许刷新
-  if (window._adminEditing) return;
+  if (window._adminEditing || (curTab === 'places' && window.shanhaiAdminMap?.editing)) return;
   // 正在加载中（防止并发刷新导致闪烁）
   if (window._adminLoading) return;
   window._adminLoading = true;
@@ -2349,17 +2434,18 @@ function _applyPlayerAvatar(el, avatar) {
   el.innerHTML = `<img src="${escapeHtml(avatar)}" alt="" width="30" height="30">`;
 }
 
-async function _loadPlayerAvatar(id, el) {
+async function _loadPlayerAvatar(id, el, thumbnail = false) {
   if (_PLAYER_AVATAR_CACHE.has(id)) {
     _applyPlayerAvatar(el, _PLAYER_AVATAR_CACHE.get(id) || '');
     return;
   }
   try {
-    const r = await api('/api/admin/playerAvatar?id=' + encodeURIComponent(id));
+    const r = await api('/api/admin/playerAvatar?id=' + encodeURIComponent(id) + (thumbnail ? '&thumb=1' : ''));
+    if (!r.ok) return;
     const avatar = (r && r.ok && r.avatar) ? r.avatar : '';
     _PLAYER_AVATAR_CACHE.set(id, avatar);
     let node = (el && el.isConnected) ? el : null;
-    if (!node) {
+    if (!node && !thumbnail) {
       node = Array.from(document.querySelectorAll('#playerList [data-avatar-id]'))
         .find(n => String(n.dataset.avatarId) === String(id));
     }
@@ -3122,124 +3208,201 @@ async function unbindPlayerSidejob(playerId, playerName, sidejobId, sidejobName)
   if (typeof loadSidejobAdmin === 'function') loadSidejobAdmin();
 }
 
-// 玩家背包搜索在本地进行，修改数量后重新读取背包。
-let adminBagRequest = 0;
+// 玩家背包分批读取。筛选和数量变动都直接作用于当前列表。
+async function openPlayerInventoryPanel(id, name) {
+  showModal((name || id) + ' 的背包', `
+    <section class="admin-bag-panel">
+      <div class="admin-bag-search">
+        <input id="adminBagSearch" type="search" aria-label="搜索道具名称、ID 或说明" placeholder="搜索名称、ID 或说明…" autocomplete="off">
+        <button type="button" class="mini-op admin-bag-clear">清空</button>
+      </div>
+      <div class="admin-bag-meta">
+        <p class="admin-bag-count"></p>
+        <span>ID ${escapeHtml(id)}</span>
+      </div>
+      <div class="admin-bag-grid" tabindex="-1"></div>
+      <div class="admin-bag-state">
+        <p class="empty" role="status"></p>
+        <button type="button" class="mini-op admin-bag-retry" hidden>重试</button>
+      </div>
+      <details class="admin-bag-notice">
+        <summary>玩家背包提示</summary>
+        <label for="bagNoticeInput">仅该玩家可见，留空时隐藏</label>
+        <textarea id="bagNoticeInput" rows="3" maxlength="500" placeholder="输入玩家的背包提示…" disabled></textarea>
+        <button type="button" class="mini-op admin-bag-save" disabled>保存提示</button>
+      </details>
+    </section>`, null, '关闭', null, true);
+  const modal = $('modal');
+  const panel = $('modalBody').querySelector('.admin-bag-panel');
+  modal.querySelector('.modal-foot .cancel').textContent = '关闭';
+  const isCurrent = () => panel.isConnected && modal.classList.contains('show');
+  const search = $('adminBagSearch');
+  const grid = panel.querySelector('.admin-bag-grid');
+  const count = panel.querySelector('.admin-bag-count');
+  const state = panel.querySelector('.admin-bag-state');
+  const clear = panel.querySelector('.admin-bag-clear');
+  const retry = panel.querySelector('.admin-bag-retry');
+  const items = new Map();
+  let nextIndex = 0, cursor = '', loading = false, loadError = '';
 
-async function openPlayerInventoryPanel(id, name, initialSearch = '') {
-  const request = ++adminBagRequest;
-  const res = await api('/api/admin/playerInventory?id=' + encodeURIComponent(id));
-  if (request !== adminBagRequest) return;
-  if (res.error) return toast(res.error, 'err');
-  const items = Array.isArray(res.items) ? res.items.filter(item => item?.item_id) : [];
-  let query = initialSearch;
-
-  function showBag() {
-    showModal((name || id) + ' 的背包', `
-      <section class="admin-bag-panel">
-        <div class="admin-bag-search">
-          <input id="adminBagSearch" type="search" aria-label="搜索道具名称、ID 或说明" placeholder="搜索名称、ID 或说明…" autocomplete="off" value="${escapeHtml(query)}">
-          <button type="button" class="mini-op admin-bag-clear">清空</button>
-        </div>
-        <div class="admin-bag-meta">
-          <p class="admin-bag-count" role="status"></p>
-          <span>ID ${escapeHtml(id)}</span>
-        </div>
-        <div class="admin-bag-grid"></div>
-        <details class="admin-bag-notice">
-          <summary>玩家背包提示</summary>
-          <label for="bagNoticeInput">仅该玩家可见，留空时隐藏</label>
-          <textarea id="bagNoticeInput" rows="3" placeholder="输入玩家的背包提示…" disabled></textarea>
-          <button type="button" class="mini-op admin-bag-save" disabled>保存提示</button>
-        </details>
-      </section>`, null, '关闭', null, true);
-    const panel = $("modalBody").querySelector('.admin-bag-panel');
-    $("modal").querySelector('.modal-foot .cancel').textContent = '关闭';
-    const search = $("adminBagSearch");
-    const grid = panel.querySelector('.admin-bag-grid');
-    const count = panel.querySelector('.admin-bag-count');
-    const clear = panel.querySelector('.admin-bag-clear');
-
-    function renderItems() {
-      query = search.value;
-      const keyword = query.trim().toLowerCase();
-      const cards = [];
-      items.forEach((it, index) => {
-        const name = it.name || it.item_id;
-        if (keyword && ![name, it.item_id, it.desc].some(value => String(value || '').toLowerCase().includes(keyword))) return;
-        const displayName = escapeHtml(name);
-        const icon = typeof it.icon === 'string' && it.icon.startsWith('data:image/')
-          ? `<img src="${escapeHtml(it.icon)}" alt="" loading="lazy">` : escapeHtml(it.icon || '📦');
-        cards.push(`<article class="admin-bag-item" data-bag-index="${index}">
-          <div class="admin-bag-icon" aria-hidden="true">${icon}</div>
-          <strong class="admin-bag-name">${displayName}</strong>
-          <span class="admin-bag-quantity">×${Math.max(0, parseInt(it.qty, 10) || 0)}</span>
-          <div class="admin-bag-actions">
-            <button type="button" class="mini-op" data-bag-action="edit" aria-label="编辑 ${displayName} 的数量">编辑</button>
-            <button type="button" class="mini-op red" data-bag-action="delete" aria-label="删除 ${displayName}">删除</button>
-          </div>
-        </article>`);
-      });
-      count.textContent = keyword ? `符合搜索 ${cards.length} / ${items.length} 种` : `共 ${items.length} 种道具`;
-      grid.innerHTML = cards.length ? cards.join('') : '<p class="empty">' + (keyword ? '没有匹配的道具' : '背包为空') + '</p>';
-      clear.disabled = !query;
+  function filterItems() {
+    const keyword = search.value.trim().toLowerCase();
+    let matches = 0;
+    for (const {card, searchText} of items.values()) {
+      card.hidden = keyword !== '' && !searchText.includes(keyword);
+      if (!card.hidden) matches++;
     }
-
-    search.addEventListener('input', renderItems);
-    clear.addEventListener('click', () => { search.value = ''; renderItems(); search.focus(); });
-    grid.addEventListener('click', event => {
-      const button = event.target.closest('button[data-bag-action]');
-      if (!button) return;
-      const item = items[Number(button.closest('.admin-bag-item').dataset.bagIndex)];
-      if (!item) return;
-      editAdminBagQty(id, item, button.dataset.bagAction === 'delete', showBag,
-        () => openPlayerInventoryPanel(id, name, query));
-    });
-    renderItems();
-
-    const notice = panel.querySelector('details');
-    notice.addEventListener('toggle', async () => {
-      if (!notice.open || notice.dataset.loading) return;
-      notice.dataset.loading = '1';
-      const result = await api('/api/admin/playerBagNotice?id=' + encodeURIComponent(id));
-      if (!notice.isConnected) return;
-      if (result.error) {
-        delete notice.dataset.loading;
-        return toast(result.error, 'err');
-      }
-      const input = notice.querySelector('textarea');
-      const save = notice.querySelector('.admin-bag-save');
-      input.value = String(result.notice || '');
-      input.disabled = false;
-      save.disabled = false;
-      save.onclick = async () => {
-        save.disabled = true;
-        const updated = await api('/api/admin/setBagNotice', {
-          method: 'POST', body: JSON.stringify({ id, notice: input.value }),
-        });
-        save.disabled = false;
-        if (updated.error) return toast(updated.error, 'err');
-        toast('背包提示已保存');
-      };
-    });
+    count.textContent = keyword ? `符合搜索 ${matches} / ${items.size} 种` : `共 ${items.size} 种道具`;
+    let message = loadError;
+    if (loading) message = items.size ? '正在读取更多道具…' : '正在读取背包…';
+    else if (!message && !matches) message = keyword ? '没有匹配的道具' : '背包为空';
+    state.querySelector('.empty').textContent = message;
+    state.hidden = !message;
+    retry.hidden = !loadError;
+    clear.disabled = !search.value;
   }
 
-  showBag();
+  function appendItems(rows) {
+    const fragment = document.createDocumentFragment();
+    for (const item of rows) {
+      const quantity = Math.trunc(Number(item?.qty));
+      if (!item?.item_id || !(quantity > 0) || !Number.isSafeInteger(quantity)) continue;
+      const name = item.name || item.item_id;
+      const displayName = escapeHtml(name);
+      const image = typeof item.icon === 'string' && (/^(?:data:image\/|https?:\/\/|\/|\.\/|images\/|imgs\/|realm-icons\/)/i.test(item.icon) ||
+        /^[^:?#]+\.(?:png|jpe?g|gif|webp|svg|avif|ico)(?:[?#].*)?$/i.test(item.icon));
+      const icon = image ? `<img src="${escapeHtml(item.icon)}" alt="" loading="lazy" decoding="async">` : escapeHtml(item.icon || '📦');
+      const card = document.createElement('article');
+      const key = String(nextIndex++);
+      card.className = 'admin-bag-item';
+      card.dataset.bagIndex = key;
+      card.innerHTML = `
+        <div class="admin-bag-icon" aria-hidden="true">${icon}</div>
+        <strong class="admin-bag-name">${displayName}</strong>
+        <span class="admin-bag-quantity">×${quantity}</span>
+        <div class="admin-bag-actions">
+          <button type="button" class="mini-op" data-bag-action="edit" aria-label="编辑 ${displayName} 的数量">编辑</button>
+          <button type="button" class="mini-op red" data-bag-action="delete" aria-label="删除 ${displayName}">删除</button>
+        </div>`;
+      item.qty = quantity;
+      const searchText = [name, item.item_id, item.desc || ''].join(' ').toLowerCase();
+      items.set(key, {item, card, searchText});
+      fragment.append(card);
+    }
+    grid.append(fragment);
+  }
+
+  async function loadItems() {
+    if (loading) return;
+    loading = true;
+    loadError = '';
+    filterItems();
+    const path = '/api/admin/playerInventory?id=' + encodeURIComponent(id) + '&pageSize=20';
+    do {
+      const result = await api(path + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+      if (!isCurrent()) return;
+      if (result.error) {
+        loadError = result.error;
+        break;
+      }
+      const nextCursor = result.next_cursor || '';
+      if (nextCursor && nextCursor === cursor) {
+        loadError = '背包分页读取失败';
+        break;
+      }
+      appendItems(Array.isArray(result.items) ? result.items : []);
+      cursor = nextCursor;
+      if (cursor) filterItems();
+    } while (cursor);
+    loading = false;
+    filterItems();
+  }
+
+  search.addEventListener('input', filterItems);
+  clear.addEventListener('click', () => { search.value = ''; filterItems(); search.focus(); });
+  retry.addEventListener('click', loadItems);
+  grid.addEventListener('error', event => {
+    if (event.target.tagName === 'IMG') event.target.replaceWith('📦');
+  }, true);
+  grid.addEventListener('click', event => {
+    const button = event.target.closest('button[data-bag-action]');
+    if (!button) return;
+    const card = button.closest('.admin-bag-item');
+    const key = card.dataset.bagIndex;
+    const item = items.get(key)?.item;
+    if (!item) return;
+    editAdminBagQty(id, item, button.dataset.bagAction === 'delete', quantity => {
+      if (!isCurrent()) return;
+      if (quantity > 0) {
+        item.qty = quantity;
+        card.querySelector('.admin-bag-quantity').textContent = '×' + quantity;
+      } else {
+        items.delete(key);
+        card.remove();
+        filterItems();
+      }
+    }, () => (button.isConnected ? button : grid).focus({preventScroll: true}));
+  });
+
+  const notice = panel.querySelector('details');
+  notice.addEventListener('toggle', async () => {
+    if (!notice.open || notice.dataset.loading) return;
+    notice.dataset.loading = '1';
+    const result = await api('/api/admin/playerBagNotice?id=' + encodeURIComponent(id));
+    if (!isCurrent()) return;
+    if (result.error) {
+      delete notice.dataset.loading;
+      return toast(result.error, 'err');
+    }
+    const input = notice.querySelector('textarea');
+    const save = notice.querySelector('.admin-bag-save');
+    input.value = String(result.notice || '');
+    input.disabled = false;
+    save.disabled = false;
+    save.onclick = async () => {
+      save.disabled = true;
+      const updated = await api('/api/admin/setBagNotice', {
+        method: 'POST', body: JSON.stringify({ id, notice: input.value }),
+      });
+      if (!isCurrent()) return;
+      save.disabled = false;
+      if (updated.error) return toast(updated.error, 'err');
+      toast('背包提示已保存');
+    };
+  });
+
+  await loadItems();
 }
 
-function editAdminBagQty(playerId, item, deleting, backToBag, refreshBag) {
+function closeAdminBagEditor() {
+  const editor = $('adminBagEditor');
+  if (!editor.classList.contains('show')) return;
+  editor.classList.remove('show');
+  editor.onclick = editor.onkeydown = null;
+  editor.querySelector('form').onsubmit = null;
+  editor.querySelector('.cancel').onclick = null;
+  $('adminBagEditFields').replaceChildren();
+  $('modalBody').parentElement.inert = false;
+}
+
+function editAdminBagQty(playerId, item, deleting, updateQuantity, restoreFocus) {
   const name = item.name || item.item_id;
-  const current = Math.max(0, parseInt(item.qty, 10) || 0);
+  const current = item.qty;
   const fieldId = deleting ? 'invDelQty' : 'newInvQty';
   const label = deleting ? '删除数量' : '新数量';
-  const maximum = deleting ? current : item.single_in_bag ? Math.max(current, 1) : null;
+  const maximum = deleting || item.single_in_bag ? current : null;
   const flags = [
     item.single_in_bag && '背包限 1 个', item.unlimited_use && '不消耗',
     item.hide_use && '隐藏使用', item.hide_gift && '隐藏赠送',
     item.flight_mode && '飞行模式', item.isPassive && '持有即生效',
   ].filter(Boolean).join(' · ');
-  if (deleting && !current) return toast('该道具数量为 0，请刷新背包', 'err');
-
-  showModal((deleting ? '删除 ' : '编辑数量 · ') + name, `
+  const editor = $('adminBagEditor');
+  const form = editor.querySelector('form');
+  const fields = $('adminBagEditFields');
+  const cancel = form.querySelector('.cancel');
+  const confirm = form.querySelector('.ok');
+  $('adminBagEditTitle').textContent = (deleting ? '删除 ' : '编辑数量 · ') + name;
+  fields.innerHTML = `
     <div class="admin-bag-edit">
       <p>ID ${escapeHtml(item.item_id)} · 当前 ×${current}</p>
       ${flags ? `<p>${flags}</p>` : ''}
@@ -3248,30 +3411,51 @@ function editAdminBagQty(playerId, item, deleting, backToBag, refreshBag) {
       <input id="${fieldId}" type="number" value="${deleting ? 1 : current}" min="${deleting ? 1 : 0}"
         ${maximum !== null ? `max="${maximum}"` : ''} step="1" inputmode="numeric" required>
       ${deleting ? '' : '<p class="admin-bag-hint">设为 0 会移除该道具。</p>'}
-    </div>`, async () => {
-    const input = $(fieldId);
-    if (!input.reportValidity() || !Number.isSafeInteger(input.valueAsNumber)) return;
-    const delta = deleting ? -input.valueAsNumber : input.valueAsNumber - current;
-    if (!delta) return backToBag();
-    const confirm = $("modalOk");
-    confirm.disabled = true;
-    try {
-      const result = delta > 0
-        ? await api('/api/admin/giveItemToPlayer', { method: 'POST', body: JSON.stringify({ to_id: playerId, item_id: item.item_id, qty: delta }) })
-        : await api('/api/admin/removeItemQty', { method: 'POST', body: JSON.stringify({ player_id: playerId, item_id: item.item_id, qty: -delta }) });
-      if (result.error) return toast(result.error, 'err');
-      toast(deleting ? `已删除 ${-delta} 个` : '数量已保存');
-      if (input.isConnected && $("modal").classList.contains('show')) {
-        closeModal();
-        await refreshBag();
-      }
-    } finally {
-      confirm.disabled = false;
+    </div>`;
+  const input = $(fieldId);
+  confirm.textContent = deleting ? '删除' : '保存';
+  cancel.disabled = confirm.disabled = false;
+  const returnToBag = () => { closeAdminBagEditor(); restoreFocus(); };
+  cancel.onclick = returnToBag;
+  editor.onclick = event => {
+    if (event.target === editor && !confirm.disabled) returnToBag();
+  };
+  editor.onkeydown = event => {
+    if (event.key === 'Escape' && !confirm.disabled) {
+      event.preventDefault();
+      returnToBag();
     }
-  }, deleting ? '删除' : '保存');
-  const cancel = $("modal").querySelector('.modal-foot .cancel');
-  cancel.textContent = '返回背包';
-  cancel.onclick = backToBag;
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (confirm.disabled || !input.reportValidity()) return;
+    if (!Number.isSafeInteger(input.valueAsNumber)) return toast('请输入有效的整数', 'err');
+    const delta = deleting ? -input.valueAsNumber : input.valueAsNumber - current;
+    if (!delta) return returnToBag();
+    cancel.disabled = confirm.disabled = true;
+    input.readOnly = true;
+    const body = { item_id: item.item_id, inventory_id: item._id, expected_qty: current, qty: Math.abs(delta) };
+    const result = delta > 0
+      ? await api('/api/admin/giveItemToPlayer', { method: 'POST', body: JSON.stringify({ ...body, to_id: playerId }) })
+      : await api('/api/admin/removeItemQty', { method: 'POST', body: JSON.stringify({ ...body, player_id: playerId }) });
+    if (!input.isConnected || !editor.classList.contains('show')) return;
+    cancel.disabled = confirm.disabled = false;
+    input.readOnly = false;
+    if (result.error) {
+      if (Number.isSafeInteger(result.remaining)) {
+        updateQuantity(result.remaining);
+        returnToBag();
+      }
+      return toast(result.error, 'err');
+    }
+    updateQuantity(Number.isSafeInteger(result.remaining) ? result.remaining : current + delta);
+    toast(deleting ? `已删除 ${-delta} 个` : '数量已保存');
+    returnToBag();
+  };
+  $('modalBody').parentElement.inert = true;
+  editor.classList.add('show');
+  fields.scrollTop = 0;
+  input.focus({preventScroll: true});
 }
 
 // 后端玩家管理：改位置（弹出所有地点，点击后强制 transfer 到该地点）
@@ -3305,7 +3489,7 @@ async function openTransferPlayerPanel(id, name) {
         if (r.error) return toast(r.error, 'err');
         toast(`已转移到【${placeName}】`, 'ok', 1500);
         closeModal();
-        updatePlayerLocal(id, { place_id: placeId });
+        updatePlayerLocal(id, { place_id: placeId, current_cell: r.cell });
       };
     });
   }, 50);
@@ -3498,15 +3682,67 @@ function showCreatePlayer() {
 }
 
 // ===== 地点管理 =====
+function renderWorkRotation(rotation) {
+  $('workRotationFields').disabled = !rotation;
+  if (!rotation) {
+    $('workRotationStatus').textContent = '需要新版云函数';
+    return;
+  }
+  $('workRotationEnabled').checked = rotation.enabled;
+  $('workRotationMode').value = rotation.mode;
+  $('workRotationHours').value = rotation.hours;
+  $('workRotationHoursField').hidden = rotation.mode !== 'interval';
+  if (!rotation.enabled) {
+    $('workRotationStatus').textContent = '各地点按工作设置开放';
+    return;
+  }
+  const next = new Date(rotation.next_refresh_at * 1000).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
+  const active = rotation.place_name ? '本轮开放「' + rotation.place_name + '」' : '暂无符合条件的地点';
+  $('workRotationStatus').textContent = active + ' · 下次刷新 ' + next;
+}
+
+$('workRotationMode').addEventListener('change', () => {
+  $('workRotationHoursField').hidden = $('workRotationMode').value !== 'interval';
+});
+
+$('workRotationForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const session = ADMIN_PASS;
+  const fieldset = $('workRotationFields');
+  if (fieldset.disabled) return;
+  const mode = $('workRotationMode').value;
+  const hours = Number($('workRotationHours').value);
+  if (mode === 'interval' && !(hours > 0)) return toast('请输入有效的间隔小时数', 'err');
+  fieldset.disabled = true;
+  try {
+    const response = await api('/api/admin/saveGameConfig', { method: 'POST', body: JSON.stringify({ fields: {
+      random_work_enabled: $('workRotationEnabled').checked,
+      random_work_mode: mode,
+      random_work_hours: hours > 0 ? hours : 24,
+    } }) });
+    if (session !== ADMIN_PASS) return;
+    if (!response.ok) return toast(response.error || '保存失败', 'err');
+    renderWorkRotation(response.work_rotation);
+    toast('随机工作设置已保存');
+  } finally {
+    if (session === ADMIN_PASS && $('workRotationStatus').textContent !== '需要新版云函数') fieldset.disabled = false;
+  }
+});
+
 async function loadPlaces() {
+  const session = ADMIN_PASS;
   $("placeList").innerHTML = '<div class="empty">加载中…</div>';
   const res = await api('/api/admin/places');
+  if (session !== ADMIN_PASS) return;
   if (res.error) { $("placeList").innerHTML = '<div class="empty">' + escapeHtml(res.error) + '</div>'; return; }
-  if (!res.places || !res.places.length) {
-    ALL_PLACES = [];
-    $("placeList").innerHTML = '<div class="empty">暂无地点</div>'; return;
+  ALL_PLACES = res.places || [];
+  renderWorkRotation(res.work_rotation);
+  const mapReady = window.shanhaiAdminMap?.load(ALL_PLACES, res.map_grid_version);
+  if (!ALL_PLACES.length) {
+    $("placeList").innerHTML = '<div class="empty">暂无地点</div>';
+    await mapReady;
+    return;
   }
-  ALL_PLACES = res.places;
   let html = `<table><thead><tr>
     <th>ID</th><th>名称</th><th>价格</th><th>启用</th><th>操作</th>
   </tr></thead><tbody>`;
@@ -3529,13 +3765,14 @@ async function loadPlaces() {
   }
   html += '</tbody></table>';
   $("placeList").innerHTML = html;
+  await mapReady;
 }
 
 function showCreatePlace() {
   showModal('创建地图', `
     <div class="form-row"><div><label>地图 ID（字母数字）</label><input id="p_id" placeholder="如 r1"></div>
       <div><label>地图名称</label><input id="p_name" placeholder="如 新手村"></div></div>
-    <div class="form-row"><div><label>所在格子（多个用英文/中文逗号或空格分隔，如 A1,A2,B3）</label><input id="p_cell" placeholder="如 A1, A2, B3"></div>
+    <div class="form-row"><div><label>所在格子</label><input id="p_cell" placeholder="如 A01-01, A01-02"></div>
       <div><label>前往金币</label><input id="p_price" type="number" value="10"></div></div>
     <div class="form-row"><div><label>⚠️ 危险区扣血量（0=无危险）</label><input id="p_danger_value" type="number" min="0" value="0"></div>
       <div><label>⚠️ 危险区间隔（分钟）</label><input id="p_danger_interval" type="number" min="0" value="0"></div></div>
@@ -3576,20 +3813,39 @@ function showCreatePlace() {
   setTimeout(() => bindImageUpload('p_image_file', 'p_image', 'p_image_preview', 60 * 1024), 50);
 }
 
+const placeLabelColors = [
+  '#f7dda0', '#fff2cd', '#ffffff', '#d5dbe7', '#9aa8bd', '#6d819c',
+  '#ffe054', '#ffc46b', '#ff9b58', '#ef7544', '#ff716d', '#ff9eae',
+  '#ff76bd', '#ed75de', '#d58bfd', '#b79afa', '#9f8eff', '#8098ff',
+  '#5f9eff', '#75bdff', '#90d8ff', '#58dcf6', '#44d9ce', '#75ecd9',
+  '#78e8b0', '#9aeb82', '#60cb78', '#b8e075', '#ecf28d', '#c7b478',
+];
+
 function editPlace(id) {
   const p = ALL_PLACES.find(x => x.id === id);
   if (!p) return toast('找不到该地图数据，请先刷新列表', 'err');
-  // cell 兼容老字符串与新数组
-  const cellVal = Array.isArray(p.cell) ? p.cell.join(', ') : (p.cell || '');
+  const cellCount = window.ShanhaiGeometry?.coverage(p.cell).size || 0;
+  const labelColor = /^#[0-9a-f]{6}$/i.test(p.label_color || '') ? p.label_color.toLowerCase() : '#f7dda0';
   showModal('编辑地图：' + p.name, `
     <div class="form-row"><div><label>地图 ID（可修改）</label><input id="ep_id" value="${escapeHtml(p.id)}" onblur="checkPlaceIdExist(this)" placeholder="改 ID 会新建出" data-orig-id="${escapeHtml(p.id)}"></div>
       <div><label>地图名称</label><input id="ep_name" value="${escapeHtml(p.name)}"></div></div>
-    <div class="form-row"><div><label>所在格子（多个用逗号/空格分隔，如 A1, A2, B3）</label><input id="ep_cell" value="${escapeHtml(cellVal)}" placeholder="如 A1, A2, B3"></div>
+    <div class="form-row"><div><label>地区范围</label><div class="admin-place-range"><span>已覆盖 ${cellCount} 个小格</span><button type="button" id="ep_edit_area">在地图上调整</button></div></div>
       <div><label>前往金币</label><input id="ep_price" type="number" value="${p.price||0}"></div></div>
     <div class="form-row"><div><label>⚠️ 危险区扣血量（0=无危险）</label><input id="ep_danger_value" type="number" min="0" value="${p.danger_value||0}"></div>
       <div><label>⚠️ 危险区间隔（分钟）</label><input id="ep_danger_interval" type="number" min="0" value="${p.danger_interval_min||0}"></div></div>
     <div style="font-size:2.6vw;color:rgba(255,255,255,.4);margin-bottom:1vw;">💡 危险区：每 N 分钟扣 X 点健康；非危险区每分钟自动恢复 1 点（上限 100）；健康=0 无法移动。</div>
-    <div class="form-row full"><div><label>是否开启</label><select id="ep_enabled"><option value="1">开启（可进入）</option><option value="0">关闭（仅显示）</option></select></div></div>
+    <div class="form-row full"><div><label>是否开启</label><select id="ep_enabled"><option value="1"${p.enabled === 1 || p.enabled === true ? ' selected' : ''}>开启（可进入）</option><option value="0"${p.enabled === 1 || p.enabled === true ? '' : ' selected'}>关闭（仅显示）</option></select></div></div>
+    <fieldset class="admin-place-colors">
+      <legend>地区名称文字颜色</legend>
+      <span id="ep_color_preview" style="color:${labelColor}">${escapeHtml(p.name)}</span>
+      <input type="hidden" id="ep_label_color" value="${labelColor}">
+      <div class="admin-color-swatches" id="ep_label_palette">${placeLabelColors.map(color =>
+        `<button type="button" style="--swatch-color:${color}" data-color="${color}" title="${color}" aria-label="${color}" aria-pressed="${color === labelColor}"></button>`).join('')}
+      </div>
+    </fieldset>
+    <div class="admin-place-position">
+      <p>在地图上直接拖动地点牌即可调整地区位置，放手后自动保存落点；「在地图上调整」用于修改覆盖范围。</p>
+    </div>
     <div class="form-row full"><div><label>地图图片（base64）</label><textarea id="ep_image" rows="3">${escapeHtml(p.image||'')}</textarea></div>
       <div class="img-upload">
         <button type="button" class="file-btn" onclick="$('ep_image_file').click()">📁 选择本地图片</button>
@@ -3601,19 +3857,20 @@ function editPlace(id) {
     <div class="form-row full"><div><label>地图信息</label><textarea id="ep_content" rows="4">${escapeHtml(p.content||'')}</textarea></div></div>
   `, async () => {
     const newIdRaw = $("ep_id").value.trim();
+    const enabled = Number($("ep_enabled").value);
     const fields = {
       id: newIdRaw || undefined,
       name: $("ep_name").value.trim() || p.name,
-      cell: $("ep_cell").value.trim(),
       price: parseInt($("ep_price").value) || 0,
-      enabled: parseInt($("ep_enabled").value),
       image: $("ep_image").value.trim(),
       content: $("ep_content").value.trim(),
       danger_value: parseInt($("ep_danger_value").value) || 0,
       danger_interval_min: parseInt($("ep_danger_interval").value) || 0,
     };
+    const selectedColor = $("ep_label_color").value;
+    if (selectedColor !== labelColor) fields.label_color = selectedColor;
     if (!fields.name) return toast('名称不能为空', 'err');
-    if (!fields.cell) return toast('格子坐标不能为空', 'err');
+    if (enabled !== Number(p.enabled || 0)) fields.enabled = enabled;
     if (fields.id && fields.id !== p.id) {
       if (!await uiConfirm(`确认将 ID 从 "${p.id}" 改为 "${fields.id}"？\n会同步更新所有玩家 place_id 引用。`)) return;
     }
@@ -3623,13 +3880,24 @@ function editPlace(id) {
       return toast(`地图图片过大（${kb}KB）！请重新点"📁 选择本地图片"让系统自动压缩，或用画图工具压到 200KB 以内`, 'err');
     }
     const res = await api('/api/admin/updatePlace', { method: 'POST', body: JSON.stringify({ id, fields }) });
-    if (res.error) return toast(res.error, 'err');
+    if (!res.ok) return toast(res.error || '保存失败', 'err');
     toast(fields.id && fields.id !== p.id ? `已更新（ID 已改为 ${fields.id}）` : '已更新');
     closeModal();
     loadPlaces();
   });
-  setTimeout(() => { const sel = $("ep_enabled"); if (sel) sel.value = (p.enabled === 1 || p.enabled === true) ? '1' : '0'; }, 50);
-  setTimeout(() => bindImageUpload('ep_image_file', 'ep_image', 'ep_image_preview', 60 * 1024), 50);
+  const palette = $("ep_label_palette");
+  palette.addEventListener('click', event => {
+    const swatch = event.target.closest('[data-color]');
+    if (!swatch) return;
+    $("ep_label_color").value = swatch.dataset.color;
+    $("ep_color_preview").style.color = swatch.dataset.color;
+    for (const button of palette.children) button.setAttribute('aria-pressed', String(button === swatch));
+  });
+  bindImageUpload('ep_image_file', 'ep_image', 'ep_image_preview', 60 * 1024);
+  $('ep_edit_area').addEventListener('click', () => {
+    closeModal();
+    window.shanhaiAdminMap?.editArea(p.id);
+  });
 }
 
 async function deletePlace(id) {
@@ -3969,6 +4237,19 @@ async function syncShopToLibrary() {
   if (res.error) return toast('同步失败：' + res.error, 'err');
   toast(`同步完成：新增 ${res.created} 条到仓库区`, 'ok', 3000);
   loadItemsAdmin();
+}
+
+async function publishInventoryIcons(button) {
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const result = await api('/api/admin/refreshInventoryIcons', { method: 'POST', body: '{}' });
+    if (result.httpStatus === 404) return toast('请先部署新版云函数', 'err');
+    if (result.error) return toast(result.error, 'err');
+    toast('已发送全服图标刷新，下次同步时生效', 'ok', 3500);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function copyItemId(id) {
@@ -4317,6 +4598,28 @@ function toggleBoxSection(prefix) {
   sec.style.display = $(`${prefix}_isBox`).checked ? '' : 'none';
 }
 
+function itemPowerField(prefix, value) {
+  return `<label for="${prefix}_item_power">道具战力</label>
+    <input id="${prefix}_item_power" type="number" step="any" value="${escapeHtml(value || '')}" placeholder="正数增加，负数减少，留空为 0">`;
+}
+
+function readItemPower(prefix) {
+  const input = $(prefix + '_item_power');
+  if (!input.reportValidity()) return null;
+  const value = input.value === '' ? 0 : input.valueAsNumber;
+  if (!(Math.abs(value) <= Number.MAX_SAFE_INTEGER)) {
+    toast('请输入有效的道具战力', 'err');
+    return null;
+  }
+  return value;
+}
+
+function itemIconReady(prefix) {
+  if (!$(prefix + '_icon_file').imageUpload) return true;
+  toast('图片处理中，请稍等片刻再保存', 'err');
+  return false;
+}
+
 function showCreateItem() {
   // 关键修复：localStorage 读上次记忆（如果存在）
   const draft = loadNewItemDraft();
@@ -4336,7 +4639,7 @@ function showCreateItem() {
         <option value="material"${draft.category==='material'?' selected':''}>🧪 材料类（可赠送）</option>
         <option value="bind"${draft.category==='bind'?' selected':''}>🔒 绑定类（不可赠送）</option>
       </select></div>
-      <div></div></div>
+      <div>${itemPowerField('i', draft.item_power)}</div></div>
     <div class="form-row"><div style="width:100%;">
       <label>图标（emoji 或上传图片）</label>
       <div style="display:flex;gap:1.5vw;align-items:center;margin-top:1vw;">
@@ -4368,12 +4671,16 @@ function showCreateItem() {
     ${renderNewFeaturesHTML('i', draft.newFeatures || {})}
     <div style="font-size:2.6vw;color:rgba(255,215,0,.7);margin-top:1vw;">💡 价格/库存不在这里设置；创建后到仓库区点"🛒 上架"按钮时再配</div>
   `, async () => {
+    if (!itemIconReady('i')) return;
+    const power = readItemPower('i');
+    if (power === null) return;
     const idRaw = $("i_id").value.trim();
     const name = $("i_name").value.trim();
     if (!name) return toast('名称必填', 'err');
     const fields = {
       name,
       category: $("i_category").value,
+      item_power: power,
       icon: $("i_icon").value.trim() || '📦',
       desc: $("i_desc").value.trim(),
       effect: effectMapToString(collectAttrGrid('i')),
@@ -4393,6 +4700,7 @@ function showCreateItem() {
       id: idRaw,
       name: name,
       category: fields.category,
+      item_power: fields.item_power,
       icon: fields.icon,
       desc: fields.desc,
       effect: draftEffMap,
@@ -4406,17 +4714,14 @@ function showCreateItem() {
     toast(`已创建（ID: ${res.id || idRaw || '自动'}）`); closeModal(); loadItemsAdmin();
   });
   // 绑定图片上传
-  setTimeout(() => {
-    bindImageUpload('i_icon_file', 'i_icon', 'i_icon_preview', 60 * 1024);
-    // 宝盒勾选切换
-    const cb = $("i_isBox"); if (cb) cb.onchange = () => { toggleBoxSection('i'); syncSpecialUseTypes('i','box'); };
-    // 恢复上次新建时填过的奖励包行
-    const nf = draft.newFeatures || {};
-    (Array.isArray(nf.boxItems) ? nf.boxItems : []).forEach(id =>
-      addBoxItemRow('i', id, (nf.boxQuantities && nf.boxQuantities[id]) || 1, (nf.boxQtyRules && nf.boxQtyRules[id]) || null)
-    );
-    try { syncSpecialUseTypes('i'); } catch (e) { }
-  }, 50);
+  bindImageUpload('i_icon_file', 'i_icon', 'i_icon_preview', 60 * 1024);
+  const box = $("i_isBox");
+  if (box) box.onchange = () => { toggleBoxSection('i'); syncSpecialUseTypes('i', 'box'); };
+  const nf = draft.newFeatures || {};
+  (Array.isArray(nf.boxItems) ? nf.boxItems : []).forEach(id =>
+    addBoxItemRow('i', id, nf.boxQuantities?.[id] || 1, nf.boxQtyRules?.[id] || null)
+  );
+  syncSpecialUseTypes('i');
 }
 
 // 客户端查重（仓库区 + 商场区都不能重复 ID）
@@ -4451,7 +4756,8 @@ async function editLibraryItem(id) {
         <img id="ei_icon_preview" src="${(it.icon && it.icon.startsWith && it.icon.startsWith('data:image/')) ? escapeHtml(it.icon) : ''}" style="display:${(it.icon && it.icon.startsWith && it.icon.startsWith('data:image/')) ? 'inline-block' : 'none'};width:8vw;height:8vw;border-radius:4px;border:1px solid rgba(255,255,255,.2);">
       </div>
     </div></div>
-    <div class="form-row full"><div><label>描述</label><input id="ei_desc" value="${escapeHtml(it.desc||'')}"></div></div>
+    <div class="form-row"><div><label>描述</label><input id="ei_desc" value="${escapeHtml(it.desc||'')}"></div>
+      <div>${itemPowerField('ei', it.item_power)}</div></div>
     <div class="form-row full"><div><label>使用效果（每格填一个数字，留空=不改）</label>
       <div id="ei_effect_grid">${renderAttrGridHTML('ei', effMap)}</div>
     </div></div>
@@ -4473,31 +4779,34 @@ async function editLibraryItem(id) {
     <div style="font-size:2.6vw;color:rgba(255,215,0,.7);margin-top:1vw;">💡 价格/库存在"上架"时配置；这里只改道具定义</div>
     ${renderNewFeaturesHTML('ei', it)}
   `, async () => {
+    if (!itemIconReady('ei')) return;
+    const power = readItemPower('ei');
+    if (power === null) return;
     const fields = {};
     fields.name = $("ei_name").value.trim();
     fields.category = $("ei_category").value;
-    fields.icon = $("ei_icon").value.trim() || '📦';
+    const icon = $("ei_icon").value.trim() || '📦';
+    if (icon !== (it.icon || '📦')) fields.icon = icon;
+    if (power !== (Number(it.item_power) || 0)) fields.item_power = power;
     fields.desc = $("ei_desc").value.trim();
     fields.effect = effectMapToString(collectAttrGrid('ei'));
     fields.unlimited_use = getSwitch('ei_unlimited_use');
     fields.hide_use = getSwitch('ei_hide_use');
     fields.hide_gift = getSwitch('ei_hide_gift');
     fields.flight_mode = getSwitch('ei_flight_mode');
-    fields.single_in_bag = getSwitch('ei_single_in_bag');
+    const singleInBag = getSwitch('ei_single_in_bag');
+    if (singleInBag !== (it.single_in_bag === true)) fields.single_in_bag = singleInBag;
     Object.assign(fields, collectNewFeatures('ei'));
     const res = await api('/api/admin/updateShop', { method: 'POST', body: JSON.stringify({ id, fields }) });
     if (res.error) return toast(res.error, 'err');
     toast('道具已更新'); closeModal(); loadItemsAdmin();
   });
-  setTimeout(() => {
-    bindImageUpload('ei_icon_file', 'ei_icon', 'ei_icon_preview', 60 * 1024);
-    // 宝盒勾选切换
-    const cb = $("ei_isBox"); if (cb) cb.onchange = () => { toggleBoxSection('ei'); syncSpecialUseTypes('ei','box'); };
-    // 渲染已有 boxItems 行
-    const items = Array.isArray(it.boxItems) ? it.boxItems : [];
-    items.forEach(id => addBoxItemRow('ei', id, (it.boxQuantities && it.boxQuantities[id]) || 1, (it.boxQtyRules && it.boxQtyRules[id]) || null));
-    try { syncSpecialUseTypes('ei'); } catch (e) { }
-  }, 50);
+  bindImageUpload('ei_icon_file', 'ei_icon', 'ei_icon_preview', 60 * 1024);
+  const box = $("ei_isBox");
+  if (box) box.onchange = () => { toggleBoxSection('ei'); syncSpecialUseTypes('ei', 'box'); };
+  const items = Array.isArray(it.boxItems) ? it.boxItems : [];
+  items.forEach(itemId => addBoxItemRow('ei', itemId, it.boxQuantities?.[itemId] || 1, it.boxQtyRules?.[itemId] || null));
+  syncSpecialUseTypes('ei');
 }
 
 // 仓库区：删除道具定义（不影响已上架副本）
@@ -4568,7 +4877,7 @@ async function editShopEntry(id) {
       </div>
     </div></div>
     <div class="form-row"><div><label>上架状态</label><select id="es_enabled"><option value="1"${it.enabled?' selected':''}>上架（玩家可见可买）</option><option value="0"${!it.enabled?' selected':''}>下架（玩家不可见）</option></select></div>
-      <div></div></div>
+      <div>${itemPowerField('es', it.item_power)}</div></div>
     <div class="form-row full"><div><label>描述</label><input id="es_desc" value="${escapeHtml(it.desc||'')}"></div></div>
     <div class="form-row full"><div><label>使用效果</label>
       <div id="es_effect_grid">${renderAttrGridHTML('es', effMap)}</div>
@@ -4592,6 +4901,9 @@ async function editShopEntry(id) {
     </div>
     ${renderNewFeaturesHTML('es', it)}
   `, async () => {
+    if (!itemIconReady('es')) return;
+    const power = readItemPower('es');
+    if (power === null) return;
     const fields = {};
     const newId = $("es_id").value.trim();
     if (newId && newId !== id) fields.id = newId;
@@ -4604,7 +4916,9 @@ async function editShopEntry(id) {
     if (!Number.isSafeInteger(fields.price) || fields.price < 0) return toast('价格必须是非负整数', 'err');
     if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0)) return toast('库存必须是非负整数或留空', 'err');
     if (stock !== (typeof it.stock === 'number' ? it.stock : null)) fields.stock = stock;
-    fields.icon = $("es_icon").value.trim() || '📦';
+    const icon = $("es_icon").value.trim() || '📦';
+    if (icon !== (it.icon || '📦')) fields.icon = icon;
+    if (power !== (Number(it.item_power) || 0)) fields.item_power = power;
     fields.enabled = parseInt($("es_enabled").value);
     fields.desc = $("es_desc").value.trim();
     fields.effect = effectMapToString(collectAttrGrid('es'));
@@ -4625,14 +4939,11 @@ async function editShopEntry(id) {
       confirm.disabled = false;
     }
   });
-  setTimeout(() => {
-    bindImageUpload('es_icon_file', 'es_icon', 'es_icon_preview', 60 * 1024);
-    // 宝盒勾选切换
-    const cb = $("es_isBox"); if (cb) cb.onchange = () => { toggleBoxSection('es'); syncSpecialUseTypes('es','box'); };
-    // 渲染已有 boxItems 行
-    const items = Array.isArray(it.boxItems) ? it.boxItems : [];
-    items.forEach(id => addBoxItemRow('es', id, (it.boxQuantities && it.boxQuantities[id]) || 1, (it.boxQtyRules && it.boxQtyRules[id]) || null));
-  }, 50);
+  bindImageUpload('es_icon_file', 'es_icon', 'es_icon_preview', 60 * 1024);
+  const box = $("es_isBox");
+  if (box) box.onchange = () => { toggleBoxSection('es'); syncSpecialUseTypes('es', 'box'); };
+  const items = Array.isArray(it.boxItems) ? it.boxItems : [];
+  items.forEach(itemId => addBoxItemRow('es', itemId, it.boxQuantities?.[itemId] || 1, it.boxQtyRules?.[itemId] || null));
 }
 
 // 商场区：删除条目（真的从商场消失，玩家再也看不到）
@@ -4859,43 +5170,85 @@ async function _countSidejobBinds(sidejobId) {
   } catch (e) { return 0; }
 }
 
+function validSkillTitleColor(value) {
+  return /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value);
+}
+
+function skillTitlePickerColor(color, fallback) {
+  if (!validSkillTitleColor(color)) return fallback;
+  const hex = color.slice(1);
+  return '#' + (hex.length < 5 ? [...hex.slice(0, 3)].map(char => char + char).join('') : hex.slice(0, 6));
+}
+
+function skillTitleColorField(id, value, fallback, groups = []) {
+  const color = validSkillTitleColor(value) ? value : '';
+  const base = [fallback, '#c084fc', '#ffd700', '#4d8cff', '#2ee84e', '#ff7ab8', '#ff8c00', '#ffffff', '#ff4d5a'];
+  const palette = [...new Set([...base, ...groups.map(group => group.title_color).filter(validSkillTitleColor)])];
+  return `<div class="form-row full"><div>
+    <label for="${id}_hex">名称颜色（玩家端分组标题）</label>
+    <div class="admin-title-color">
+      <input id="${id}" type="color" aria-label="选择名称颜色" value="${skillTitlePickerColor(color, fallback)}">
+      <input id="${id}_hex" value="${color}" placeholder="${fallback}" spellcheck="false">
+      <button class="mini-op" id="${id}_reset" type="button">默认</button>
+    </div>
+    <div class="admin-color-swatches" id="${id}_palette">${palette.map(option =>
+      `<button type="button" style="--swatch-color:${option}" data-color="${option}" title="${option}" aria-label="${option}"></button>`).join('')}
+    </div>
+  </div></div>`;
+}
+
+function bindSkillTitleColor(id, fallback) {
+  const picker = $(id);
+  const hex = $(id + '_hex');
+  picker.addEventListener('input', () => { hex.value = picker.value; });
+  hex.addEventListener('input', () => {
+    const color = hex.value.trim();
+    if (!color || validSkillTitleColor(color)) picker.value = skillTitlePickerColor(color, fallback);
+  });
+  $(id + '_reset').addEventListener('click', () => {
+    hex.value = '';
+    picker.value = fallback;
+  });
+  $(id + '_palette').addEventListener('click', event => {
+    const swatch = event.target.closest('[data-color]');
+    if (!swatch) return;
+    hex.value = swatch.dataset.color;
+    picker.value = skillTitlePickerColor(hex.value, fallback);
+  });
+}
+
+function readSkillTitleColor(id) {
+  const color = $(id + '_hex').value.trim();
+  if (!color || validSkillTitleColor(color)) return color;
+  toast('请输入有效色值，例如 #c084fc', 'err');
+  return null;
+}
+
 function showCreateSidejob() {
   showModal('🛠 新建副业', `
     <div class="form-row"><div><label>副业 ID（不可改）</label><input id="sj_id" placeholder="如 sj_alchemy"></div>
       <div><label>副业名称</label><input id="sj_name" placeholder="如 炼丹术"></div></div>
     <div class="form-row full"><div><label>备注/描述</label><textarea id="sj_note" rows="2" placeholder="给玩家看的描述"></textarea></div></div>
+    ${skillTitleColorField('sj_color', '', '#c084fc')}
     <div class="form-row"><div><label>玩家端默认折叠？</label><select id="sj_collapsed"><option value="false">否（默认展开）</option><option value="true">是（默认折叠）</option></select></div>
       <div></div></div>
     <div style="font-size:2.6vw;color:rgba(255,255,255,.4);margin-top:1vw;">💡 创建后可在技能按钮里给副业添加具体技能</div>
   `, async () => {
     const id = $("sj_id").value.trim(), name = $("sj_name").value.trim();
     if (!id || !name) return toast('ID 和名称必填', 'err');
+    const titleColor = readSkillTitleColor('sj_color');
+    if (titleColor === null) return;
     const fields = {
       id, name,
       note: $("sj_note").value.trim(),
       collapsed: $("sj_collapsed").value === 'true',
+      title_color: titleColor,
     };
     const r = await api('/api/admin/createSidejob', { method: 'POST', body: JSON.stringify(fields) });
     if (r.error) return toast(r.error, 'err');
     toast('已创建'); closeModal(); loadSidejobAdmin();
   });
-}
-
-// 副业名称颜色的历史色板（点一下直接套用）
-function esjFillPalette(colors) {
-  const box = document.getElementById('esj_color_palette');
-  if (!box) return;
-  box.innerHTML = colors.map(function (c) {
-    return '<span onclick="esjPickColor(\'' + c + '\')" title="' + c + '" '
-      + 'style="width:11vw;height:11vw;max-width:44px;max-height:44px;border-radius:8px;cursor:pointer;'
-      + 'border:1px solid rgba(255,255,255,.35);background:' + c + ';box-shadow:0 1px 4px rgba(0,0,0,.4);"></span>';
-  }).join('');
-}
-function esjPickColor(c) {
-  const a = document.getElementById('esj_color');
-  const b = document.getElementById('esj_color_hex');
-  if (a) a.value = c;
-  if (b) b.value = c;
+  bindSkillTitleColor('sj_color', '#c084fc');
 }
 
 async function editSidejob(id) {
@@ -4906,15 +5259,7 @@ async function editSidejob(id) {
     <div class="form-row"><div><label>副业 ID</label><input value="${escapeHtml(sj.id)}" disabled></div>
       <div><label>名称</label><input id="esj_name" value="${escapeHtml(sj.name||'')}"></div></div>
     <div class="form-row full"><div><label>备注/描述</label><textarea id="esj_note" rows="2">${escapeHtml(sj.note||'')}</textarea></div></div>
-    <div class="form-row full"><div><label>总名称颜色（玩家端副业标题的颜色）</label>
-      <div style="display:flex;align-items:center;gap:2vw;">
-        <input id="esj_color" type="color" value="${escapeHtml(sj.title_color || '#c084fc')}" style="width:18vw;height:10vw;max-width:60px;max-height:44px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:none;">
-        <input id="esj_color_hex" value="${escapeHtml(sj.title_color || '')}" placeholder="#c084fc（留空=默认紫）" style="flex:1;font-family:monospace;">
-        <button class="mini-op" id="esj_color_reset" type="button">默认</button>
-      </div>
-      <div class="muted" style="font-size:2.4vw;margin-top:1.2vw;">下面这些是其他副业已经用过的颜色，点一下直接套用：</div>
-      <div id="esj_color_palette" style="display:flex;flex-wrap:wrap;gap:1.4vw;margin-top:1vw;"></div>
-    </div></div>
+    ${skillTitleColorField('esj_color', sj.title_color, '#c084fc', res.sidejobs)}
     <div class="form-row"><div><label>玩家端默认折叠？</label><select id="esj_collapsed"><option value="false"${!sj.collapsed?' selected':''}>否（默认展开）</option><option value="true"${sj.collapsed?' selected':''}>是（默认折叠）</option></select></div>
       <div></div></div>
     <div class="form-row"><div><label>显示 LV</label><select id="esj_show_lv"><option value="true"${sj.show_lv!==false?' selected':''}>✅ 显示</option><option value="false"${sj.show_lv===false?' selected':''}>🚫 隐藏</option></select></div>
@@ -4923,6 +5268,8 @@ async function editSidejob(id) {
       <div></div></div>
     <div class="muted" style="margin-bottom:2vw;font-size:2.5vw;line-height:1.6;">三个都选「隐藏」时，玩家点开这个副业只会看到技能名称和效果描述，LV、次数、按钮都不显示。</div>
   `, async () => {
+    const titleColor = readSkillTitleColor('esj_color');
+    if (titleColor === null) return;
     const fields = {
       name: $("esj_name").value.trim(),
       note: $("esj_note").value.trim(),
@@ -4930,31 +5277,13 @@ async function editSidejob(id) {
       show_lv: $("esj_show_lv").value === 'true',
       show_count: $("esj_show_count").value === 'true',
       show_buttons: $("esj_show_buttons").value === 'true',
-      title_color: (function () {
-        const h = String($("esj_color_hex").value || '').trim();
-        return /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : '';
-      })(),
+      title_color: titleColor,
     };
     const r = await api('/api/admin/updateSidejob', { method: 'POST', body: JSON.stringify({ id, fields }) });
     if (r.error) return toast(r.error, 'err');
     toast('已更新'); closeModal(); loadSidejobAdmin();
   });
-  // 填色板 + 颜色选择器联动（弹窗是异步打开的，等它渲染完再挂）
-  setTimeout(function () {
-    const used = ((res && res.sidejobs) || []).map(function (s) { return s.title_color; }).filter(Boolean);
-    const base = ['#c084fc', '#ffd700', '#4d8cff', '#2ee84e', '#ff7ab8', '#ff8c00', '#ffffff', '#ff4d5a'];
-    const palette = [];
-    base.concat(used).forEach(function (c) { if (palette.indexOf(c) < 0) palette.push(c); });
-    esjFillPalette(palette);
-    const a = document.getElementById('esj_color');
-    const b = document.getElementById('esj_color_hex');
-    if (a && b) {
-      a.oninput = function () { b.value = a.value; };
-      b.oninput = function () { const v = String(b.value || '').trim(); if (/^#[0-9a-fA-F]{3,8}$/.test(v)) a.value = v; };
-    }
-    const rb = document.getElementById('esj_color_reset');
-    if (rb) rb.onclick = function () { esjPickColor('#c084fc'); const bb = document.getElementById('esj_color_hex'); if (bb) bb.value = ''; };
-  }, 60);
+  bindSkillTitleColor('esj_color', '#c084fc');
 }
 
 async function deleteSidejob(id, name) {
@@ -5142,7 +5471,8 @@ async function manageSidejobSkills(sidejobId, sidejobName) {
         <div style="font-size:2.5vw;color:rgba(255,255,255,.6);line-height:1.8;">
           <span style="margin-right:2vw;">解锁 Lv.${s.lv_required||0}${s.lv_required===0?'+':''}</span>
           <span style="margin-right:2vw;">消耗 ${s.cost_item_id ? escapeHtml(s.cost_item_id) + '×' + (s.cost_item_qty||1) : '无'}</span>
-          <span style="margin-right:2vw;">获得 +${s.gain_qty||1}</span>
+          <span style="margin-right:2vw;">修炼 +${s.gain_qty||1} 次</span>
+          ${s.reward_item_id ? `<span style="margin-right:2vw;overflow-wrap:anywhere;">使用奖励 ${escapeHtml(s.reward_item_id)} ×1/次</span>` : ''}
           <span style="margin-right:2vw;">可转移 ${s.transferrable ? '✓' : '✗'}</span>
           <span style="margin-right:2vw;">修炼总开关 ${s.show_upgrade===false ? '🚫 隐藏' : '✅ 显示'}</span>
           <span>单独隐藏 ${escapeHtml(hideBtnsText(s.hide_btns, SIDEJOB_SKILL_BTN_OPTS))}</span>
@@ -5153,6 +5483,15 @@ async function manageSidejobSkills(sidejobId, sidejobName) {
   }
   html += `<button class="action-btn green" style="margin-top:2vw;" onclick="showCreateSidejobSkill('${escapeHtml(sidejobId)}')">+ 新建技能</button>`;
   showModal(`管理副业技能：${escapeHtml(sidejobName)}（${skills.length}）`, html, () => closeModal(), '关闭');
+}
+
+function sidejobRewardItemField(inputId, rewardId = '') {
+  const hint = BACKEND_HAS_SIDEJOB_REWARDS === false
+    ? '当前云函数需要更新。请部署新版 hundun-api.zip 后重新登录后台。'
+    : '填仓库区或商城的道具 ID。玩家每使用 1 次获得 1 个，留空时无道具奖励。';
+  return `<div class="form-row full"><div><label for="${inputId}">使用奖励道具 ID（选填）</label>
+    <input id="${inputId}" value="${escapeHtml(rewardId)}" placeholder="例如 gancao" autocomplete="off" aria-describedby="${inputId}_hint">
+    <div id="${inputId}_hint" class="muted">${hint}</div></div></div>`;
 }
 
 function showCreateSidejobSkill(sidejobId) {
@@ -5169,6 +5508,7 @@ function showCreateSidejobSkill(sidejobId) {
         <div><label>消耗道具数量</label><input id="sjt_cost_qty" type="number" value="1"></div></div>
       <div class="form-row"><div><label>修炼后可获得技能数量</label><input id="sjt_gain_qty" type="number" value="1"></div>
         <div><label>是否可转移好友</label><select id="sjt_trans"><option value="false">否</option><option value="true">是</option></select></div></div>
+      ${sidejobRewardItemField('sjt_reward_item')}
       ${hideBtnsEditorHtml('sjt_hide', SIDEJOB_SKILL_BTN_OPTS, [])}
     `, async () => {
       const id = $("sjt_id").value.trim(), name = $("sjt_name").value.trim();
@@ -5179,11 +5519,15 @@ function showCreateSidejobSkill(sidejobId) {
         effect_desc: $("sjt_eff").value.trim(),
         lv_required: parseInt($("sjt_lv").value) || 0,
         cost_item_id: $("sjt_cost_item").value.trim(),
+        reward_item_id: $("sjt_reward_item").value.trim(),
         cost_item_qty: parseInt($("sjt_cost_qty").value) || 1,
         gain_qty: parseInt($("sjt_gain_qty").value) || 1,
         transferrable: $("sjt_trans").value === 'true',
         hide_btns: readHideBtns('sjt_hide', SIDEJOB_SKILL_BTN_OPTS),
       };
+      if (fields.reward_item_id && BACKEND_HAS_SIDEJOB_REWARDS === false) {
+        return toast('请部署新版 hundun-api.zip 后设置使用奖励', 'err');
+      }
       const r = await api('/api/admin/createSidejobSkill', { method: 'POST', body: JSON.stringify(fields) });
       if (r.error) return toast(r.error, 'err');
       toast('已创建'); closeModal(); loadSidejobAdmin();
@@ -5245,6 +5589,7 @@ async function editSidejobSkill(skillId) {
         <div><label>是否可转移好友</label><select id="esjt_trans"><option value="true"${s.transferrable?' selected':''}>是</option><option value="false"${!s.transferrable?' selected':''}>否</option></select></div></div>
       <div class="form-row"><div><label>修炼按钮总开关（与下面单独隐藏任一关闭即隐藏）</label><select id="esjt_show"><option value="true"${(s.show_upgrade!==false)?' selected':''}>✅ 显示</option><option value="false"${s.show_upgrade===false?' selected':''}>🚫 隐藏</option></select></div>
         <div><label>复制技能</label><button class="mini-op green" id="esjt_copy_btn">📋 复制一个（ID 自动 +_copy+1）</button></div></div>
+      ${sidejobRewardItemField('esjt_reward_item', s.reward_item_id)}
       ${hideBtnsEditorHtml('esjt_hide', SIDEJOB_SKILL_BTN_OPTS, s.hide_btns)}
       <div class="form-row full"><div><label>自定义标签（显示在技能名称后面 · 金色底咖啡色字）</label>
         <div id="esjt_tags" style="margin-bottom:1.4vw;"></div>
@@ -5262,6 +5607,7 @@ async function editSidejobSkill(skillId) {
         effect_desc: $("esjt_eff").value.trim(),
         lv_required: parseInt($("esjt_lv").value) || 0,
         cost_item_id: $("esjt_cost_item").value.trim(),
+        reward_item_id: $("esjt_reward_item").value.trim(),
         cost_item_qty: parseInt($("esjt_cost_qty").value) || 1,
         gain_qty: parseInt($("esjt_gain_qty").value) || 1,
         transferrable: $("esjt_trans").value === 'true',
@@ -5270,6 +5616,9 @@ async function editSidejobSkill(skillId) {
         tags: (window._esjtTags || []).slice(),
         note: $("esjt_note").value.trim(),
       };
+      if (fields.reward_item_id && BACKEND_HAS_SIDEJOB_REWARDS === false) {
+        return toast('请部署新版 hundun-api.zip 后设置使用奖励', 'err');
+      }
       const newIdVal = $("esjt_id").value.trim();
       const targetId = newIdVal || skillId;
       if (targetId !== skillId) {
@@ -5391,18 +5740,23 @@ function showCreateSect() {
       <div><label>门派名称</label><input id="sc_name" placeholder="如 少林"></div></div>
     <div class="form-row"><div><label>门派职业</label><input id="sc_prof" placeholder="如 武僧"></div>
       <div></div></div>
+    ${skillTitleColorField('sc_color', '', '#ffd700')}
     <div class="form-row"><div><label>玩家端默认折叠？</label><select id="sc_collapsed"><option value="false">否（默认展开）</option><option value="true">是（默认折叠）</option></select></div>
       <div></div></div>
   `, async () => {
     const id = $("sc_id").value.trim(), name = $("sc_name").value.trim(), profession = $("sc_prof").value.trim();
     if (!id || !name) return toast('ID 和门派名称必填', 'err');
+    const titleColor = readSkillTitleColor('sc_color');
+    if (titleColor === null) return;
     const r = await api('/api/admin/createSect', { method: 'POST', body: JSON.stringify({
       id, name, profession: profession || '弟子',
       collapsed: $("sc_collapsed").value === 'true',
+      title_color: titleColor,
     }) });
     if (r.error) return toast(r.error, 'err');
     toast('已创建'); closeModal(); loadSectAdmin();
   });
+  bindSkillTitleColor('sc_color', '#ffd700');
 }
 
 async function editSect(id) {
@@ -5412,6 +5766,7 @@ async function editSect(id) {
   showModal('编辑门派：' + id, `
     <div class="form-row"><div><label>门派名称</label><input id="ec_name" value="${escapeHtml(s.name||'')}"></div>
       <div><label>门派职业</label><input id="ec_prof" value="${escapeHtml(s.profession||'')}"></div></div>
+    ${skillTitleColorField('ec_color', s.title_color, '#ffd700', r.sects)}
     <div class="form-row"><div><label>玩家端默认折叠？</label><select id="ec_collapsed"><option value="false"${!s.collapsed?' selected':''}>否（默认展开）</option><option value="true"${s.collapsed?' selected':''}>是（默认折叠）</option></select></div>
       <div></div></div>
     <div class="form-row"><div><label>显示 LV</label><select id="ec_show_lv"><option value="true"${s.show_lv!==false?' selected':''}>✅ 显示</option><option value="false"${s.show_lv===false?' selected':''}>🚫 隐藏</option></select></div>
@@ -5420,6 +5775,8 @@ async function editSect(id) {
       <div></div></div>
     <div class="muted" style="margin-bottom:2vw;font-size:2.5vw;line-height:1.6;">三个都选「隐藏」时，玩家点开这个门派只会看到技能名称和效果描述，LV、状态行、按钮都不显示。</div>
   `, async () => {
+    const titleColor = readSkillTitleColor('ec_color');
+    if (titleColor === null) return;
     const fields = {
       name: $("ec_name").value.trim(),
       profession: $("ec_prof").value.trim(),
@@ -5427,11 +5784,13 @@ async function editSect(id) {
       show_lv: $("ec_show_lv").value === 'true',
       show_count: $("ec_show_count").value === 'true',
       show_buttons: $("ec_show_buttons").value === 'true',
+      title_color: titleColor,
     };
     const res = await api('/api/admin/updateSect', { method: 'POST', body: JSON.stringify({ id, fields }) });
     if (res.error) return toast(res.error, 'err');
     toast('已更新'); closeModal(); loadSectAdmin();
   });
+  bindSkillTitleColor('ec_color', '#ffd700');
 }
 
 async function deleteSect(id) {
@@ -7768,6 +8127,7 @@ async function runAutoCleanNow() {
 //   现在补齐：(title, body, onOk, okText='确定', cancelText=null, hideCancel=false, onCancel=null)
 //   兼容旧调用：只传 3 个参数的行为不变（默认 okText="确定"，显示取消按钮）
 function showModal(title, body, onOk, okText='确定', onCancelArg, hideOk=false, hideCancel=false) {
+  closeAdminBagEditor();
   $("modalTitle").textContent = title;
   $("modalBody").innerHTML = body;
   $("modalOk").textContent = okText || '确定';  // 关键修复：同步按钮文字
@@ -7791,6 +8151,7 @@ function showModal(title, body, onOk, okText='确定', onCancelArg, hideOk=false
   }, 0);
 }
 function closeModal() {
+  closeAdminBagEditor();
   $("modal").classList.remove('show');
   // 关键修复：关弹窗时清理所有残留 setInterval（之前只有 unbindSectPlayer 包了 closeModal，unbindSidejobPlayer 没包 → 定时器泄漏）
   if (window._unbindRefreshTimer) {
@@ -8328,7 +8689,7 @@ async function loadZones() {
   if (res.error) { box.innerHTML = '<div class="empty">加载失败：' + escapeHtml(res.error) + '</div>'; return; }
   _ZONES = res.zones || [];
   if (!_ZONES.length) { box.innerHTML = '<div class="empty">还没有雷区，点右上角「＋ 新建雷区」</div>'; return; }
-  let html = '<table class="tbl"><thead><tr><th>名称</th><th>四角</th><th>圆心/半径</th><th>效果</th><th>准入</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  let html = '<table class="tbl"><thead><tr><th>名称</th><th>地图位置</th><th>圆心/半径</th><th>效果</th><th>准入</th><th>状态</th><th>操作</th></tr></thead><tbody>';
   for (const z of _ZONES) {
     const eff = [];
     if (z.effect_health) eff.push('健康' + (z.effect_health > 0 ? '+' : '') + z.effect_health);
@@ -8336,7 +8697,7 @@ async function loadZones() {
     if (z.effect_gold) eff.push('玄币' + (z.effect_gold > 0 ? '+' : '') + z.effect_gold);
     html += '<tr>'
       + '<td>' + escapeHtml(z.name) + '</td>'
-      + '<td style="font-size:2.5vw;">' + escapeHtml((z.corners || []).join(',')) + '</td>'
+      + '<td style="font-size:2.5vw;">' + (function () { const point = window.ShanhaiGeometry?.zoneCircle(z); return escapeHtml(point ? (window.ShanhaiGeometry.cellAt(point.x, point.y) || '地图内') : '地图内'); })() + '</td>'
       + '<td style="font-size:2.5vw;">' + (z.cx != null ? (z.cx + ',' + z.cy + ' r=' + z.r) : '-') + '</td>'
       + '<td style="font-size:2.5vw;">每 ' + z.interval_min + ' 分 ' + (eff.join(' ') || '无') + '</td>'
       + '<td>' + (z.allow_enter ? '允许' : '禁止') + '</td>'
@@ -8411,11 +8772,11 @@ function znCollectBuffs() {
   return JSON.stringify(out);
 }
 function openZoneEdit(id) {
-  const z = (id ? _ZONES.find(x => x.id === id) : null) || { corners: ['C3','H3','H8','C8'], interval_min: 1, effect_health: -2, effect_spirit: 0, effect_gold: 0, opacity: 0.45, image: 'imgs/zone/danger.png', allow_enter: true, enabled: true, move_interval_hours: 0, tip: '' };
+  const z = (id ? _ZONES.find(x => x.id === id) : null) || { corners: ['C03-01','C03-05','C03-25','C03-21'], interval_min: 1, effect_health: -2, effect_spirit: 0, effect_gold: 0, opacity: 0.45, image: 'imgs/zone/danger.png', allow_enter: true, enabled: true, move_interval_hours: 0, tip: '' };
   const body = ''
     + '<div class="form-row"><div><label>名称</label><input id="zn_name" value="' + escapeHtml(z.name || '') + '" placeholder="如 瘴气之地"></div>'
     + '<div><label>启用</label><select id="zn_enabled"><option value="1"' + (z.enabled ? ' selected' : '') + '>启用</option><option value="0"' + (!z.enabled ? ' selected' : '') + '>停用</option></select></div></div>'
-    + '<div class="form-row"><div><label>四个角（左上、右上、右下、左下，逗号分隔）</label><input id="zn_corners" value="' + escapeHtml((z.corners || []).join(',')) + '" placeholder="如 C3,H3,H8,C8"></div></div>'
+    + '<p class="muted" style="margin:.5vw 0 1.5vw;">保存后在左侧地图上拖动雷区圆心即可调整位置，雷区大小会保留。</p>'
     + '<div class="form-row"><div><label>贴图路径</label><input id="zn_image" value="' + escapeHtml(z.image || 'imgs/zone/danger.png') + '"></div>'
     + '<div><label>透明度 0~1（越小越淡）</label><input id="zn_opacity" type="number" step="0.05" min="0" max="1" value="' + (z.opacity != null ? z.opacity : 0.45) + '"></div></div>'
     + '<div class="form-row"><div><label>⭐ 结算间隔 N 分钟（上面"每 N 分钟"就是这个值）</label><input id="zn_interval" type="number" min="1" max="1440" value="' + (z.interval_min || 1) + '"></div>'
@@ -8436,12 +8797,11 @@ function openZoneEdit(id) {
     + '</div>'
     + '<div class="form-row"><div><label>每隔几小时自动换个地方（0 = 不移动）</label><input id="zn_move" type="number" min="0" max="720" value="' + (z.move_interval_hours || 0) + '"></div>'
     + '<div><label>提示文字</label><input id="zn_tip" value="' + escapeHtml(z.tip || '') + '"></div></div>'
-    + '<div style="font-size:2.6vw;color:rgba(255,255,255,.45);line-height:1.7;">系统取这四个角围成的方框里的<b>最大内接圆</b>作为雷区（边角格不会中招，符合圆形设计）</div>';
+    + '<div style="font-size:2.6vw;color:rgba(255,255,255,.45);line-height:1.7;">新小格使用 A01-01 至 E09-25 的写法，A–E 为列，01–09 为行。保存后可在左侧地图拖动雷区圆心定位。</div>';
   showModal(id ? '编辑雷区' : '新建雷区', body, async () => {
     const payload = {
       id: id || '',
       name: ($("zn_name").value || '').trim(),
-      corners: ($("zn_corners").value || '').trim(),
       image: ($("zn_image").value || '').trim(),
       opacity: parseFloat($("zn_opacity").value),
       enabled: $("zn_enabled").value === '1',
@@ -8464,7 +8824,7 @@ function openZoneEdit(id) {
     if (res.error) return toast(res.error, 'err');
     toast('已保存');
     closeModal();
-    loadZones();
+    await Promise.all([loadZones(), loadPlaces()]);
   }, '保存');
   // ★ 必须用 setTimeout 渲染：admin 的 showModal 没有 afterRender 参数
   //   （第 7 个参数是 hideCancel，之前误传成函数 → 取消按钮被隐藏 + 渲染不执行）
@@ -8474,12 +8834,12 @@ async function delZone(id) {
   if (!await uiConfirm('删除这个雷区？')) return;
   const res = await api('/api/admin/zoneDelete', { method: 'POST', body: JSON.stringify({ id }) });
   if (res.error) return toast(res.error, 'err');
-  toast('已删除'); loadZones();
+  toast('已删除'); await Promise.all([loadZones(), loadPlaces()]);
 }
 async function moveZoneNow(id) {
   const res = await api('/api/admin/zoneMove', { method: 'POST', body: JSON.stringify({ id }) });
   if (res.error) return toast(res.error, 'err');
-  toast('已移动'); loadZones();
+  toast('已移动'); await Promise.all([loadZones(), loadPlaces()]);
 }
 
 // ===== 商人：测试辅助 =====
@@ -8508,7 +8868,7 @@ async function zoneDiagModal() {
   }
   const body = openInfo
     + '<div class="form-row"><div><label>查哪个玩家（留空则只按格子查）</label><input id="zd_uid" placeholder="玩家 UID（8 位）"></div>'
-    + '<div><label>或者直接查某个格子</label><input id="zd_cell" placeholder="如 F6"></div></div>'
+    + '<div><label>或者直接查某个格子</label><input id="zd_cell" placeholder="如 D06-13"></div></div>'
     + '<div id="zd_out" style="margin-top:2vw;font-size:2.8vw;color:rgba(255,255,255,.75);line-height:1.9;"></div>';
   showModal('雷区诊断', body, async () => {
     const uid = ($('zd_uid').value || '').trim();
@@ -8539,5 +8899,8 @@ async function zoneDiagModal() {
   }, '查询');
 }
 </script>
+<script src="shanhai-geometry.js?v=20261226h" defer></script>
+<script src="shanhai-map.js?v=20261226i" defer></script>
+<script src="shanhai-admin-map.js?v=20261226k" defer></script>
 </body>
 </html>

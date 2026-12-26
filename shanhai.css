@@ -1,0 +1,688 @@
+body[data-edition='shanhai'] {
+  --page: #100e0c;
+  --surface: #1a1612;
+  --panel: #211b15;
+  --strong: #f6e9d1;
+  --text: #e7d8bd;
+  --muted: #bead90;
+  --accent: #e8c686;
+  --outline: #705939;
+  --line: #403324;
+  --wash: #d8ad6514;
+  --nav-bg: #15120f;
+  --nav-active: #3a2b1b;
+  --map-edge: #14110e;
+  --ring: #ad8850;
+  --health: #e46e83;
+  --mana: #54b8f5;
+  --body-font: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --display-font: var(--body-font);
+}
+
+body[data-edition='shanhai'] [hidden] { display: none !important; }
+
+[data-edition='shanhai'] .realm-entry-art {
+  background: linear-gradient(180deg, #100e0c20, #100e0c9c 68%, var(--page)),
+    url('images/hundun-world.jpg') center 47% / cover no-repeat;
+}
+
+[data-edition='shanhai'] .realm-entry-brand { color: var(--strong); }
+.shanhai-entry-mark { width: clamp(36px, 8vw, 52px); height: auto; }
+
+[data-edition='shanhai'] #hallPage {
+  background: radial-gradient(ellipse at 50% 26%, #2b2117, #14110e 62%, #0e0c0a);
+}
+
+[data-edition='shanhai'] .realm-shell {
+  --edge: clamp(10px, 3.05%, 18px);
+  width: min(100%, 600px);
+  gap: 0;
+  background: var(--map-edge);
+}
+
+[data-edition='shanhai'] .realm-masthead {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 6px var(--edge) 0;
+  border: 0;
+  background: linear-gradient(180deg, #13110f, #1b1712);
+}
+
+[data-edition='shanhai'] .realm-wordmark {
+  position: relative;
+  width: 67%;
+  gap: clamp(3px, .95vw, 6px);
+  min-height: clamp(26px, 7.2vw, 41px);
+  padding-bottom: 4px;
+  color: var(--strong);
+  border-bottom: 1px solid #d7b47753;
+  font: 700 clamp(13px, 3.3vw, 19px)/1.15 var(--body-font);
+  letter-spacing: .055em;
+}
+
+[data-edition='shanhai'] .realm-wordmark::after {
+  content: '';
+  position: absolute;
+  right: 4%;
+  bottom: -3px;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  border: 1px solid #bc975a80;
+  background: #1b1712;
+}
+
+.shanhai-mark { width: clamp(21px, 6vw, 35px); height: auto; }
+
+[data-edition='shanhai'] #hallPage .realm-utilities {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: var(--edge);
+  gap: 6px;
+}
+
+[data-edition='shanhai'] #hallPage .realm-utility {
+  --button-size: clamp(31px, 7.4vw, 43px);
+  flex-basis: var(--button-size);
+  width: var(--button-size);
+  height: var(--button-size);
+  color: var(--accent);
+  border: 1px solid #b38d566b;
+  border-radius: 4px;
+  background: #c5a0680a;
+}
+
+[data-edition='shanhai'] #hallPage .realm-utility svg {
+  width: 63%;
+  height: 63%;
+  stroke-width: 2.2;
+}
+
+[data-edition='shanhai'] .realm-player {
+  z-index: 1;
+  min-width: 0;
+  padding: 6px var(--edge) 4px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #1b1712, #18140f);
+  box-shadow: none;
+}
+
+[data-edition='shanhai'] .realm-player::before,
+[data-edition='shanhai'] .realm-player::after { content: none; }
+
+[data-edition='shanhai'] .realm-player-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.2fr) minmax(0, .95fr) minmax(0, 1.4fr);
+  grid-template-areas: 'portrait identity meters currency';
+  gap: clamp(4px, 1.85vw, 11px);
+  align-items: center;
+  padding-right: clamp(32px, 13.3vw, 76px);
+}
+
+[data-edition='shanhai'] .realm-portrait {
+  width: clamp(32px, 9.6vw, 55px);
+  height: auto;
+  border: 1px solid #dab475;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #e3bc721b;
+  outline: 0;
+  color: var(--strong);
+  background: radial-gradient(circle at 45% 32%, #5d482e, #231a11 75%);
+}
+
+[data-edition='shanhai'] .realm-portrait::after { content: none; }
+[data-edition='shanhai'] #hallAvatarFallback { font-size: clamp(15px, 4.3vw, 25px); }
+
+[data-edition='shanhai'] .realm-identity h1 {
+  overflow: hidden;
+  margin: 0 0 3px;
+  color: var(--strong);
+  font: 650 clamp(12px, 2.9vw, 18px)/1.3 var(--body-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+
+.shanhai-identity-line {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: clamp(9px, 2.16vw, 13px);
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-edition='shanhai'] .realm-player-summary .realm-meters {
+  grid-area: meters;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+[data-edition='shanhai'] .realm-meter {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 2px;
+  align-items: center;
+  gap: 1px 4px;
+  font-size: clamp(8px, 1.92vw, 12px);
+  line-height: 1;
+}
+
+.shanhai-meter-icon {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  color: #f07c8e;
+  width: clamp(8px, 2.3vw, 13px);
+  font-size: clamp(10px, 3vw, 16px);
+}
+
+.shanhai-drop { color: #66c8fc; }
+.shanhai-drop svg { width: 72%; height: auto; }
+
+[data-edition='shanhai'] .realm-meter b {
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-edition='shanhai'] .realm-track { grid-column: 2; height: 2px; background: #c4a57040; }
+
+.shanhai-coin {
+  grid-area: currency;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 1vw, 7px);
+  min-height: 82%;
+  padding-left: clamp(4px, 1.45vw, 9px);
+  border-left: 1px solid #ad8a505f;
+}
+
+.shanhai-coin img { width: clamp(12px, 3.25vw, 20px); flex: none; }
+[data-edition='shanhai'] .shanhai-coin strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent) !important;
+  font: 600 clamp(9px, 2.42vw, 15px)/1.2 var(--body-font);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shanhai-cultivation > summary { cursor: pointer; list-style: none; }
+
+.shanhai-cultivation > summary::-webkit-details-marker { display: none; }
+
+.shanhai-player-details > summary[hidden] { display: none; }
+.shanhai-player-details .realm-actions { display: inline-flex; margin-left: 8px; }
+.shanhai-player-details .realm-actions button { min-height: 29px; }
+.shanhai-player-details .realm-facts { grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr) repeat(2, minmax(0, 1fr)); }
+.shanhai-player-details .realm-stats .stat-item { min-height: 36px; }
+.shanhai-player-details .realm-titles { margin-top: 6px; }
+
+.shanhai-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-edition='shanhai'] #hallPage .realm-map {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--map-edge);
+  box-shadow: none;
+}
+
+[data-edition='shanhai'] .realm-map-frame {
+  width: 100%;
+  margin: 0;
+  border-block: 1px solid #d1a96a4d;
+  border-radius: 0;
+  outline: 0;
+  background: #12100e;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+}
+
+[data-edition='shanhai'] .realm-map-frame::before { content: none; }
+[data-edition='shanhai'] .realm-map-frame::after {
+  background: linear-gradient(180deg, #110e0b5c 0, transparent 9%, transparent 85%, #110e0b9c 100%);
+  box-shadow: none;
+}
+
+.shanhai-map-viewport {
+  position: relative;
+  height: clamp(285px, 60vh, 695px);
+  height: clamp(285px, 60svh, 695px);
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.shanhai-map-viewport:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
+.shanhai-map-viewport.shanhai-dragging,
+.shanhai-map-viewport.shanhai-dragging * { cursor: grabbing !important; }
+
+.shanhai-map-motion, .shanhai-camera { position: absolute; inset: 0; }
+.shanhai-camera { bottom: auto; transform-origin: 0 0; }
+
+[data-edition='shanhai'] #hallPage .realm-map .map-area {
+  aspect-ratio: auto;
+  overflow: hidden;
+  overflow: clip;
+}
+
+[data-edition='shanhai'] #hallPage .realm-map .map-bg {
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.shanhai-sky {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 26.2%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 0%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(#000 0%, #000 74%, transparent 100%);
+}
+
+.shanhai-clouds {
+  position: absolute;
+  inset: -4% -10% 0;
+  background: url('images/shanhai-sunset.webp') center / 100% 100% no-repeat;
+  opacity: .83;
+}
+
+.shanhai-sunset {
+  position: absolute;
+  left: 43%;
+  top: 61%;
+  width: 49%;
+  height: 54%;
+  background: radial-gradient(ellipse at 50% 58%, #ffcf8f8c 0%, #f8a76340 41%, transparent 74%);
+  opacity: .65;
+}
+
+.shanhai-moving .shanhai-map-motion { animation: shanhai-float 9s ease-in-out infinite; }
+.shanhai-moving .shanhai-clouds { animation: shanhai-drift 26s ease-in-out infinite alternate; }
+.shanhai-moving .shanhai-sunset { animation: shanhai-sunset-float 15s ease-in-out infinite alternate; }
+
+@keyframes shanhai-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(clamp(-5px, -1vw, -3px)); }
+}
+
+@keyframes shanhai-drift {
+  from { transform: translate3d(-5%, 0, 0); }
+  to { transform: translate3d(5%, -2%, 0); }
+}
+
+@keyframes shanhai-sunset-float {
+  from { transform: translate3d(-4%, 1%, 0) scale(.94); opacity: .45; }
+  to { transform: translate3d(3%, -12%, 0) scale(1.06); opacity: .82; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shanhai-moving :is(.shanhai-map-motion, .shanhai-clouds, .shanhai-sunset) { animation: none; }
+}
+
+.shanhai-coordinates { position: absolute; z-index: 3; inset: 0; }
+.shanhai-coordinates #mapZones { z-index: 1; }
+.shanhai-coordinates .map-grid { display: block; z-index: 2; cursor: crosshair; }
+.shanhai-coordinates .player-pin {
+  inset: auto;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+}
+.shanhai-coordinates .map-player-pets {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.shanhai-coordinates .map-player-pet {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(11px, 2.8vw, 16px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(var(--map-label-scale, 1));
+  overflow: hidden;
+  border: 1px solid #f3d69a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff3d9, #61482e 72%);
+  box-shadow: 0 1px 4px #000b, 0 0 7px #eac37478;
+  color: #fff2d2;
+  font-size: 9px;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+.map-player-pet:not([data-positioned]),
+body:not(.xuanjin-hall-started) .pet-of-own-player,
+body.xuanjin-launch-arriving .pet-of-own-player { visibility: hidden; }
+.shanhai-coordinates .map-player-pet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.shanhai-coordinates .map-player-pet span {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  font-size: .78em;
+  line-height: 1;
+}
+
+.shanhai-coordinates .player-dot {
+  width: clamp(9px, 2.7vw, 15px);
+  height: clamp(9px, 2.7vw, 15px);
+  font-size: 8px;
+}
+.shanhai-coordinates .map-zone {
+  transform: translate(-50%, -50%);
+  border: 1px solid #ff8c7770;
+  border-bottom: 2px solid #ff7459;
+  box-shadow: 0 3px 14px #e7332b70, inset 0 -7px 16px #ef453780;
+}
+.shanhai-coordinates .map-zone-closed {
+  border-bottom-color: #ffac83;
+  box-shadow: 0 4px 15px #ed3a2c90, inset 0 -8px 18px #ff473894;
+}
+.shanhai-coordinates .map-zone::after {
+  border-color: #ffa08a8c;
+}
+
+
+.shanhai-sites { position: absolute; z-index: 4; inset: 0; pointer-events: none; }
+.shanhai-site {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -133%);
+  max-width: clamp(51px, 18vw, 112px);
+  min-height: 19px;
+  padding: 2px 5px;
+  overflow: hidden;
+  border: 1px solid #cda4658a;
+  border-radius: 4px;
+  background: #1c1712ed;
+  color: #f4ddb0;
+  font: 600 clamp(8px, 2.25vw, 11px)/1.25 var(--body-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.shanhai-site:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.shanhai-map-viewport .shanhai-site:hover { background: #3b2a18; }
+.shanhai-site-custom { transform: translate(-50%, -50%); }
+.shanhai-map-viewport .player-pin { z-index: 5; }
+.shanhai-map-viewport .pin-mine { z-index: 10; }
+.shanhai-map-viewport .map-extra { z-index: 11; }
+
+[data-edition='shanhai'] .map-cell:hover,
+[data-edition='shanhai'] .map-cell:active { background: #f9d89c17; }
+
+[data-edition='shanhai'] #hallPage .realm-map .player-dot.me {
+  --pin-color: #ffdc99;
+  background: #fff0bd;
+  border: 1px solid #ffdc99;
+  outline: 1px solid #fff0bdb0;
+  outline-offset: 2px;
+  color: #2b2211;
+  box-shadow: 0 0 9px 1px #f7b945;
+}
+
+[data-edition='shanhai'] .map-chest {
+  width: clamp(13px, 3.9vw, 24px);
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: none;
+  animation: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.shanhai-map-viewport .map-chest img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+
+.shanhai-map-guide {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.shanhai-map-guide line {
+  stroke: #ffdf93;
+  stroke-width: 1.35px;
+  vector-effect: non-scaling-stroke;
+  opacity: .9;
+  filter: drop-shadow(0 0 1.5px #ffd47a);
+}
+
+[data-edition='shanhai'] .map-dock {
+  inset: 0 auto auto 0;
+  gap: 3px;
+  width: clamp(90px, 27%, 145px);
+  padding: 3px 5px 5px;
+  transform: none;
+  animation: none;
+  border: 1px solid #c3a273a6;
+  border-radius: 5px;
+  background: linear-gradient(#261c12f5, #1a150ff2);
+  box-shadow: inset 0 0 0 2px #e7c58a16, 0 2px 8px #0d0a0769;
+  pointer-events: none;
+}
+
+.shanhai-place-name {
+  display: block;
+  overflow: hidden;
+  padding: 0 2px 2px;
+  border-bottom: 1px solid #caa7784d;
+  color: var(--strong);
+  text-align: center;
+  font: 650 clamp(11px, 2.9vw, 16px)/1.35 var(--body-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shanhai-place-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: clamp(31px, 5.3vw, 35px);
+  padding: 0 2px;
+  border: 1px solid #fee5ad;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f7dda4, #dfb87a);
+  color: #332517;
+  font: 650 clamp(11px, 2.65vw, 15px)/1 var(--body-font);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.shanhai-place-view span { font-size: 1.23em; }
+.shanhai-map-help {
+  position: absolute;
+  z-index: 6;
+  bottom: 15px;
+  left: 12px;
+  margin: 0;
+  color: #f6eaca;
+  font: 550 10px/1.4 var(--body-font);
+  text-shadow: 0 1px 5px #000, 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.shanhai-map-tools { position: absolute; z-index: 6; right: 10px; bottom: 9px; display: flex; gap: 4px; }
+.shanhai-map-tools button {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid #c8a4688e;
+  border-radius: 5px;
+  background: #1b1510ed;
+  color: var(--accent);
+  font: 650 13px/1 var(--body-font);
+  cursor: pointer;
+}
+
+.shanhai-map-tools button[aria-pressed='true'] { background: var(--accent); color: #20160d; }
+.shanhai-map-tools button:disabled { opacity: .55; cursor: default; }
+.shanhai-map-tools button svg { width: 16px; height: 16px; }
+.shanhai-map-tools button:is([data-map-action='in'], [data-map-action='out']) { font-size: 18px; }
+
+.shanhai-place-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+[data-edition='shanhai'] #modalBody .place-info { padding: 0; margin: 0; border: 0; background: transparent; box-shadow: none; }
+[data-edition='shanhai'] #modalBody .place-image { min-height: 0; }
+[data-edition='shanhai'] #modalBody .place-image img { width: 100%; max-height: 42vh; object-fit: contain; }
+[data-edition='shanhai'] #modalBody .place-content {
+  border: 1px solid var(--line);
+  background: var(--wash);
+  color: var(--text);
+  font: 400 13px/1.6 var(--body-font);
+}
+
+[data-edition='shanhai'] #mergedNotice {
+  width: calc(100% - 2 * var(--edge));
+  min-height: 31px;
+  height: clamp(31px, 6.3vw, 40px);
+  margin: 8px var(--edge) 0;
+  padding-inline: 8px;
+  border: 1px solid #bf9d6660;
+  border-radius: 5px;
+  background: #1c1611;
+}
+
+.shanhai-message { flex: none; width: clamp(14px, 3.7vw, 20px); height: auto; }
+[data-edition='shanhai'] .realm-notice-label { color: var(--strong); font-size: clamp(11px, 2.65vw, 15px); }
+[data-edition='shanhai'] .merged-notice-text { color: var(--muted); font-size: 10px; }
+[data-edition='shanhai'] .merged-notice-arrow { flex: none; margin-left: auto; color: var(--strong); }
+
+[data-edition='shanhai'] .realm-command-row {
+  gap: 0;
+  margin-top: 9px;
+  padding: 3px max(4px, calc(var(--edge) / 2)) 7px;
+  background: linear-gradient(180deg, #18140f, #14110e);
+  border: 0;
+  border-bottom: 1px solid #b8935d47;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-edition='shanhai'] .realm-command {
+  gap: 4px;
+  min-height: clamp(48px, 13vw, 71px);
+  border: 0;
+  color: var(--strong);
+  font: 550 clamp(10px, 2.45vw, 14px)/1.3 var(--body-font);
+}
+
+[data-edition='shanhai'] .realm-command + .realm-command::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9%;
+  height: 80%;
+  width: 1px;
+  background: linear-gradient(#c7a36d15, #c7a36d5c, #c7a36d10);
+  pointer-events: none;
+}
+
+[data-edition='shanhai'] .realm-command-icon { width: clamp(21px, 6.2vw, 35px); }
+[data-edition='shanhai'] .realm-command-icon img { border-radius: 0; mask-image: none; }
+
+[data-edition='shanhai'] #hallPage .realm-content.info-panel {
+  padding: 0 var(--edge) 10px;
+  background: linear-gradient(165deg, #211a12, #15110d);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-edition='shanhai'] .realm-subpanel, [data-edition='shanhai'] #content-map { padding-block: 9px; }
+[data-edition='shanhai'] .realm-section-title { color: var(--strong); }
+
+.shanhai-cultivation > summary {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: 8px;
+  align-items: center;
+  min-height: clamp(52px, 13.8vw, 78px);
+}
+
+.shanhai-cultivation-title, .shanhai-skill-summary {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: clamp(4px, 1.25vw, 8px);
+  color: var(--strong);
+  font-size: clamp(10px, 2.72vw, 16px);
+  white-space: nowrap;
+}
+
+.shanhai-cultivation-title img { width: clamp(23px, 7.6vw, 44px); }
+.shanhai-cultivation-arrow { color: var(--accent); font-size: 1.4em; }
+.shanhai-cultivation[open] .shanhai-cultivation-arrow { transform: rotate(90deg); }
+.shanhai-skill-summary { padding-left: 9px; border-left: 1px solid #c3a16e4a; }
+.shanhai-skill-summary img { width: clamp(21px, 6.6vw, 38px); }
+.shanhai-skill-label { flex: 1; display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
+#shanhaiSkillName { overflow: hidden; text-overflow: ellipsis; }
+#shanhaiSkillStatus { color: var(--muted); font-size: .84em; }
+
+@media (min-width: 761px) {
+  [data-edition='shanhai'] .realm-shell { border-inline: 1px solid #c5a06d29; }
+}
+
+@media (orientation: landscape) and (max-height: 530px) and (pointer: coarse) {
+  [data-edition='shanhai'] .realm-shell { width: min(100%, 520px); }
+  [data-edition='shanhai'] .realm-player-summary { gap: 8px; padding-right: 30px; }
+  [data-edition='shanhai'] .realm-portrait { width: 40px; }
+  [data-edition='shanhai'] .realm-command { min-height: 55px; }
+  [data-edition='shanhai'] .realm-command-icon { width: 28px; }
+  .shanhai-map-viewport {
+    height: max(220px, 65vh);
+    height: max(220px, 65svh);
+  }
+}
+
+.shanhai-mouse-help { display: none; }
+@media (pointer: fine) {
+  .shanhai-touch-help { display: none; }
+  .shanhai-mouse-help { display: inline; }
+}

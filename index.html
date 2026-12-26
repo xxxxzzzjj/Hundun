@@ -358,11 +358,7 @@ html, body {
   border-radius:8px;
 }
 
-.map-grid { position:absolute; inset:0; z-index:3; display:grid;
-
-  grid-template-columns:repeat(20, 1fr);
-
-  grid-template-rows:repeat(12, 1fr); }
+.map-grid { position:absolute; inset:0; z-index:3; }
 
 .map-cell {
 
@@ -1008,6 +1004,11 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
 
 .modal-bg.show { display:flex; }
 
+#cellPlayersModal { z-index: 101; }
+#travelModal { z-index: 102; }
+#playerProfileModal { z-index: 209; }
+#modal { z-index: 210; }
+
 .modal { background:#1c1922; border:1px solid #322c3c; border-radius:14px;
 
   width:100%; max-width:420px; padding:6vw; max-height:80vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
@@ -1414,7 +1415,7 @@ input[type=range] { width:100%; accent-color:#e33; margin:1vw 0 3vw; touch-actio
 
 </style>
 
-  <link rel="stylesheet" href="hall-layout.css">
+  <link rel="stylesheet" href="hall-layout.css?v=20261226k">
 <style>
 /* 视口、顶部按钮和消息浮层随页面更新。 */
 html.realm-document {
@@ -1652,12 +1653,13 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
 </style>
 </head>
 
-<body data-realm="ink">
+<body data-realm="ink" data-edition="shanhai">
 
 <div id="hallTips">
   <div id="hallActionTip" class="hall-tip" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="hallIncomingTip" class="hall-tip" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
+<div class="xuanjin-item-ghost" id="xuanjinItemGhost" hidden aria-hidden="true"></div>
 
 
 
@@ -1665,7 +1667,7 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
 <div id="startPage" class="page realm-entry" style="display:flex; flex-direction:column;">
   <div class="realm-entry-art" aria-hidden="true"></div>
   <main class="realm-entry-content">
-    <div class="realm-entry-brand"><span class="realm-seal" aria-hidden="true">混</span><h1>混沌纪元</h1></div>
+    <div class="realm-entry-brand"><img class="shanhai-entry-mark" src="images/shanhai-mark.webp" alt="" aria-hidden="true"><h1>混沌纪元</h1></div>
     <form class="realm-entry-form" autocomplete="off" onsubmit="event.preventDefault(); verify()">
       <h2>登录</h2>
       <label for="pid">玩家账号</label>
@@ -1711,14 +1713,14 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
 <div id="hallPage" class="page" style="display:none; flex-direction:column;">
   <div class="realm-shell">
     <header class="realm-masthead">
-      <div class="realm-wordmark"><span class="realm-seal" aria-hidden="true">混</span><span>混沌纪元</span></div>
+      <div class="realm-wordmark"><img class="shanhai-mark" src="images/shanhai-mark.webp" alt="" aria-hidden="true"><span>混沌纪元</span></div>
       <div class="realm-utilities">
         <button type="button" class="realm-utility realm-refresh" onclick="hallRefresh()" title="刷新游戏数据" aria-label="刷新游戏数据">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M20 5v5h-5M4 19v-5h5M5.5 9a7 7 0 0 1 11.8-2.1L20 10M4 14l2.7 3.1A7 7 0 0 0 18.5 15"/>
           </svg>
         </button>
-        <button type="button" class="realm-utility realm-home" onclick="backToProfile(true)" title="返回个人主页" aria-label="返回个人主页" aria-controls="content-profile">
+        <button type="button" class="realm-utility realm-home" onclick="backToProfile()" title="返回个人主页" aria-label="返回个人主页">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="m3.5 11 8.5-7 8.5 7M6.5 9v11h11V9M10 20v-6h4v6"/>
           </svg>
@@ -1728,6 +1730,7 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
 
     <section class="realm-player" id="hallPlayer" aria-label="角色信息">
       <div class="realm-player-summary">
+        <button type="button" class="shanhai-details-toggle" id="hallPlayerDetailsToggle" aria-label="资料及物品" aria-controls="hallPlayerDetails" aria-expanded="false" title="资料及物品"></button>
         <button type="button" class="realm-portrait" id="heroAvatarWrap" onclick="$('avatarFile').click()" aria-label="更换头像" title="更换头像">
           <span id="hallAvatarFallback" aria-hidden="true">修</span>
           <img id="avatarImg" alt="" hidden onerror="this.hidden=true;document.getElementById('hallAvatarFallback').hidden=false">
@@ -1735,170 +1738,159 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
         <input type="file" id="avatarFile" accept="image/*" hidden onchange="changeAvatar(this)">
         <div class="realm-identity">
           <h1 id="playerName">–</h1>
-          <button type="button" class="realm-account" onclick="toggleDmVisibility()" title="显示或隐藏玩家账号">ID <span id="playerId">–</span></button>
+          <div id="shanhaiIdentityLine" class="shanhai-identity-line"></div>
         </div>
-        <div class="realm-titles" id="playerTitlesRow" role="region" aria-label="角色称号" tabindex="0"></div>
         <div class="realm-meters">
-          <div class="realm-meter mana">
-            <span>蓝条</span><b id="barBlueText">–</b><div class="realm-track" aria-hidden="true"><i id="barBlueFill"></i></div>
-          </div>
           <div class="realm-meter vitality">
-            <span>健康</span><b id="barHealthText">–</b><div class="realm-track" aria-hidden="true"><i id="barHealthFill"></i></div>
+            <img class="shanhai-meter-icon" src="images/ui/health-icon.png" alt="血量"><b class="shanhai-visually-hidden" id="barHealthText">–</b><div class="realm-track" aria-hidden="true"><i id="barHealthFill"></i></div>
+          </div>
+          <div class="realm-meter mana">
+            <img class="shanhai-meter-icon" src="images/ui/mana-icon.png" alt="蓝量"><b class="shanhai-visually-hidden" id="barBlueText">–</b><div class="realm-track" aria-hidden="true"><i id="barBlueFill"></i></div>
           </div>
         </div>
-        <div class="realm-actions">
-          <button type="button" id="signBtn" onclick="signBtnClick()" title="签到打卡">签到</button>
-          <button type="button" onclick="toggleDiceMenu()" title="投点">投点</button>
+        <div class="shanhai-currency">
+          <div><img class="shanhai-currency-icon" data-currency-icon="gold" src="images/ui/coin.png" alt="金币"><strong id="attr-gold">–</strong></div>
+          <div><img class="shanhai-currency-icon" data-currency-icon="power" src="images/ui/power.png" alt="战力"><strong id="attr-power">–</strong></div>
         </div>
       </div>
-      <dl class="realm-facts">
-        <div><dt>修行</dt><dd id="attr-sect">–</dd></div>
-        <div><dt>等级</dt><dd id="attr-lv">–</dd></div>
-        <div><dt>玄币</dt><dd id="attr-gold">–</dd></div>
-        <div><dt>欠款</dt><dd id="attr-debt">–</dd></div>
-        <div><dt>奖券</dt><dd id="attr-ticket">–</dd></div>
-      </dl>
-      <div class="realm-stats" aria-label="属性检定">
-        <button type="button" class="stat-item" title="精神检定"><span class="stat-name">精神</span><b class="stat-value" id="attr-spirit">–</b></button>
-        <button type="button" class="stat-item" title="感知检定"><span class="stat-name">感知</span><b class="stat-value" id="attr-sense">–</b></button>
-        <button type="button" class="stat-item" title="体魄检定"><span class="stat-name">体魄</span><b class="stat-value" id="attr-body">–</b></button>
-        <button type="button" class="stat-item" title="敏捷检定"><span class="stat-name">敏捷</span><b class="stat-value" id="attr-agile">–</b></button>
-        <button type="button" class="stat-item" title="魅力检定"><span class="stat-name">魅力</span><b class="stat-value" id="attr-charm">–</b></button>
-        <button type="button" class="stat-item" title="血脉检定"><span class="stat-name">血脉</span><b class="stat-value" id="attr-blood">–</b></button>
-        <button type="button" class="stat-item" title="悟性检定"><span class="stat-name">悟性</span><b class="stat-value" id="attr-wisdom">–</b></button>
-        <button type="button" class="stat-item" title="觉悟检定"><span class="stat-name">觉悟</span><b class="stat-value" id="attr-enlighten">–</b></button>
-      </div>
-    </section>
-
-    <section class="realm-map" id="hallMapSection" aria-labelledby="realmMapTitle">
-      <header class="realm-map-head">
-        <h2 id="realmMapTitle"><span class="realm-heading-glyph" aria-hidden="true"></span>世界地图</h2>
-        <ul class="realm-legend" aria-label="地图图例"><li class="mine">自己</li><li class="friend">好友</li><li class="other">其他玩家</li></ul>
-      </header>
-      <div class="realm-map-frame">
-  <div class="map-area">
-
-    <!-- ══════════ 地图三层结构 ══════════
-           第 1 层（最底）：hall_map.gif / hall_map.webp —— 循环动图（没放就自动退回 hall_map.png）
-           第 2 层（中间）：hall_map_overlay.png —— 文字/标注层（透明背景 PNG）
-           第 3 层（最上）：玩家圆点 / 雷区 / 宝箱 —— 由 mapGrid + mapExtra 渲染
-           ════════════════════════════════════ -->
-        <img class="map-bg" id="mapBgLayer" src="hall_map.png" loading="lazy" decoding="async" alt="">
-        <img class="map-overlay" id="mapOverlayLayer" src="hall_map_overlay.png" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'">
-
-    
-
-    <div class="map-grid" id="mapGrid"></div>
-    <div class="map-extra" id="mapExtra"></div>
-        <div class="map-dock" id="mapDock" style="display:none;"></div>
-<script>
-/* ══════════ 地图三层：动图自动检??+ 文字层保??══════════
-   底层（放哪个用哪个，都没有就??hall_map.png）：hall_map.webp / hall_map.gif
-   中层：hall_map_overlay.png（文??标注层）
-   ══════════════════════════════════════════════════════ */
-(function mapLayers() {
-  const bg = document.getElementById('mapBgLayer');
-  const area = bg.closest('.map-area');
-  const still = 'hall_map.png';
-  const animated = ['hall_map.webp', 'hall_map.gif'];
-  const failed = new Set();
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let visible = false;
-
-  function applyMapBg() {
-    const allowAnimation = visible && !document.hidden && !reducedMotion.matches &&
-      GAME_CONFIG.dynamic_map_enabled !== false;
-    const src = (allowAnimation && animated.find(file => !failed.has(file))) || still;
-    if (bg.getAttribute('src') === src || failed.has(src)) return;
-    bg.src = src;
-  }
-
-  bg.addEventListener('load', function () {
-    bg.style.background = '';
-    bg.style.minHeight = '';
-  });
-  bg.addEventListener('error', function () {
-    const src = bg.getAttribute('src');
-    if (!src) return;
-    failed.add(src);
-    if (src === still) {
-      bg.style.background = 'linear-gradient(160deg,#1a1410,#0d0a08)';
-      bg.style.minHeight = '32vh';
-      bg.removeAttribute('src');
-    }
-    applyMapBg();
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        applyMapBg();
-      }).observe(area);
-    }
-    document.addEventListener('visibilitychange', applyMapBg);
-    reducedMotion.addEventListener('change', applyMapBg);
-  }, { once: true });
-  window._applyMapBg = applyMapBg;
-})();</script>
-
-  </div>
-      </div>
-      <button type="button" class="merged-notice realm-notice" id="mergedNotice" onclick="toggleNoticePanel()" aria-controls="noticeOverlay" aria-expanded="false" title="查看系统与私人消息">
+      <button type="button" class="merged-notice realm-notice shanhai-player-notice" id="mergedNotice" onclick="toggleNoticePanel()" aria-controls="noticeOverlay" aria-expanded="false" title="查看系统与私人消息">
         <span class="merged-notice-dot" id="mergedNoticeDot" aria-hidden="true"></span>
-        <span class="realm-notice-label">消息</span>
+        <img class="shanhai-message" src="images/shanhai-message.webp" alt="" aria-hidden="true"><span class="realm-notice-label">消息</span>
         <span class="merged-notice-text" id="mergedNoticeText">暂无消息</span>
         <span class="merged-notice-arrow" aria-hidden="true">›</span>
       </button>
+      <div class="realm-titles" id="playerTitlesRow" role="region" aria-label="角色称号" tabindex="0"></div>
+    </section>
+      <details class="shanhai-player-details" id="hallPlayerDetails">
+        <summary hidden>资料及物品</summary>
+        <div class="shanhai-details-body">
+          <header class="shanhai-details-head"><h2>资料及物品</h2><button type="button" onclick="closePlayerDetails()" aria-label="关闭资料及物品">×</button></header>
+          <dl class="realm-facts">
+            <div><dt>修行</dt><dd id="attr-sect">–</dd></div>
+            <div><dt>等级</dt><dd id="attr-lv">–</dd></div>
+            <div><dt>欠款</dt><dd id="attr-debt">–</dd></div>
+            <div><dt>奖券</dt><dd id="attr-ticket">–</dd></div>
+          </dl>
+          <div class="realm-stats" aria-label="属性检定">
+            <button type="button" class="stat-item" title="精神检定"><span class="stat-name">精神</span><b class="stat-value" id="attr-spirit">–</b></button>
+            <button type="button" class="stat-item" title="感知检定"><span class="stat-name">感知</span><b class="stat-value" id="attr-sense">–</b></button>
+            <button type="button" class="stat-item" title="体魄检定"><span class="stat-name">体魄</span><b class="stat-value" id="attr-body">–</b></button>
+            <button type="button" class="stat-item" title="敏捷检定"><span class="stat-name">敏捷</span><b class="stat-value" id="attr-agile">–</b></button>
+            <button type="button" class="stat-item" title="魅力检定"><span class="stat-name">魅力</span><b class="stat-value" id="attr-charm">–</b></button>
+            <button type="button" class="stat-item" title="血脉检定"><span class="stat-name">血脉</span><b class="stat-value" id="attr-blood">–</b></button>
+            <button type="button" class="stat-item" title="悟性检定"><span class="stat-name">悟性</span><b class="stat-value" id="attr-wisdom">–</b></button>
+            <button type="button" class="stat-item" title="觉悟检定"><span class="stat-name">觉悟</span><b class="stat-value" id="attr-enlighten">–</b></button>
+          </div>
+          <button type="button" class="realm-account" onclick="toggleDmVisibility()" title="显示或隐藏玩家账号">ID <span id="playerId">–</span></button>
+          <section class="profile-pet-section" aria-labelledby="hallPetsTitle">
+            <h2 class="profile-subhead" id="hallPetsTitle">宠物</h2>
+            <div id="playerPetSlots"></div>
+          </section>
+          <section class="hall-inventory" aria-labelledby="hallInventoryTitle">
+            <h2 class="profile-subhead" id="hallInventoryTitle">背包</h2>
+            <div class="realm-panel-body" id="realm-body-inventory"><div class="empty">加载中…</div></div>
+          </section>
+        </div>
+      </details>
+
+    <section class="realm-map" id="hallMapSection" aria-labelledby="realmMapTitle">
+      <header class="realm-map-head shanhai-visually-hidden">
+        <h2 id="realmMapTitle"><span class="realm-heading-glyph" aria-hidden="true"></span>世界地图</h2>
+        <ul class="realm-legend" aria-label="地图图例"><li class="mine">自己</li><li class="friend">好友</li><li class="other">其他玩家</li></ul>
+      </header>
+      <div class="realm-map-frame" id="shanhaiMap">
+        <div class="shanhai-map-viewport" tabindex="0" aria-label="可拖动的世界地图" aria-describedby="shanhaiMapHelp">
+          <div class="shanhai-map-motion">
+            <div class="shanhai-camera">
+              <div class="map-area">
+                <img class="map-bg" id="mapBgLayer" src="images/hundun-world.jpg" width="2751" height="4403" decoding="async" draggable="false" alt="">
+                <div class="shanhai-sky" aria-hidden="true">
+                  <div class="shanhai-clouds"></div>
+                  <div class="shanhai-sunset"></div>
+                </div>
+                <div class="shanhai-coordinates">
+                  <div id="mapArrival" aria-hidden="true"></div>
+                  <div class="map-extra" id="mapZones" aria-hidden="true"></div>
+                  <div class="map-grid" id="mapGrid" aria-label="地图格子"></div>
+                  <div class="map-player-pets" id="mapPlayerPets" aria-hidden="true"></div>
+                  <div class="shanhai-sites" aria-label="可前往的地点"></div>
+                  <div class="map-extra" id="mapExtra"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="shanhai-map-help" id="shanhaiMapHelp"><span class="shanhai-touch-help">拖动地图 · 双指缩放</span><span class="shanhai-mouse-help">拖动地图 · Ctrl + 滚轮缩放</span></p>
+        <div class="shanhai-map-tools" aria-label="地图视野">
+          <button type="button" data-map-action="overview" aria-pressed="false">全图</button>
+          <button type="button" data-map-action="home" aria-label="地图归位" title="地图归位">
+            <img src="images/ui/home-map.png" alt="" aria-hidden="true">
+          </button>
+          <button type="button" data-map-action="out" aria-label="缩小地图">−</button>
+          <button type="button" data-map-action="in" aria-label="放大地图">+</button>
+          <button type="button" class="xuanjin-map-settings" onclick="hallOpenSettings()" aria-label="设置" title="设置">
+            <img src="images/ui/settings.png" alt="" aria-hidden="true">
+          </button>
+        </div>
+      </div>
+      <script src="shanhai-geometry.js?v=20261226h" defer></script>
+      <script src="shanhai-map.js?v=20261226j" defer></script>
     </section>
 
-    <nav class="realm-command-row" id="hallHero" aria-label="大厅功能">
-      <button type="button" class="realm-command" data-nav="inventory" aria-pressed="false" onclick="hallNav('inventory', { showPanel:true })">
-        <span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/backpack.webp" alt="" width="96" height="96"></span>
-        <span>背包</span><span class="hero-dot" id="heroDotInventory" aria-hidden="true"></span>
+    <section class="realm-launcher" id="realmLauncher" aria-label="大厅启动轮盘">
+      <nav class="realm-command-row" id="hallHero" aria-label="大厅功能" inert>
+        <div class="realm-command-group realm-command-left">
+          <button type="button" class="realm-command" onclick="hallOpenEntertainment()" aria-label="对战" title="对战">
+            <span class="realm-command-icon" aria-hidden="true"><img src="images/ui/battle.png" alt=""></span><span class="hero-dot" id="heroDotFun" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="realm-command" data-nav="skills" aria-pressed="false" onclick="hallNav('skills', { showPanel:true })" aria-label="修行" title="修行">
+            <span class="realm-command-icon" aria-hidden="true"><img src="images/ui/cultivation.png" alt=""></span>
+          </button>
+          <button type="button" class="realm-command" data-nav="shop" aria-pressed="false" onclick="hallNav('shop', { showPanel:true })" aria-label="商城" title="商城">
+            <span class="realm-command-icon" aria-hidden="true"><img src="images/ui/market.png" alt=""></span><span class="hero-dot" id="heroDotShop" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="realm-command-group realm-command-right">
+          <button type="button" class="realm-command" data-nav="posts" aria-pressed="false" onclick="hallNav('posts', { showPanel:true })" aria-label="频道" title="频道">
+            <span class="realm-command-icon" aria-hidden="true"><img src="images/ui/channel.png" alt=""></span><span class="hero-dot" id="heroDotPosts" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="realm-command" data-nav="friends" aria-pressed="false" onclick="hallNav('friends', { showPanel:true })" aria-label="好友" title="好友">
+            <span class="realm-command-icon" aria-hidden="true"><img src="images/ui/friends.png" alt=""></span><span class="hero-dot" id="heroDotFriends" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="realm-command" data-nav="announce" aria-pressed="false" onclick="hallNav('announce', { showPanel:true })" aria-label="公告" title="公告">
+            <span class="realm-command-icon" aria-hidden="true"><img src="images/ui/announcement.png" alt=""></span>
+          </button>
+        </div>
+      </nav>
+      <button type="button" class="realm-start-key" id="realmStartKey" onclick="startHallExperience()" aria-label="启动大厅" title="启动大厅" aria-controls="hallHero" aria-expanded="false">
+        <img class="realm-start-ring" src="images/ui/spin-ring.png" alt="">
+        <img class="realm-start-rotation" src="images/ui/spin-key.png" alt="">
+        <img class="realm-start-emblem" src="images/ui/start-key.png" alt="">
       </button>
-      <button type="button" class="realm-command" data-nav="shop" aria-pressed="false" onclick="hallNav('shop', { showPanel:true })">
-        <span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/shop.webp" alt="" width="96" height="96"></span>
-        <span>商场</span><span class="hero-dot" id="heroDotShop" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="realm-command" data-nav="posts" aria-pressed="false" onclick="hallNav('posts', { showPanel:true })">
-        <span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/channel.webp" alt="" width="96" height="96"></span>
-        <span>频道</span><span class="hero-dot" id="heroDotPosts" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="realm-command" data-nav="friends" aria-pressed="false" onclick="hallNav('friends', { showPanel:true })">
-        <span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/friends.webp" alt="" width="96" height="96"></span>
-        <span>好友</span><span class="hero-dot" id="heroDotFriends" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="realm-command" data-nav="announce" aria-pressed="false" onclick="hallNav('announce', { showPanel:true })">
-        <span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/announce.webp" alt="" width="96" height="96"></span>
-        <span>公告</span><span class="hero-dot" id="heroDotAnnounce" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="realm-command" onclick="hallOpenEntertainment()">
-        <span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/fun.webp" alt="" width="96" height="96"></span>
-        <span>娱乐</span><span class="hero-dot" id="heroDotFun" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="realm-command" onclick="hallOpenSettings()">
-        <span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/settings.webp" alt="" width="96" height="96"></span>
-        <span>设置</span>
-      </button>
-    </nav>
+      <div class="xuanjin-item-actions" id="xuanjinItemActions" hidden>
+        <button type="button" class="item-drop-action give" data-item-action="give" aria-label="赠送" title="赠送"><img src="images/ui/give.png" alt=""></button>
+        <button type="button" class="item-drop-action discard" data-item-action="discard" aria-label="删除" title="删除"><img src="images/ui/discard.png" alt=""></button>
+      </div>
+    </section>
 
     <main class="info-panel realm-content" id="infoPanel">
-      <div id="placeInfo" style="display:none;"></div>
       <div id="content-map" style="display:none;">
         <h2 class="realm-section-title"><span class="realm-heading-glyph" aria-hidden="true"></span>地图操作</h2>
         <p class="realm-map-help">点选地图上的区域，查看地点与前往方式。</p>
-        <button type="button" class="realm-return" onclick="backToProfile(true)">返回修行与职业</button>
+        <button type="button" class="realm-return" onclick="backToProfile()">返回修行与职业</button>
       </div>
-      <div id="content-profile">
-        <h2 class="realm-section-title"><span class="realm-heading-glyph" aria-hidden="true"></span>修行与职业</h2>
-        <div id="inlineSkillsHost"><div class="empty">加载中…</div></div>
-      </div>
+      <section id="content-skills" class="realm-subpanel" aria-labelledby="realm-title-skills" style="display:none;">
+        <header class="realm-panel-head">
+          <h2 class="realm-section-title" id="realm-title-skills"><span class="realm-command-icon" aria-hidden="true"><img src="images/ui/cultivation.png" alt=""></span>修行与职业</h2>
+          <button type="button" class="realm-return hall-panel-close" onclick="backToProfile()" aria-label="关闭修行" title="关闭"></button>
+        </header>
+        <div class="realm-panel-body" id="inlineSkillsHost"><div class="empty">加载中…</div></div>
+      </section>
 
     <section id="content-posts" class="realm-subpanel" aria-labelledby="realm-title-posts" style="display:none;">
         <header class="realm-panel-head">
-          <h2 class="realm-section-title" id="realm-title-posts"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/channel.webp" alt="" width="96" height="96"></span>世界频道</h2>
-          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
+          <h2 class="realm-section-title" id="realm-title-posts"><span class="realm-command-icon" aria-hidden="true"><img src="images/ui/channel.png" alt="" width="96" height="96"></span>世界频道</h2>
+          <button type="button" class="realm-return" onclick="backToProfile()" aria-label="关闭面板" title="关闭">×</button>
         </header>
         <div class="realm-post-toolbar" id="postFabWrap" style="display:none;">
           <button type="button" class="realm-button realm-primary" onclick="showCreatePlayerPost()">发帖</button>
@@ -1909,39 +1901,43 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
 
     <section id="content-shop" class="realm-subpanel" aria-labelledby="realm-title-shop" style="display:none;">
         <header class="realm-panel-head">
-          <h2 class="realm-section-title" id="realm-title-shop"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/shop.webp" alt="" width="96" height="96"></span>特殊商场</h2>
-          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
+          <h2 class="realm-section-title" id="realm-title-shop"><span class="realm-command-icon" aria-hidden="true"><img src="images/ui/market.png" alt="" width="96" height="96"></span>特殊商场</h2>
+          <button type="button" class="realm-return" onclick="backToProfile()" aria-label="关闭面板" title="关闭">×</button>
         </header>
         <div class="realm-panel-body" id="realm-body-shop"><div class="empty">加载中…</div></div>
       </section>
 
     <section id="content-announce" class="realm-subpanel" aria-labelledby="realm-title-announce" style="display:none;">
         <header class="realm-panel-head">
-          <h2 class="realm-section-title" id="realm-title-announce"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/announce.webp" alt="" width="96" height="96"></span>公告</h2>
-          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
+          <h2 class="realm-section-title" id="realm-title-announce"><span class="realm-command-icon" aria-hidden="true"><img src="images/ui/announcement.png" alt="" width="96" height="96"></span>公告</h2>
+          <button type="button" class="realm-return" onclick="backToProfile()" aria-label="关闭面板" title="关闭">×</button>
         </header>
         <div class="realm-panel-body" id="realm-body-announce"><div class="empty">加载中…</div></div>
       </section>
 
-    <section id="content-inventory" class="realm-subpanel" aria-labelledby="realm-title-inventory" style="display:none;">
-        <header class="realm-panel-head">
-          <h2 class="realm-section-title" id="realm-title-inventory"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/backpack.webp" alt="" width="96" height="96"></span>背包</h2>
-          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
-        </header>
-        <div class="realm-panel-body" id="realm-body-inventory"><div class="empty">加载中…</div></div>
-      </section>
-
-    <div id="content-skills" style="display:none;"></div>
-
     <section id="content-friends" class="realm-subpanel" aria-labelledby="realm-title-friends" style="display:none;">
         <header class="realm-panel-head">
-          <h2 class="realm-section-title" id="realm-title-friends"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/friends.webp" alt="" width="96" height="96"></span>好友</h2>
-          <button type="button" class="realm-return" onclick="backToProfile(true)" aria-controls="content-profile">主页</button>
+          <h2 class="realm-section-title" id="realm-title-friends"><span class="realm-command-icon" aria-hidden="true"><img src="images/ui/friends.png" alt="" width="96" height="96"></span>好友</h2>
+          <button type="button" class="realm-return" onclick="backToProfile()" aria-label="关闭面板" title="关闭">×</button>
         </header>
         <div class="realm-panel-body" id="realm-body-friends"><div class="empty">加载中…</div></div>
       </section>
 
     </main>
+    <script>
+      (() => {
+        const shell = document.querySelector('#hallPage .realm-shell');
+        const frame = document.getElementById('shanhaiMap');
+        const player = document.getElementById('hallPlayer');
+        const details = document.getElementById('hallPlayerDetails');
+        const infoPanel = document.getElementById('infoPanel');
+        const launcher = document.getElementById('realmLauncher');
+        const masthead = document.querySelector('#hallPage .realm-masthead');
+
+        if (!shell || !frame || !player || !details || !infoPanel) return;
+        frame.append(masthead, player, details, launcher, infoPanel);
+      })();
+    </script>
   </div>
 
   <div class="dice-menu" id="diceMenu" style="display:none;">
@@ -1966,7 +1962,7 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
 <div id="noticeOverlay" onclick="if(event.target===this)closeNoticePanel()">
   <aside class="notice-drawer" aria-labelledby="noticeTitle">
     <header class="notice-drawer-head">
-      <h2 class="realm-section-title" id="noticeTitle"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/announce.webp" alt="" width="96" height="96"></span>消息中心</h2>
+      <h2 class="realm-section-title" id="noticeTitle"><span class="realm-command-icon" aria-hidden="true"><img src="images/ui/announcement.png" alt="" width="96" height="96"></span>消息中心</h2>
       <button type="button" id="noticeClose" onclick="closeNoticePanel()" aria-label="关闭消息中心">关闭</button>
     </header>
     <div class="notice-drawer-body">
@@ -2005,12 +2001,6 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
       <div class="row"><span>背景音乐</span><div class="sw on" id="musicSw" onclick="toggleMusic()"></div></div>
 
       <input type="range" id="vol" min="0" max="100" value="60" oninput="setVol(this.value)">
-
-      <div class="row"><span>界面切换动效</span><div class="sw on" id="wheelSw" onclick="toggleWheelSpin()"></div></div>
-
-      <div style="font-size:2.4vw;color:rgba(255,255,255,.4);line-height:1.6;margin:-.4vw 0 1.4vw;" id="wheelModeHint">
-        控制切换界面时的短动效。
-      </div>
 
       <div class="set-title">更换信息</div>
 
@@ -4145,7 +4135,9 @@ div:has(> #annSearchInput) {
 
 </style>
 
-<link rel="stylesheet" href="ink-player.css?v=20261223">
+<link rel="stylesheet" href="ink-player.css?v=20261226l">
+<link rel="stylesheet" href="shanhai.css?v=20261226j">
+<link rel="stylesheet" href="xuanjin-layout.css?v=20261226l">
 
 <div class="gmk-layer gmk-lv-lobby" id="gmkLobby">
   <img class="gmk-bg" src="imgs/gomoku/bg_white.png" onerror="this.style.display='none'">
@@ -4239,6 +4231,13 @@ div:has(> #annSearchInput) {
 </div>
 
 
+<div class="modal-bg" id="playerProfileModal" role="dialog" aria-modal="true" aria-label="行旅资料">
+  <div class="modal">
+    <div id="playerProfileBody"></div>
+    <div class="modal-foot"><button type="button" onclick="closePlayerProfile()">关闭</button></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="modal">
 
   <div class="modal">
@@ -4286,6 +4285,8 @@ div:has(> #annSearchInput) {
 
 
 <audio id="btnSound" src="button.mp3" preload="auto"></audio>
+<audio id="launcherSpinSound" src="images/ui/launcher-spin.mp3" preload="auto"></audio>
+<audio id="launcherStopSound" src="images/ui/launcher-stop.mp3" preload="auto"></audio>
 
 
 
@@ -4461,6 +4462,16 @@ let curId = null, curPlayer = null, curTab = 'profile';
 let _titlesUid = '', _titlesAt = 0, _titlesBusy = false;
 
 let PLACES = [];
+let _mapGridVersion = 0;
+let _mapObjectsSignature = '';
+let _mapObjectsTime = 0;
+let _mapPlayers = [];
+let _hallStarted = false;
+let _hallLaunchSequence = 0;
+let _hallLaunchOpen = false;
+let _hallArrivalTask = null;
+let _hallRefreshTask = null;
+let _stopLauncherSound = null;
 
 let idVisible = true;
 
@@ -4624,7 +4635,7 @@ async function api(path, body) {
 
   } catch (e) {
 
-    return { error: '网络错误（请检查网络或后端部署）' };
+    return { error: '网络错误（请检查网络或后端部署）', networkError: true };
 
   } finally {
 
@@ -4868,7 +4879,11 @@ function toggleIdVisibility() { toggleDmVisibility(); }
 
 // ============ 按钮音效 ============
 // 短音效用 Web Audio + Cache API：第一次下载后缓存到本地，之后直接播放，不再走网络/HTMLAudio 播放权限
-const _SFX_FILES = { button: 'button.mp3' };
+const _SFX_FILES = {
+  button: 'button.mp3',
+  launcherSpin: 'images/ui/launcher-spin.mp3',
+  launcherStop: 'images/ui/launcher-stop.mp3',
+};
 const _sfxBuffers = {};
 const _sfxLoading = {};
 let _sfxCtx = null;
@@ -4926,32 +4941,42 @@ async function _sfxLoad(name) {
   return _sfxLoading[name];
 }
 
-// 返回 true 表示已经用缓冲播放；false 时退回 <audio>
-function _playSfx(name) {
+function _playSfx(name, loop = false) {
   try {
-    const buf = _sfxBuffers[name];
-    if (!buf) { _sfxLoad(name); return false; }
-    const ctx = _sfxCtxGet();
-    if (!ctx) return false;
-    const startBuffer = function () {
-      try {
-        const src = ctx.createBufferSource();
-        const gain = ctx.createGain();
-        src.buffer = buf;
-        gain.gain.value = 0.55;
-        src.connect(gain);
-        gain.connect(ctx.destination);
-        src.start(0);
-      } catch (e) { }
-    };
-    // 必须等 AudioContext 恢复后再 start，否则右下角经常没声音
-    if (ctx.state === 'suspended') {
-      try { ctx.resume().then(startBuffer).catch(function () { }); } catch (e) { }
-    } else {
-      startBuffer();
+    const buffer = _sfxBuffers[name];
+    if (!buffer) {
+      _sfxLoad(name);
+      return null;
     }
-    return true;
-  } catch (e) { return false; }
+    const ctx = _sfxCtxGet();
+    if (!ctx) return null;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    source.loop = loop;
+    gain.gain.value = .55;
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.addEventListener('ended', () => gain.disconnect(), { once: true });
+    source.start();
+    return source;
+  } catch (e) { return null; }
+}
+
+function playLauncherSound(spinning, loop = false) {
+  _stopLauncherSound?.();
+  _sfxLoad(spinning ? 'launcherSpin' : 'launcherStop');
+  const sound = _playSfx(spinning ? 'launcherSpin' : 'launcherStop', loop);
+  if (sound) {
+    _stopLauncherSound = () => { try { sound.stop(); } catch {} };
+    return;
+  }
+  const audio = $(spinning ? 'launcherSpinSound' : 'launcherStopSound');
+  audio.loop = loop;
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+  _stopLauncherSound = () => audio.pause();
 }
 
 function playSound() {
@@ -5013,7 +5038,7 @@ async function refreshAll(force) {
 
     // ★ 补上 renderPlayer()：以前点刷新只拉地图和技能，玩家自己的数值（等级/蓝条/玄币/称号）
   //   原来每次从背包/商城切回信息都会重拉 3 个接口（sectSkills + inventory + sidejobSkills），
-    if (curTab === 'profile') { jobs.push(_hb.then(() => loadMap())); if (typeof renderPlayer === 'function') jobs.push(_hb.then(() => renderPlayer())); if (typeof showSkills === 'function') jobs.push(showSkills()); }
+    if (curTab === 'profile') jobs.push(_hb.then(() => loadMap()));
 
     else if (curTab === 'posts') jobs.push(loadPosts());
 
@@ -5027,9 +5052,9 @@ async function refreshAll(force) {
 
     else if (curTab === 'map') jobs.push(_hb.then(() => loadMap()));
 
-    else if (curTab === 'inventory') { if (typeof loadInventoryTab === 'function') jobs.push(loadInventoryTab()); }
+    else if (curTab === 'skills') jobs.push(showSkills(true));
 
-    else if (curTab === 'skills') { if (typeof showSkills === 'function') jobs.push(showSkills()); }
+    if (document.querySelector('.shanhai-player-details').open) jobs.push(loadHallInventory(true));
 
   } catch {}
 
@@ -5209,6 +5234,9 @@ function forceBackToLogin(msg) {
   // ★ 不要清空 curPlayer：此刻可能还有请求在返回途中，回调里会读 curPlayer.place_id，
   //   清成 null 就会抛 "Cannot read properties of null (reading 'place_id')" 把页面搞挂。
   //   下次登录时 verify() 会重新赋值，留着旧值没有危害。
+  stopItemDrag();
+  $('mapArrival').replaceChildren();
+  document.body.classList.remove('shanhai-hall-active');
   const hall = $('hallPage'); if (hall) hall.style.display = 'none';
   const start = $('startPage'); if (start) start.style.display = 'flex';
   clearFloatingTips();
@@ -5245,21 +5273,34 @@ function enterHall() {
   $("startPage").style.display = "none";
 
   $("hallPage").style.display = "flex";
+  document.body.classList.add('shanhai-hall-active');
 
   // 进入大厅时显示个人主页
   curTab = 'profile';
   _hallNavBusy = false;
   try { hideAllContentPanels(); } catch (e) { }
-  const _cp = $("content-profile");
-  if (_cp) _cp.style.display = 'block';
   try { closeNoticePanel(); } catch (e) { }
-  const _hero = $("hallHero");
-  if (_hero) _hero.classList.remove('spinning');
+  curViewPlace = null;
+  curCell = '';
+  hidePlaceInfo();
+  PLACES = [];
+  _mapPlayers = [];
+  resetHallLaunch();
+  resetSkillPanel();
+  _mapGridVersion = 0;
+  _mapObjectsSignature = '';
+  _mapObjectsTime = 0;
+  window.shanhaiMap?.reset();
+  document.querySelector('.shanhai-player-details').open = false;
+  hallSpinStop();
+  stopItemDrag();
+  setHallCommandsOpen(false);
+  resetHallInventory();
   hallActiveNav('profile');
   try { startHallBadgeWatch(); } catch (e) { }
 
   //   先加载该账号自己的音乐偏好；没设置过才用后台默认
-  try { _loadHallBgmPrefForPlayer(); _loadWheelSpinForPlayer(); playing = false; tryMusic(); } catch (e) { }
+  try { _loadHallBgmPrefForPlayer(); playing = false; tryMusic(); } catch (e) { }
 
   // 切换账号时清空寻宝本地缓存（保证新账号从持久化数据开始）
 
@@ -5267,15 +5308,8 @@ function enterHall() {
 
   _treasureOpenedSessionId = null;
 
-  buildGrid();
-
   renderPlayerTitles([]);
   renderPlayer();
-
-  loadMap();
-
-  //   否则要切到别的页签再切回来才会出现（之前就是这个原因看不到）
-  try { if (typeof showSkills === 'function') showSkills(); } catch (e) { }
 
   loadGameConfig();  // 拉数据设置（首次切到世界频道/商场/公告前决定是否拦截）
 
@@ -5352,6 +5386,155 @@ function enterHall() {
 
 }
 
+function setHallCommandsOpen(open) {
+  const row = $('hallHero');
+  row.classList.toggle('opened', open);
+  row.inert = !open;
+  const key = $('realmStartKey');
+  const name = open ? '收起大厅功能' : _hallStarted ? '展开大厅功能' : '启动大厅';
+  key.setAttribute('aria-expanded', String(open));
+  key.setAttribute('aria-label', name);
+  key.title = name;
+}
+
+async function settleHallCommandMotion(open) {
+  setHallCommandsOpen(open);
+  const motions = $('hallHero').getAnimations({ subtree: true });
+  await Promise.allSettled(motions.map(motion => motion.finished));
+  if (!_itemDragActive) playLauncherSound(false);
+}
+
+function resetHallLaunch() {
+  _hallLaunchSequence += 1;
+  _hallLaunchOpen = false;
+  _hallStarted = false;
+  _hallArrivalTask = null;
+  _hallRefreshTask = null;
+  _stopLauncherSound?.();
+  _stopLauncherSound = null;
+  $('realmStartKey').classList.remove('launching');
+  document.body.classList.remove('xuanjin-hall-started', 'xuanjin-launch-arriving');
+}
+
+async function checkInFromLauncher(account, loginAt) {
+  const day = _todayStr();
+  const key = 'hundun_sign_' + account + '_' + day;
+  const signOnce = async () => {
+    if (curId !== account || _loginAt !== loginAt) return;
+    let signed = curPlayer?.lastCheckin === day;
+    try { signed ||= localStorage.getItem(key) === '1'; } catch {}
+    if (signed) return;
+    if (await dailyCheckin()) {
+      try { localStorage.setItem(key, '1'); } catch {}
+    }
+  };
+  try {
+    if (navigator.locks?.request) await navigator.locks.request(key, signOnce);
+    else await signOnce();
+  } catch (error) {
+    if (curId === account && _loginAt === loginAt) toast('签到暂时没有完成', 'err');
+  }
+}
+
+function refreshFromLauncher(account, loginAt) {
+  if (_hallRefreshTask) return _hallRefreshTask;
+  const pending = (async () => {
+    await checkInFromLauncher(account, loginAt);
+    if (curId !== account || _loginAt !== loginAt) return;
+    const updates = [syncTick(true)];
+    if (document.querySelector('.shanhai-player-details').open) {
+      updates.push(loadHallInventory());
+    }
+    await Promise.allSettled(updates);
+  })().finally(() => {
+    if (_hallRefreshTask === pending) _hallRefreshTask = null;
+  });
+  _hallRefreshTask = pending;
+  return pending;
+}
+
+async function startHallExperience() {
+  if (!curId || _itemDragActive) return;
+  const account = curId;
+  const loginAt = _loginAt;
+  const sameSession = () => account === curId && loginAt === _loginAt;
+  const sequence = ++_hallLaunchSequence;
+  const open = _hallLaunchOpen = !_hallLaunchOpen;
+  const button = $('realmStartKey');
+  button.classList.remove('launching');
+  void button.offsetWidth;
+  button.classList.add('launching');
+  playLauncherSound(true, true);
+
+  const refresh = refreshFromLauncher(account, loginAt);
+  const spin = button.getAnimations({ subtree: true });
+  await Promise.allSettled(spin.map(animation => animation.finished));
+  if (!sameSession() || sequence !== _hallLaunchSequence) return;
+  button.classList.remove('launching');
+
+  if (!open) {
+    await settleHallCommandMotion(false);
+    if (!sameSession() || sequence !== _hallLaunchSequence) return;
+    return;
+  }
+  if (!window.ShanhaiGeometry.parseCell(curPlayer?.current_cell)) {
+    await Promise.race([refresh, _hallSleep(250)]);
+    if (!sameSession() || sequence !== _hallLaunchSequence) return;
+  }
+  if (!_hallArrivalTask) {
+    document.body.classList.add('xuanjin-launch-arriving');
+    highlightPlaces();
+    const arriving = showSelfArrival(true).finally(() => {
+      if (!sameSession()) return;
+      _hallStarted = true;
+      document.body.classList.remove('xuanjin-launch-arriving');
+      document.body.classList.add('xuanjin-hall-started');
+      if (_hallArrivalTask === arriving) _hallArrivalTask = null;
+    });
+    _hallArrivalTask = arriving;
+  }
+  await _hallArrivalTask;
+  if (sameSession() && sequence === _hallLaunchSequence) await settleHallCommandMotion(true);
+}
+
+async function showSelfArrival(revealCell = false) {
+  const key = window.ShanhaiGeometry?.parseCell(curPlayer?.current_cell)?.position;
+  if (!key || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = $('mapArrival');
+  const effect = document.createElement('div');
+  effect.className = 'player-arrival-effect';
+  effect.innerHTML = '<span class="arrival-core"></span><span class="arrival-wave"></span><span class="arrival-wave arrival-wave-outer"></span>';
+  for (let index = 0; index < 20; index++) {
+    const mote = document.createElement('span');
+    const angle = index * 2.4;
+    const radius = 24 + index % 5 * 10;
+    mote.className = 'arrival-mote';
+    mote.style.setProperty('--mote-x', Math.cos(angle) * radius + 'px');
+    mote.style.setProperty('--mote-y', Math.sin(angle) * radius * .65 + 'px');
+    mote.style.setProperty('--mote-delay', index % 5 * 18 + 'ms');
+    effect.appendChild(mote);
+  }
+  window.ShanhaiMapView.placeAtPoint(effect, window.ShanhaiGeometry.cellPoint(key));
+  if (revealCell) window.shanhaiMap?.revealCell(key);
+  layer.replaceChildren(effect);
+  const viewport = $('shanhaiMap').getBoundingClientRect();
+  const rise = effect.getBoundingClientRect().top - viewport.top - viewport.height * .15;
+  effect.style.setProperty('--arrival-height', Math.max(32, Math.min(viewport.height * .62, rise)) + 'px');
+
+  const labels = [...$('shanhaiMap').querySelectorAll('.shanhai-site')];
+  const place = labels.find(label => label.dataset.siteId === String(curPlayer?.place_id)) ||
+    labels.find(label => label.dataset.siteCell === key);
+  const shock = place?.animate([
+    { filter: 'brightness(1)', scale: '1' },
+    { filter: 'brightness(1.7) drop-shadow(0 0 5px #f2cd80)', scale: '1.09', offset: .20 },
+    { filter: 'brightness(1)', scale: '1' },
+  ], { delay: 630, duration: 490, easing: 'ease-out' });
+  const animations = effect.getAnimations({ subtree: true });
+  if (shock) animations.push(shock);
+  await Promise.allSettled(animations.map(animation => animation.finished));
+  effect.remove();
+}
+
 const SYNC_INTERVAL = {
   heartbeat: 15000,   // 心跳??5 秒（保活 + 驱动各种懒结算，不能再低了）
   //   ★ 想要"别人加你几秒内就收到"，把这里改成 5000 即可 —— 但调用量会翻倍（4 → 12 次/分钟）。
@@ -5376,29 +5559,47 @@ function startSyncTimers() {
   }
 }
 
-async function syncTick() {
-  if (!curId) return;
+let _syncRequest = null;
+
+function syncTick(includePlayer = false) {
   const playerId = curId;
   const loginAt = _loginAt;
-  const since = _sysTipsFirstLoad ? 0 : Math.max(0, _lastSysTipTs - 1);
-  let res = null;
-  try {
-    res = await api('/api/sync?id=' + encodeURIComponent(playerId) + (since > 0 ? '&since=' + since : ''));
-  } catch (e) { res = null; }
-  if (curId !== playerId || _loginAt !== loginAt) return;
-  if (!res || res.error || !res.ok) {
-    pullSysTips();
-    refreshOnlineMap();
-    pullFriendRequestBadge();
-    return;
+  if (!playerId) return Promise.resolve();
+  const sameSession = () => curId === playerId && _loginAt === loginAt;
+  if (_syncRequest?.playerId === playerId && _syncRequest.loginAt === loginAt) {
+    if (!includePlayer || _syncRequest.includePlayer) return _syncRequest.promise;
+    return _syncRequest.promise.then(() => sameSession() && syncTick(true));
   }
-  if (res.tips) pullSysTips({ ok: true, tips: res.tips }); else pullSysTips();
-  if (res.places) refreshOnlineMap({ ok: true, places: res.places }); else refreshOnlineMap();
-  if (res.friendBadge) {
-    pullFriendRequestBadge({ ok: true, incoming: res.friendBadge.incoming, outgoing: res.friendBadge.outgoing });
-  } else {
-    pullFriendRequestBadge();
-  }
+  const request = { playerId, loginAt, includePlayer, promise: null };
+  request.promise = (async () => {
+    const startedAt = performance.now();
+    const originalPlayer = curPlayer;
+    const since = _sysTipsFirstLoad ? 0 : Math.max(0, _lastSysTipTs - 1);
+    const withMap = includePlayer || curTab === 'profile' || curTab === 'map';
+    let res;
+    try {
+      res = await api('/api/sync?id=' + encodeURIComponent(playerId) + (since > 0 ? '&since=' + since : '') +
+        (withMap ? '&map=1' : '') + (includePlayer ? '&player=1' : ''));
+    } catch {}
+    if (!sameSession()) return;
+    if (includePlayer && curPlayer === originalPlayer && res?.player) {
+      curPlayer = { ...curPlayer, ...res.player };
+      syncHallInventoryPower(res.player.inventory_power, startedAt);
+      renderPlayer();
+    }
+    const updates = [
+      pullSysTips(Array.isArray(res?.tips) ? { ok: true, tips: res.tips } : undefined),
+      refreshOnlineMap(Array.isArray(res?.places) ? { ...res, ok: true } : undefined),
+      pullFriendRequestBadge(res?.friendBadge ? { ...res.friendBadge, ok: true } : undefined),
+    ];
+    if (withMap) updates.push(loadMapObjects(res?.map_objects?.ok ? res.map_objects : undefined));
+    if (includePlayer && !res?.player && curPlayer === originalPlayer) updates.push(refreshPlayerFromServer());
+    await Promise.allSettled(updates);
+  })().finally(() => {
+    if (_syncRequest === request) _syncRequest = null;
+  });
+  _syncRequest = request;
+  return request.promise;
 }
 
 function stopSyncTimers() {
@@ -5448,22 +5649,25 @@ async function heartbeat() {
 
   try {
 
-    const res = await api('/api/heartbeat', { dm: curId });
+    const playerId = curId;
+    const loginAt = _loginAt;
+    const startedAt = performance.now();
+    const res = await api('/api/heartbeat', { dm: playerId });
+    if (curId !== playerId || _loginAt !== loginAt) return res;
 
     if (res.ok && res.player) {
-
+      const moved = curPlayer?.place_id !== res.player.place_id || curPlayer?.current_cell !== res.player.current_cell;
       curPlayer = res.player;
-
+      syncHallInventoryPower(res.player.inventory_power, startedAt);
       renderPlayer();
-
+      if (moved) {
+        highlightPlaces();
+        if (_hallStarted && !_hallArrivalTask) showSelfArrival();
+      }
     }
 
-    // 心跳同步后台全服轮盘模式：管理员改完，玩家下一次心跳即生效
-    if (res.ok && res.wheel_spin_mode) {
-      _wheelSpinMode = (res.wheel_spin_mode === 'on' || res.wheel_spin_mode === 'off') ? res.wheel_spin_mode : 'player';
-      if (_wheelSpinMode === 'player') _loadWheelSpinForPlayer();
-      else { _wheelSpinEnabled = (_wheelSpinMode === 'on'); _applyWheelSpin(); }
-    }
+    if (res.ok && res.wheel_spin_mode) applyWheelSpinMode(res.wheel_spin_mode);
+    if (res.ok) syncInventoryIcons(res.inventory_icons_revision);
 
     return res;
 
@@ -5482,9 +5686,15 @@ async function refreshOnlineMap(prefetched) {
   const playerId = curId;
   const loginAt = _loginAt;
   if (!playerId) return;
-  const res = prefetched || await api('/api/places');
+  const res = prefetched || await api('/api/places' + (curTab === 'profile' || curTab === 'map' ? '?pets=1' : ''));
   if (curId !== playerId || _loginAt !== loginAt || !res?.ok || !Array.isArray(res.places)) return;
   PLACES = res.places;
+  _mapPlayers = Array.isArray(res.map_players) ? res.map_players : [];
+  if (!window.ShanhaiGeometry.parseCell(curPlayer?.current_cell)) {
+    const ownLocation = _mapPlayers.find(player => String(player.uid) === String(curPlayer?.uid));
+    if (ownLocation) curPlayer.current_cell = ownLocation.cell;
+  }
+  _mapGridVersion = Number(res.map_grid_version) || _mapGridVersion;
   highlightPlaces();
 }
 
@@ -5734,49 +5944,23 @@ function fmtTimeFull(ts) {
 
 function backOrLogout() {
 
+  if (closeFrontDialog()) return;
 
   if (typeof window._gmkBackHandler === 'function') {
     // 容错：五子棋那段万一抛错，也不能把整个返回键（含退出登录）拖死
     try { if (window._gmkBackHandler()) return; } catch (e) { console.warn('[gmk back]', e); }
   }
 
-  // 1. 任何 modal 打开（含 travelModal）→ 关 modal
-
-  if ($("modal").classList.contains('show')) {
-
-    closeModal();
-
-    return;
-
-  }
-
-  if ($("travelModal").classList.contains('show')) {
-
-    closeTravelModal();
-
-    return;
-
-  }
-
-  // 2. placeInfo 详情打开 → 关闭 + 切回 profile tab（避免留空白）
-
-  const placeInfo = $("placeInfo");
-
-  if (placeInfo && placeInfo.style.display === 'block') {
-
-    hidePlaceInfo();
-
-    switchTab('profile');
-
-    return;
-
-  }
-
-  // 3. 任何子内容 panel 打开（inventory/skills/friends 等）→ 退回 profile
+  // 2. 任何子内容 panel 打开（inventory/skills/friends 等）→ 退回 profile
 
   //    —— 仍然保持 profile tab 的高亮和 indicator 位置（这些 modal tab 不在 tab bar 上）
 
-  const visibleSubPanel = ['inventory', 'skills', 'friends'].some(t => {
+  const details = document.querySelector('.shanhai-player-details');
+  if (details.open) {
+    closePlayerDetails();
+    return;
+  }
+  const visibleSubPanel = ['map', 'skills', 'friends'].some(t => {
 
     const el = $("content-" + t);
 
@@ -5812,13 +5996,19 @@ function backOrLogout() {
 async function logout() {
 
   if (!await uiConfirm('确认退出登录？')) return;
+  clearModalQueue();
 
   try { _stopNoticeAlt(); } catch (e) { }
   try { closeNoticePanel(); } catch (e) { }
   try { _stopNoticeAlt(); } catch (e) { }
   try { stopHallBadgeWatch(); } catch (e) { }
   _hallNavBusy = false;
-  const _logoutHero = $('hallHero'); if (_logoutHero) _logoutHero.classList.remove('spinning');
+  resetHallLaunch();
+  resetSkillPanel();
+  setHallCommandsOpen(false);
+  hallSpinStop();
+  stopItemDrag();
+  $('mapArrival').replaceChildren();
 
   try { localStorage.removeItem('hundun_token'); } catch (e) {}
   _memToken = '';
@@ -5855,6 +6045,7 @@ async function logout() {
   $("startPage").style.display = "flex";
 
   curId = null; curPlayer = null;
+  document.body.classList.remove('shanhai-hall-active');
   closeAnnImageViewer();
   clearFloatingTips();
   window._friendIds = null;
@@ -5880,13 +6071,9 @@ document.addEventListener('keydown', e => {
     if (!_mask || !_mask.classList.contains('show')) verify();
   }
 
-  if (e.key === 'Escape') {
-    if (_noticeOverlayOpen) {
-      closeNoticePanel();
-      return;
-    }
-    const m = $("diceMenu");
-    if (m && m.style.display !== 'none') closeDiceMenu();
+  if (e.key === 'Escape' && !e.repeat) {
+    if (closeFrontDialog()) return;
+    if ($('hallPlayerDetails').open) closePlayerDetails();
   }
 
 });
@@ -5936,6 +6123,9 @@ async function renderPlayer() {
   }
 
   setHallAvatar(p.avatar);
+  renderShanhaiIdentity();
+  pulseCurrencyIcon('gold', p.gold);
+  renderHallPower();
 
   // 顶部角色卡始终可见，同一玩家最多每分钟更新一次称号。
   const _tuid = curPlayer && curPlayer.uid;
@@ -6000,7 +6190,7 @@ async function renderPlayer() {
   const _stockCap = p.cap_bound === 1 && p.stock_cap != null && Number(p.stock_cap) >= 0
     ? Number(p.stock_cap) : Math.max(_stockVal, 20);
   const _hpVal = Math.max(0, Number(p.health) || 0);
-  const _hpCap = Number(p.health_cap) > 0 ? Number(p.health_cap) : Math.max(_hpVal, 100);
+  const _hpCap = playerHealthCap(p);
   const _stockPct = Math.max(0, Math.min(100, _stockCap > 0 ? (_stockVal / _stockCap) * 100 : 0));
   const _hpPct = Math.max(0, Math.min(100, _hpCap > 0 ? (_hpVal / _hpCap) * 100 : 0));
   const _bf = $('barBlueFill'), _bh = $('barHealthFill');
@@ -6014,11 +6204,47 @@ async function renderPlayer() {
 
   // （不要在这里再做 spirit→stock 覆盖，否则会让两个面板显示同一个值，看起来像"联动"）
 
-  // 登录 / 心跳 / 刷新后同步签到按钮，避免今天已签到但按钮还是高亮
-  try { if (typeof refreshSignBtn === 'function') refreshSignBtn(); } catch (e) { }
 }
 
 
+
+const POWER_ATTRIBUTES = ['spirit', 'sense', 'body', 'agile', 'charm', 'blood', 'wisdom'];
+
+function playerHealthCap(player) {
+  const cap = Number(player.health_cap);
+  return cap > 0 ? cap : Math.max(Number(player.health) || 0, 100);
+}
+
+function inventoryPowerFromItems(items) {
+  return items.reduce((total, item) => {
+    const qty = Number(item.qty);
+    const power = Number(item.item_power);
+    return qty > 0 && Number.isFinite(qty) && Number.isFinite(power) ? total + qty * power : total;
+  }, 0);
+}
+
+function playerPower(player, inventoryPower = player.inventory_power) {
+  const level = Math.max(1, Number(player.lv) || 0);
+  const body = Math.max(1, Number(player.body) || 0);
+  const healthRatio = Math.max(0, Math.min(1, (Number(player.health) || 0) / playerHealthCap(player)));
+  const lowStats = POWER_ATTRIBUTES.filter(attr => Number(player[attr]) >= 1 && Number(player[attr]) <= 3).length;
+  const base = Math.max(0, level * body * 10 + (Number(inventoryPower) || 0));
+  return Number((base * healthRatio * (10 - lowStats) / 10).toFixed(2));
+}
+
+function renderHallPower() {
+  if (!curPlayer) return;
+  const power = playerPower(curPlayer, _hallInventoryPower);
+  $('attr-power').textContent = power;
+  pulseCurrencyIcon('power', power);
+}
+
+function renderShanhaiIdentity() {
+  const label = curPlayer?.sect || '';
+  const line = $('shanhaiIdentityLine');
+  line.textContent = label;
+  line.title = label;
+}
 
 function renderPlayerTitles(titles) {
   const badges = (titles || []).map(title => {
@@ -6030,6 +6256,7 @@ function renderPlayerTitles(titles) {
     return badge;
   });
   $('playerTitlesRow').replaceChildren(...badges);
+  renderShanhaiIdentity();
   $('noticeTitlesRow').replaceChildren(...badges.map(badge => badge.cloneNode(true)));
 }
 
@@ -6042,11 +6269,14 @@ async function refreshPlayerFromServer() {
   try {
 
     const account = curId;
+    const loginAt = _loginAt;
+    const startedAt = performance.now();
     const fresh = await api('/api/me');
 
-    if (curId === account && fresh && fresh.ok && fresh.player) {
+    if (curId === account && loginAt === _loginAt && fresh?.ok && fresh.player) {
 
       curPlayer = fresh.player;
+      syncHallInventoryPower(fresh.player.inventory_power, startedAt);
 
       renderPlayer();
 
@@ -6059,44 +6289,6 @@ async function refreshPlayerFromServer() {
 
 
 
-const GRID_COLS = 20;  // 20 列：A-T
-
-const GRID_ROWS = 12;  // 12 行：1-12
-
-
-
-function buildGrid() {
-
-  const grid = $("mapGrid");
-
-  grid.innerHTML = '';
-
-  for (let row = 0; row < GRID_ROWS; row++) {
-
-    for (let col = 0; col < GRID_COLS; col++) {
-
-      const cell = document.createElement('div');
-
-      cell.className = 'map-cell';
-
-      const letter = String.fromCharCode(65 + col);  // A B C...T
-
-      const num = row + 1;
-
-      cell.dataset.cell = letter + num;
-
-      cell.addEventListener('click', () => onCellClick(cell.dataset.cell));
-
-      grid.appendChild(cell);
-
-    }
-
-  }
-
-}
-
-
-
 async function loadMap() {
   if (!window._friendIds) await loadFriendIds();
   await refreshOnlineMap();
@@ -6105,118 +6297,129 @@ async function loadMap() {
 
 function highlightPlaces() {
   const grid = $('mapGrid');
-  if (!grid) return;
-  const cells = new Map(Array.from(grid.querySelectorAll('.map-cell'), cell => [cell.dataset.cell, cell]));
-  const normalizeCell = cell => String(cell ?? '').trim().toUpperCase();
-  const areas = PLACES.map(place => {
-    const rawCells = Array.isArray(place.cell) ? place.cell : String(place.cell || '').split(',');
-    return { place, keys: rawCells.map(normalizeCell).filter(cell => cells.has(cell)) };
-  }).filter(area => area.keys.length);
-
+  const map = window.shanhaiMap;
+  const geometry = window.ShanhaiGeometry;
+  if (!grid || !map || !geometry) return;
+  const { cellPoint, containsCell, parseCell, resolveCell } = geometry;
+  const places = PLACES.filter(place => place.enabled && resolveCell(place.cell));
   const myUid = String(curPlayer?.uid ?? '').trim();
-  const currentCell = normalizeCell(curPlayer?.current_cell);
   const myPlaceId = String(curPlayer?.place_id ?? '').trim();
-  const myArea = areas.find(({ place }) => String(place.id) === myPlaceId);
-  const currentArea = myArea?.keys.includes(currentCell) ? myArea
-    : areas.find(area => area.keys.includes(currentCell)) || myArea;
-  const myCell = currentArea?.keys.includes(currentCell) ? currentCell : currentArea?.keys[0];
-
-  // 同一 UID 只取一个位置，优先使用明确的格子和较新的记录。
+  const currentCell = parseCell(curPlayer?.current_cell)?.position || '';
   const players = new Map();
-  for (const { place, keys } of areas) {
+  for (const player of _mapPlayers) {
+    const uid = String(player?.uid ?? '').trim();
+    const cell = parseCell(player?.cell)?.position;
+    if (!uid || uid === myUid || !cell) continue;
+    players.set(uid, {
+      uid, name: player.name, place: places.find(place => String(place.id) === String(player.place_id)) || null,
+      cell, exact: true, time: Number(player.updated_at || player.last_seen) || 0,
+      avatar: player.avatar_thumb || '', pets: Array.isArray(player.pets) ? player.pets : [],
+    });
+  }
+  for (const place of places) {
     for (const player of place.playersAt || []) {
       const uid = String(player?.uid ?? '').trim();
       if (!uid || uid === myUid) continue;
-      const recordedCell = normalizeCell(player.cell);
-      const exact = keys.includes(recordedCell);
-      const time = Number(player.last_seen ?? player.updated_at) || 0;
+      const exact = containsCell(place.cell, player.cell);
+      const time = Number(player.updated_at || player.last_seen) || 0;
       const previous = players.get(uid);
       if (previous && (previous.exact === exact ? previous.time >= time : previous.exact)) continue;
-      const fallback = !recordedCell && place === currentArea?.place ? myCell : keys[0];
-      players.set(uid, { uid, name: player.name, place, cell: exact ? recordedCell : fallback, exact, time });
+      const fallback = !player.cell && String(place.id) === myPlaceId ? currentCell : '';
+      const cell = resolveCell(place.cell, exact ? player.cell : fallback);
+      if (!cell) continue;
+      players.set(uid, {
+        uid, name: player.name, place, cell, exact, time, avatar: player.avatar_thumb || '',
+        pets: Array.isArray(player.pets) ? player.pets : [],
+      });
     }
   }
 
   const markers = new Map();
-  if (myCell) markers.set(myCell, { place: currentArea.place, mine: true, others: [] });
+  const myCell = parseCell(currentCell)?.position || '';
+  const selfEntry = _mapPlayers.find(player => String(player?.uid || '').trim() === myUid);
+  const ownPets = Array.isArray(selfEntry?.pets) ? selfEntry.pets :
+    (window._invItems || []).filter(item => isPetItem(item) && Number(item.qty) > 0);
+  if (myCell) markers.set(myCell, {
+    place: places.find(place => String(place.id) === myPlaceId) || null,
+    mine: true, others: [], pets: ownPets,
+  });
   for (const player of players.values()) {
-    if (!markers.has(player.cell)) markers.set(player.cell, { place: player.place, mine: false, others: [] });
+    if (!markers.has(player.cell)) markers.set(player.cell, { place: player.place, mine: false, others: [], pets: [] });
     markers.get(player.cell).others.push(player);
   }
 
-  // 清空上一帧的所有点位后同步绘制，避免两个刷新交错追加。
-  grid.querySelectorAll('.player-pin').forEach(pin => pin.remove());
-  cells.forEach(cell => cell.classList.remove('highlight'));
+  map.renderSites(places);
+  const plaqueCells = new Set([...$('shanhaiMap').querySelectorAll('.shanhai-site')].map(label => label.dataset.siteCell));
+  const pins = document.createDocumentFragment();
+  const petsByPin = new Map();
   for (const [cellKey, marker] of markers) {
-    const cell = cells.get(cellKey);
     const { place, mine, others } = marker;
-    const pin = document.createElement('div');
+    const pin = document.createElement('button');
+    pin.type = 'button';
     pin.className = mine ? 'player-pin pin-mine' : 'player-pin';
-    pin.dataset.placeId = place.id;
-    pin.dataset.placeName = place.name || '';
+    pin.classList.toggle('pin-below-plaque', plaqueCells.has(cellKey));
+    pin.dataset.placeId = place?.id || '';
+    pin.dataset.placeName = place?.name || '';
     pin.dataset.cellKey = cellKey;
+    pin.setAttribute('aria-label', mine ? '我的位置' : '玩家位置' + (place?.name ? ' · ' + place.name : ''));
+    const point = cellPoint(cellKey);
+    pin.dataset.mapX = point.x;
+    pin.dataset.mapY = point.y;
+    window.ShanhaiMapView.placeAtPoint(pin, point);
 
-    const dot = document.createElement('div');
-    const allFriends = others.every(({ uid }) => window._friendIds?.has(uid));
-    dot.className = 'player-dot ' + (mine ? 'me' : allFriends ? 'friend' : 'stranger');
+    const allFriends = !mine && others.every(({ uid }) => window._friendIds?.has(uid));
+    const frame = document.createElement('img');
+    frame.className = 'player-pin-frame';
+    frame.src = 'images/ui/' + (mine ? 'self' : allFriends ? 'friend' : 'stranger') + '-frame.png';
+    frame.alt = '';
+    frame.draggable = false;
+    pin.appendChild(frame);
+
+    const avatar = mine ? curPlayer?.avatar_thumb || curPlayer?.avatar : others[0]?.avatar;
+    if (avatar) {
+      const image = document.createElement('img');
+      image.className = 'player-pin-avatar';
+      image.src = avatar;
+      image.alt = '';
+      image.draggable = false;
+      image.onerror = () => image.remove();
+      pin.appendChild(image);
+    } else if (mine || allFriends) {
+      const initial = document.createElement('span');
+      initial.className = 'player-pin-avatar player-pin-initial';
+      initial.textContent = _prettyPlayerName(mine ? curPlayer?.name : others[0]?.name).slice(0, 1);
+      pin.appendChild(initial);
+    }
     const count = others.length + Number(mine);
     if (count > 1) {
       const number = document.createElement('span');
-      number.className = 'num';
+      number.className = 'player-pin-count';
       number.textContent = count;
-      dot.appendChild(number);
+      pin.appendChild(number);
     }
-    pin.appendChild(dot);
+    const pets = [...marker.pets, ...others.flatMap(player => player.pets)].slice(0, 8);
+    if (pets.length) petsByPin.set(pin, pets.map(pet => {
+      const icon = document.createElement('span');
+      icon.className = 'map-player-pet';
+      icon.classList.toggle('pet-of-own-player', mine);
+      icon.title = (pet.name || pet.item_id || '宠物') + (Number(pet.qty) > 1 ? ' ×' + pet.qty : '');
+      icon.innerHTML = realmItemIconHtml(pet.icon, '🐾');
+      return icon;
+    }));
     pin.addEventListener('click', event => {
       event.stopPropagation();
       onPinClick(place, cellKey, others);
     });
-    cell.classList.add('highlight');
-    cell.appendChild(pin);
+    pins.appendChild(pin);
   }
-  fitPlayerDots();
-}
-
-// 用格子短边算像素尺寸，彻底摆脱 cqw/cqh 兼容性和格子比例影响。
-function fitPlayerDots() {
-  document.querySelectorAll('.map-cell .player-dot').forEach(function (dot) {
-    const cell = dot.closest('.map-cell');
-    if (!cell) return;
-    const r = cell.getBoundingClientRect();
-    if (r.width < 4 || r.height < 4) return;
-    const s = Math.min(18, Math.max(10, Math.round(Math.min(r.width, r.height) * 0.72)));
-    dot.style.width = s + 'px';
-    dot.style.height = s + 'px';
-    dot.style.minWidth = s + 'px';
-    dot.style.minHeight = s + 'px';
-    dot.style.fontSize = Math.max(8, Math.round(s * 0.42)) + 'px';
-  });
-}
-window.fitPlayerDots = fitPlayerDots;
-window.addEventListener('resize', function () {
-  clearTimeout(window._fitDotTimer);
-  window._fitDotTimer = setTimeout(function () { try { fitPlayerDots(); } catch (e) { } }, 180);
-});
-
-
-
-// 旧名保留兼容（防止别处调用）
-
-function highlightMyPlace() {
-
-  highlightPlaces();
+  grid.replaceChildren(pins);
+  map.renderPets(petsByPin);
 
 }
-
-
-
 
 function onPinClick(place, cellKey, others) {
   curCell = cellKey;
-  if (others.length === 1) {
-    showPlaceInfo(place);
-    return showMapPlayerModal(others[0].uid, others[0].place);
-  }
+  if (others.length === 1) return showMapPlayerModal(others[0].uid);
   if (others.length > 1) {
     let html = '<div style="font-size:3.2vw;color:rgba(255,255,255,.6);margin-bottom:2.5vw;">此格共有 ' + others.length + ' 名玩家</div>';
     html += '<div style="display:flex;flex-direction:column;gap:2vw;">';
@@ -6231,165 +6434,562 @@ function onPinClick(place, cellKey, others) {
         const target = others[Number(button.dataset.mapPlayer)];
         button.addEventListener('click', () => {
           closeModal();
-          showMapPlayerModal(target.uid, target.place);
+          showMapPlayerModal(target.uid);
         });
       });
     });
   }
-  showPlaceInfo(place);
+  if (place) showPlaceInfo(place, cellKey);
 }
 
-function buildPlayerCard(p, uid, opts) {
-  opts = opts || {};
-  const name = escapeHtml(p.name || "--");
-  const av = p.avatar
-    ? '<img src="' + escapeHtml(p.avatar) + '" style="width:22vw;height:22vw;max-width:92px;max-height:92px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,77,90,.45);box-shadow:0 0 14px rgba(255,77,90,.25);">'
-    : '<div style="width:22vw;height:22vw;max-width:92px;max-height:92px;border-radius:14px;background:linear-gradient(135deg,#ff4d5a,#ffd700);display:flex;align-items:center;justify-content:center;color:#fff;font-size:8vw;font-weight:bold;box-shadow:0 0 14px rgba(255,77,90,.35);">' + escapeHtml((p.name || "?").slice(0, 1)) + "</div>";
-  const tl = (p.titles || []);
-  let titleHtml = "";
-  if (tl.length) {
-    titleHtml = '<div style="display:flex;flex-wrap:wrap;gap:1.2vw;margin-top:1.6vw;">' + tl.map(t => {
-      const bg = escapeHtml(t.bg_color || "#ff4d5a"), tc = escapeHtml(t.text_color || "#fff");
-      const job = t.is_job ? '<span style="opacity:.75;margin-right:.4vw;">💼</span>' : "";
-      return '<span style="display:inline-block;padding:.5vw 2vw;border-radius:999px;background:' + bg + ";color:" + tc + ';font-weight:bold;font-size:2.4vw;box-shadow:0 1px 4px rgba(0,0,0,.35);">' + job + escapeHtml(t.name || "") + "</span>";
-    }).join("") + "</div>";
-  } else {
-    titleHtml = '<div style="margin-top:1.6vw;font-size:2.4vw;color:rgba(255,255,255,.3);">🏷️ 暂无称号</div>';
+function isPetItem(item) {
+  return String(item.category || '').toLowerCase() === 'pet';
+}
+
+function profilePetSlots(items, owned = false) {
+  const pets = items.filter(item => isPetItem(item) && Number(item.qty) > 0);
+  return '<div class="profile-pet-slots" aria-label="宠物物品">' + Array.from({ length: Math.max(8, pets.length) }, (_, index) => {
+    const item = pets[index];
+    if (!item) return '<span class="profile-pet-slot" aria-hidden="true"></span>';
+    const name = escapeHtml(item.name || item.item_id);
+    const count = parseInt(item.qty, 10) || 0;
+    return '<button type="button" class="profile-pet-slot has-pet" data-pet-item="' + escapeHtml(item.item_id) +
+      '"' + (owned ? ' data-owned-item' : '') +
+      ' aria-label="' + name + ' ×' + count + '" title="' + name + ' ×' + count + '">' +
+      '<span class="profile-pet-icon" aria-hidden="true">' + realmItemIconHtml(item.icon, '🐾') + '</span></button>';
+  }).join('') + '</div>';
+}
+
+let _ownInventoryAt = 0;
+let _ownInventoryRequest = null;
+let _inventoryViewDirty = false;
+let _inventoryIconsRevision = 0;
+let _ownBagIconsRevision = 0;
+let _playerProfileRequest = 0;
+let _openProfileBag = null;
+let _hallInventoryPower = 0;
+let _hallInventoryPowerAt = 0;
+
+function syncHallInventoryPower(value, startedAt) {
+  if (!Number.isFinite(value) || startedAt < _hallInventoryPowerAt) return;
+  _hallInventoryPower = value;
+  _hallInventoryPowerAt = startedAt;
+}
+
+function resetHallInventory() {
+  _ownInventoryRequest = null;
+  _ownInventoryAt = 0;
+  _ownBagIconsRevision = 0;
+  _inventoryIconsRevision = 0;
+  _openProfileBag = null;
+  _hallInventoryPower = Number(curPlayer?.inventory_power) || 0;
+  _hallInventoryPowerAt = performance.now();
+  window._invItems = [];
+  window._bagNotice = '';
+  window._invKw = '';
+  gmkInvRender('加载中…');
+}
+
+function syncInventoryIcons(revision) {
+  if (!curId || !Number.isSafeInteger(revision) || revision <= 0 || revision < _inventoryIconsRevision) return;
+  if (revision > _inventoryIconsRevision) {
+    _inventoryIconsRevision = revision;
+    _ownInventoryAt = 0;
   }
-  const jobLine = p.job_title ? '<span style="color:#ffd700;font-size:2.4vw;margin-left:1vw;">💼 正在打工</span>' : "";
-  let h = '';
-  // 头部
-  h += '<div style="display:flex;gap:3.2vw;align-items:flex-start;padding:3vw;border-radius:14px;background:linear-gradient(135deg,rgba(255,77,90,.14),rgba(255,215,0,.06));border:1px solid rgba(255,77,90,.22);">';
-  h += av;
-  h += '<div style="flex:1;min-width:0;">';
-  h += '<div style="font-size:5vw;font-weight:bold;color:#ff4d5a;text-shadow:0 0 10px rgba(255,77,90,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + name + "</div>";
-  h += '<div style="font-size:2.8vw;color:rgba(255,255,255,.55);margin-top:.6vw;">Lv.' + (p.lv || 1) + '　⚔️ ' + escapeHtml(p.sect || "散人") + (p.attr ? "　✦ " + escapeHtml(p.attr) : "") + jobLine + "</div>";
-  h += titleHtml;
-  if (p.isFriend) h += '<div style="font-size:2.4vw;color:rgba(255,150,160,.85);margin-top:1vw;">❤️ 亲密度 ' + (p.intimacy || 0) + "　📅 好友 " + (p.days || 0) + " 天</div>";
-  else if (p.isMe) h += '<div style="font-size:2.4vw;color:rgba(255,215,0,.85);margin-top:1vw;">⭐ 这是你自己</div>';
-  h += "</div></div>";
-  const rows = [];
-  rows.push(["📍 位置", escapeHtml(opts.placeName || "--")]);
-  rows.push(["💰 玄币", (p.gold || 0)]);
-  rows.push(["🔵 蓝条", (p.stock || 0)]);
-  rows.push(["❤️ 健康", (p.health || 0)]);
-  if (p.debt) rows.push(["📉 欠款", p.debt]);
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;margin-top:2.6vw;">';
-  rows.forEach(r => {
-    h += '<div style="display:flex;justify-content:space-between;align-items:center;padding:1.6vw 2.2vw;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);">'
-      + '<span style="font-size:2.5vw;color:rgba(255,255,255,.45);">' + r[0] + "</span>"
-      + '<span style="font-size:2.6vw;font-weight:bold;color:#fff;">' + r[1] + "</span></div>";
-  });
-  h += "</div>";
-  // ★ 属性区（opts.hideStats = true 时跳过，避免和好友弹窗下面的 8 属性重复）
-  if (!opts.hideStats) {
-  // ★ 8 个属性（补齐 悟性 / 觉悟 —— 后端 playerInfo 早已返回 wisdom / enlighten，
-  const attrs = [
-    ["🧠 精神", p.spirit], ["👁️ 感知", p.sense], ["💪 体魄", p.body], ["🏃 敏捷", p.agile],
-    ["🌸 魅力", p.charm], ["🩸 血脉", p.blood], ["📖 悟性", p.wisdom], ["📜 觉悟", p.enlighten]
+  const profile = _openProfileBag;
+  const ownDetail = $('modal').classList.contains('show') && $('modalBody').querySelector('[data-own-detail-icon]');
+  if (_ownBagIconsRevision < revision && !_ownInventoryRequest && ($('hallPlayerDetails').open || profile?.player.isMe || ownDetail)) {
+    void loadHallInventory();
+  }
+  if (profile?.player.isFriend && !profile.player.isMe && profile.revision < revision && !profile.refreshing) {
+    void refreshFriendBagIcons(profile, revision);
+  }
+}
+
+async function refreshFriendBagIcons(profile, revision) {
+  profile.refreshing = true;
+  const isCurrent = () => _openProfileBag === profile && profile.request === _playerProfileRequest;
+  try {
+    const result = await fetchInventoryPages(profile.path, isCurrent);
+    if (result && isCurrent()) updateOpenProfileIcons(profile, result.items, revision);
+  } catch (error) {
+    console.warn('[背包图标] 好友道具图标读取失败', error);
+  } finally {
+    profile.refreshing = false;
+  }
+}
+
+function updateOpenProfileIcons(profile, rows, revision) {
+  const icons = new Map(rows.map(item => [String(item.item_id), item.icon]));
+  const items = new Map();
+  for (const item of profile.items) {
+    const id = String(item.item_id);
+    if (!icons.has(id)) continue;
+    item.icon = icons.get(id);
+    items.set(id, item);
+  }
+  for (const button of $('playerProfileBody').querySelectorAll('[data-profile-item], [data-pet-item]')) {
+    const item = items.get(button.dataset.profileItem ?? button.dataset.petItem);
+    const icon = button.querySelector('.bag-item-icon, .profile-pet-icon');
+    if (item && icon) icon.innerHTML = realmItemIconHtml(item.icon, isPetItem(item) ? '🐾' : '📦');
+  }
+  const detail = $('modalBody').querySelector('[data-profile-detail-icon]');
+  const item = items.get(detail?.dataset.profileDetailIcon);
+  if (item) detail.innerHTML = realmItemIconHtml(item.icon, '📦');
+  profile.revision = revision;
+}
+
+async function fetchInventoryPages(path, isCurrent) {
+  const items = [];
+  let notice, cursor = '';
+  do {
+    const result = await api(path + '&pageSize=24' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+    if (!isCurrent()) return null;
+    if (!result?.ok) throw new Error(result?.error || '背包加载失败');
+    if (Array.isArray(result.items)) items.push(...result.items);
+    notice = result.bag_notice ?? notice;
+    const nextCursor = result.next_cursor || '';
+    if (nextCursor && nextCursor === cursor) throw new Error('背包加载失败');
+    cursor = nextCursor;
+  } while (cursor);
+  return { items, notice };
+}
+
+async function loadHallInventory(force = false) {
+  if (!curId) return;
+  if (!force && _ownInventoryRequest) return _ownInventoryRequest;
+  if (!force && Date.now() - _ownInventoryAt < 30000) return;
+  const account = curId;
+  const loginAt = _loginAt;
+  const startedAt = performance.now();
+  const iconsRevision = _inventoryIconsRevision;
+  const pending = (async () => {
+    const isCurrent = () => account === curId && loginAt === _loginAt && _ownInventoryRequest === pending;
+    try {
+      const result = await fetchInventoryPages('/api/inventory?id=' + encodeURIComponent(account), isCurrent);
+      if (!result || !isCurrent()) return;
+      const { items, notice } = result;
+      window._invItems = items;
+      window._bagNotice = notice ?? curPlayer?.bag_notice ?? '';
+      _ownBagIconsRevision = iconsRevision;
+      _ownInventoryAt = iconsRevision === _inventoryIconsRevision ? Date.now() : 0;
+      const profile = _openProfileBag;
+      if (profile?.player.isMe) updateOpenProfileIcons(profile, items, iconsRevision);
+      if ($('modal').classList.contains('show')) {
+        const detail = $('modalBody').querySelector('[data-own-detail-icon]');
+        const item = detail && items.find(item => String(item.item_id) === detail.dataset.ownDetailIcon);
+        if (item) detail.innerHTML = realmItemIconHtml(item.icon);
+      }
+      syncHallInventoryPower(inventoryPowerFromItems(items), startedAt);
+      renderHallPower();
+      updateInventoryView();
+      syncSkillMaterials();
+    } catch (error) {
+      if (isCurrent()) gmkInvRender(error.message || '背包加载失败', true);
+    } finally {
+      if (isCurrent()) _ownInventoryRequest = null;
+    }
+  })();
+  _ownInventoryRequest = pending;
+  return pending;
+}
+
+document.querySelector('.shanhai-player-details').addEventListener('toggle', event => {
+  $('hallPlayerDetailsToggle').setAttribute('aria-expanded', String(event.currentTarget.open));
+  if (!event.currentTarget.open || !curId) return;
+  if (curTab !== 'profile') hallShowProfileCached();
+  if (_inventoryViewDirty) gmkInvRender();
+  loadHallInventory();
+});
+
+document.addEventListener('click', event => {
+  const pet = event.target.closest('#playerPetSlots [data-pet-item]');
+  if (pet && curId) gmkItemSheet(pet.dataset.petItem);
+});
+
+function playerProfileMeter(key, label, value, cap) {
+  const current = Math.max(0, Number(value) || 0);
+  const maximum = Math.max(1, Number(cap) || 1);
+  const pct = Math.min(100, current / maximum * 100);
+  return '<span class="player-profile-meter ' + key + '" aria-label="' + label + ' ' + current + ' / ' + maximum + '">' +
+    '<img src="images/ui/' + key + '-icon.png" alt=""><em aria-hidden="true"><i style="width:' + pct + '%"></i></em></span>';
+}
+
+function buildPlayerCard(p, uid, opts = {}) {
+  const stats = [
+    ['精神', p.spirit], ['感知', p.sense], ['体魄', p.body], ['敏捷', p.agile],
+    ['魅力', p.charm], ['血脉', p.blood], ['悟性', p.wisdom], ['觉悟', p.enlighten],
   ];
-  h += '<div style="margin-top:2.6vw;"><div style="font-size:2.6vw;color:#ffd700;font-weight:bold;margin-bottom:1.4vw;">📊 属性</div>';
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1.2vw;">';
-  attrs.forEach(a => {
-    h += '<div style="text-align:center;padding:1.4vw .6vw;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,215,0,.12);">'
-      + '<div style="font-size:2.1vw;color:rgba(255,255,255,.45);">' + a[0] + "</div>"
-      + '<div style="font-size:3.1vw;font-weight:bold;color:#ffd700;margin-top:.4vw;">' + (a[1] || 0) + "</div></div>";
-  });
-  h += "</div></div>";
-  }   // end hideStats
-  return h;
+  const canSeeBag = Boolean(p.isMe || p.isFriend);
+  const items = canSeeBag ? (opts.items || []) : [];
+  const inventoryPower = p.isMe ? _hallInventoryPower
+    : p.isFriend && !opts.inventoryError ? inventoryPowerFromItems(items) : p.inventory_power;
+  const avatar = p.avatar_thumb || p.avatar || '';
+  const avatarMarkup = avatar
+    ? '<img class="player-profile-avatar" src="' + escapeHtml(avatar) + '" alt="">'
+    : '<span class="player-profile-avatar player-profile-avatar-fallback">' + escapeHtml((p.name || '修').slice(0, 1)) + '</span>';
+  const titles = (p.titles || []).map(title => {
+    const bg = escapeHtml(title.bg_color || '#4b3822');
+    const color = escapeHtml(title.text_color || '#f1d494');
+    return '<span style="background:' + bg + ';color:' + color + '">' + escapeHtml(title.name || '') + '</span>';
+  }).join('');
+  const ordinaryItems = items.filter(item => !isPetItem(item) && Number(item.qty) > 0);
+  const inventoryHtml = canSeeBag
+    ? (opts.inventoryError ? '<div class="empty">' + escapeHtml(opts.inventoryError) + '</div>'
+      : ordinaryItems.length ? '<div class="bag-item-list player-profile-inventory">' + ordinaryItems.map(item => {
+      const name = escapeHtml(item.name || item.item_id);
+      const count = Number(item.qty) || 0;
+      const category = REALM_ITEM_CATEGORIES[item.category] ? item.category : 'item';
+      return '<button type="button" class="bag-item-row player-profile-item cat-' + category + '" data-profile-item="' + escapeHtml(item.item_id) +
+        '" title="' + name + '" aria-label="' + name + ' ×' + count + '">' +
+        '<span class="bag-item-icon" aria-hidden="true">' + realmItemIconHtml(item.icon, '📦') + '</span>' +
+        '<span class="bag-item-name">' + name + '</span><span class="bag-item-qty">×' + count + '</span></button>';
+    }).join('') + '</div>' : '<div class="empty">背包为空</div>')
+    : '<div class="player-profile-private">请添加好友才能查看物品</div>';
+  const addAction = !p.isFriend && !p.isMe
+    ? (p.requestPending
+      ? '<span class="player-profile-request-pending">好友申请已发送</span>'
+      : '<button type="button" class="player-profile-add" data-profile-add="' + escapeHtml(uid) + '" aria-label="发送好友申请" title="发送好友申请"><img src="images/ui/friend-add.png" alt=""></button>')
+    : '';
+  const duelAction = p.isFriend && !p.isMe
+    ? '<button type="button" class="player-profile-duel" data-profile-duel="' + escapeHtml(uid) + '" aria-label="好友决斗" title="好友决斗"><img src="images/ui/duel.png" alt=""></button>'
+    : '';
+  const stealAction = p.isFriend && !p.isMe && p.stealAvailable
+    ? '<button type="button" class="player-profile-steal" data-profile-steal="' + escapeHtml(uid) + '" aria-label="偷窃好友金币" title="偷窃好友金币"><img src="images/ui/steal.png" alt=""></button>'
+    : '';
+
+  return '<section class="player-profile-card">' +
+    '<div class="player-profile-head">' +
+      '<div class="player-profile-avatar-wrap">' + avatarMarkup + addAction + duelAction + stealAction + '</div>' +
+      '<div class="player-profile-main">' +
+        '<div class="player-profile-name-line"><h3>' + escapeHtml(p.name || '未命名玩家') + '</h3>' +
+          playerProfileMeter('health', '血量', p.health, playerHealthCap(p)) +
+          playerProfileMeter('mana', '蓝量', p.stock, p.stock_cap || 20) + '</div>' +
+        '<div class="player-profile-pets">' + profilePetSlots(items) + '</div>' +
+        '<div class="player-profile-titles" aria-label="称号">' + titles + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="player-profile-facts"><div><small>修行</small><b>' + escapeHtml(p.sect || '散人') + (p.attr ? ' · ' + escapeHtml(p.attr) : '') + '</b></div>' +
+      '<div><small>等级</small><b>' + (parseInt(p.lv, 10) || 1) + '</b></div><div><small>欠款</small><b>' + (parseInt(p.debt, 10) || 0) + '</b></div><div><small>奖券</small><b>' + (parseInt(p.tickets ?? p.treasure_count, 10) || 0) + '</b></div></div>' +
+    '<div class="player-profile-stats">' + stats.map(([name, value]) => '<div><small>' + name + '</small><b>' + (parseInt(value, 10) || 0) + '</b></div>').join('') + '</div>' +
+    (p.isFriend && !p.isMe ? '<p class="player-profile-bond">好友 ' + (parseInt(p.days, 10) || 0) + ' 天 · 亲密度 ' + (parseInt(p.intimacy, 10) || 0) + '</p>' : '') +
+    '<section class="player-profile-bag"><div class="profile-subhead"><h4>背包</h4>' +
+      '<div class="player-profile-currency shanhai-currency"><div><img src="images/ui/coin.png" alt="金币"><strong data-profile-gold>' + Math.max(0, Number(p.gold) || 0) +
+        '</strong></div><div><img src="images/ui/power.png" alt="战力"><strong data-profile-power>' +
+        (opts.inventoryError && !Number.isFinite(inventoryPower) ? '–' : playerPower(p, inventoryPower)) + '</strong></div></div></div>' +
+      inventoryHtml + '</section>' +
+  '</section>';
 }
 
-window.showMapPlayerModal = async function (uid, placeHint) {
+window.showMapPlayerModal = async function (uid) {
   if (!uid) return;
+  const account = curId;
+  const loginAt = _loginAt;
+  const request = ++_playerProfileRequest;
+  _openProfileBag = null;
+  const isCurrent = () => account === curId && loginAt === _loginAt && request === _playerProfileRequest;
   let res;
-  try { res = await api("/api/playerInfo?uid=" + encodeURIComponent(uid) + "&dm=" + encodeURIComponent(curId || "")); } catch (e) { res = null; }
-  if (!res || res.error) return toast((res && res.error) || "加载失败", "err");
-  const p = res.player || {};
-  // 地区名：优先用传入的地点（地图上点圆点时已知），否则按 place_id 找
-  let placeName = "--";
-  if (placeHint && placeHint.name) placeName = placeHint.name;
-  else if (p.place_id) { const pl = PLACES.find(x => String(x.id) === String(p.place_id)); if (pl) placeName = pl.name; }
-  let html = buildPlayerCard(p, uid, { placeName: placeName });
-  if (!p.isFriend && !p.isMe) {
-    html += '<div style="margin-top:3.2vw;text-align:center;"><button class="action-btn" onclick="mapAddFriend(\'' + escapeHtml(uid) + '\')"><img class="btn-bg-img" src="btn_bg.png"><span class="btn-text">➕ 添加好友</span></button></div>';
+  try { res = await api('/api/playerInfo?uid=' + encodeURIComponent(uid) + '&dm=' + encodeURIComponent(account || '')); }
+  catch (error) { res = null; }
+  if (!isCurrent()) return;
+  if (!res || res.error) return toast((res && res.error) || '加载失败', 'err');
+  const player = res.player || {};
+  const friendBagPath = '/api/friendInventory?id=' + encodeURIComponent(account) + '&friendUid=' + encodeURIComponent(uid);
+  const iconsRevision = _inventoryIconsRevision;
+  let items = [];
+  let inventoryError = '';
+  if (player.isMe) {
+    await loadHallInventory();
+    items = window._invItems || [];
+  } else if (player.isFriend) {
+    try {
+      const inventory = await fetchInventoryPages(friendBagPath, isCurrent);
+      items = inventory?.items || [];
+    } catch (error) {
+      inventoryError = error.message || '好友背包加载失败';
+    }
   }
-  showModal("玩家 · " + (p.name || ""), html, null, "关闭", null, true);
+  if (!isCurrent()) return;
+  const dialog = $('playerProfileModal');
+  const body = $('playerProfileBody');
+  body.innerHTML = buildPlayerCard(player, uid, { items, inventoryError });
+  if (player.isMe || player.isFriend) {
+    _openProfileBag = { player, items, path: friendBagPath, revision: player.isMe ? _ownBagIconsRevision : iconsRevision, request };
+  }
+  const add = body.querySelector('[data-profile-add]');
+  add?.addEventListener('click', () => mapAddFriend(add.dataset.profileAdd, add));
+  const duel = body.querySelector('[data-profile-duel]');
+  duel?.addEventListener('click', () => duelChooseGame(duel.dataset.profileDuel, player.name || '好友', true));
+  const steal = body.querySelector('[data-profile-steal]');
+  steal?.addEventListener('click', () => stealFromPlayerProfile(uid, steal));
+  body.querySelectorAll('[data-profile-item], [data-pet-item]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (player.isMe && button.dataset.petItem) gmkItemSheet(button.dataset.petItem);
+      else showMapProfileItem(player, items, button.dataset.profileItem ?? button.dataset.petItem);
+    });
+  });
+  dialog.setAttribute('aria-label', '行旅资料 · ' + (player.name || ''));
+  dialog.inert = _modalIsOpen;
+  dialog.classList.add('show');
+  dialog.querySelector('.modal').scrollTop = 0;
 };
-window.mapAddFriend = async function (uid) {
-  if (!uid) return;
-  const res = await api("/api/friendRequest", { id: curId, friendUid: uid });
-  if (res && res.error) return toast(res.error, "err");
-  toast("好友申请已发送");
-  closeModal();
+
+function closePlayerProfile() {
+  _playerProfileRequest++;
+  _openProfileBag = null;
+  $('playerProfileModal').classList.remove('show');
+  $('playerProfileBody').replaceChildren();
+}
+
+async function stealFromPlayerProfile(friendUid, button) {
+  if (!curId || !friendUid || button.disabled) return;
+  const playerId = curId;
+  const loginAt = _loginAt;
+  button.disabled = true;
+  const result = await api('/api/steal/try', { dm: playerId, friendUid });
+  if (curId !== playerId || _loginAt !== loginAt) return;
+  const stolen = Number(result?.stolen) || 0;
+  if ($('playerProfileBody').contains(button)) {
+    if (result?.ok) {
+      const balance = button.closest('.player-profile-card').querySelector('[data-profile-gold]');
+      balance.textContent = Math.max(0, Number(balance.textContent) - stolen);
+      button.remove();
+    } else if (String(result?.error || '').includes('今天已经偷过')) {
+      button.remove();
+    } else {
+      button.disabled = false;
+    }
+  }
+  if (!result?.ok) return toast(result?.error || '偷窃失败', 'err');
+  toast('💰 偷到 ' + stolen + ' 玄币！', 'ok', 1800);
+  refreshPlayerFromServer();
+}
+
+function showMapProfileItem(player, items, itemId) {
+  const item = (items || []).find(entry => String(entry.item_id) === String(itemId));
+  if (!item) return;
+  const body = '<div class="item-sheet-hero"><div class="item-sheet-thumb" data-profile-detail-icon="' + escapeHtml(item.item_id) +
+    '">' + realmItemIconHtml(item.icon, '📦') + '</div>' +
+    '<div><h3 class="item-sheet-name">' + escapeHtml(item.name || item.item_id) + '</h3><div class="item-sheet-meta"><span class="item-sheet-qty">×' + (parseInt(item.qty, 10) || 0) + '</span></div></div></div>' +
+    '<div class="item-sheet-body"><div class="item-sheet-effect">' + escapeHtml(effectToTextClient(item.effect) || '暂无效果说明') + '</div>' +
+    (item.desc ? '<p class="item-sheet-desc">' + escapeHtml(item.desc) + '</p>' : '') + '</div>' +
+    (player.isMe ? '<div class="item-sheet-ops"><button type="button" class="realm-button realm-primary" data-profile-item-use="' + escapeHtml(item.item_id) + '">使用</button></div>' : '');
+  showModal('道具详情', body, null, '关闭', null, true, () => {
+    const use = $('modalBody')?.querySelector('[data-profile-item-use]');
+    use?.addEventListener('click', () => {
+      closeModal();
+      if (player.isMe) window.gmkItemSheet(use.dataset.profileItemUse);
+      else toast('只能使用自己背包里的道具', 'err');
+    });
+  }, false, { replace: true });
+}
+
+window.mapAddFriend = async function (uid, button) {
+  if (!uid || !curId || button.disabled) return;
+  const account = curId;
+  const loginAt = _loginAt;
+  button.disabled = true;
+  const res = await api('/api/friendRequest', { dm: account, friendUid: uid });
+  if (account !== curId || loginAt !== _loginAt) return;
+  if (!res?.ok) {
+    button.disabled = false;
+    return toast(res?.error || '好友申请发送失败', 'err');
+  }
+  if ($('playerProfileBody').contains(button)) {
+    const pending = document.createElement('span');
+    pending.className = 'player-profile-request-pending';
+    pending.textContent = '好友申请已发送';
+    button.replaceWith(pending);
+  }
+  toast('好友申请已发送', 'ok');
 };
+
+let _itemDragIntent = null;
+let _itemDragActive = null;
+let _itemDragSuppressClick = false;
+
+function itemDropTarget(x, y) {
+  const actions = [...$('xuanjinItemActions').querySelectorAll('button'), $('realmStartKey')];
+  return actions.find(button => {
+    const rect = button.getBoundingClientRect();
+    return rect.width > 0 && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  });
+}
+
+function moveItemGhost(x, y) {
+  const ghost = $('xuanjinItemGhost');
+  ghost.style.left = x + 'px';
+  ghost.style.top = y + 'px';
+  const target = itemDropTarget(x, y);
+  const launcher = $('realmLauncher');
+  launcher.querySelector('.is-drop-target')?.classList.remove('is-drop-target');
+  target?.classList.add('is-drop-target');
+}
+
+function stopItemDrag() {
+  const wasDragging = Boolean(_itemDragActive);
+  clearTimeout(_itemDragIntent?.timer);
+  _itemDragIntent = null;
+  _itemDragActive = null;
+  document.body.classList.remove('xuanjin-item-dragging');
+  if (wasDragging && !$('realmStartKey').classList.contains('launching')) playLauncherSound(false);
+  $('xuanjinItemActions').hidden = true;
+  $('xuanjinItemGhost').hidden = true;
+  const launcher = $('realmLauncher');
+  launcher.querySelector('.is-drop-target')?.classList.remove('is-drop-target');
+  if (_inventoryViewDirty && $('hallPlayerDetails').open) {
+    requestAnimationFrame(() => {
+      if (_inventoryViewDirty) updateInventoryView();
+    });
+  }
+}
+
+function beginItemDrag(intent) {
+  if (_itemDragIntent !== intent || !intent.source.isConnected || !curId || _modalIsOpen) return;
+  _itemDragActive = intent;
+  _itemDragSuppressClick = true;
+  document.body.classList.add('xuanjin-item-dragging');
+  playLauncherSound(true, true);
+  $('xuanjinItemActions').hidden = false;
+  const ghost = $('xuanjinItemGhost');
+  ghost.innerHTML = realmItemIconHtml(intent.item.icon);
+  ghost.hidden = false;
+  moveItemGhost(intent.x, intent.y);
+}
+
+function finishItemDrag(event) {
+  if (event.pointerId !== _itemDragIntent?.pointerId) return;
+  if (!_itemDragActive || event.type !== 'pointerup') {
+    _itemDragSuppressClick = false;
+    stopItemDrag();
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  const button = itemDropTarget(event.clientX, event.clientY);
+  const item = _itemDragActive.item;
+  stopItemDrag();
+  if (!button) return;
+  if (button.id === 'realmStartKey') {
+    if (item.hide_use === true || item.isPassive === true) return toast('这件道具无法主动使用', 'err', 1500);
+    return useItem(item.item_id, true);
+  }
+  if (button.dataset.itemAction === 'give') {
+    if (item.hide_gift === true || item.category === 'bind') return toast('这件道具无法赠送', 'err', 1500);
+    return giveItemToPlayer(item.item_id, item.name || item.item_id);
+  }
+  if (button.dataset.itemAction === 'discard') return discardItem(item.item_id);
+}
+
+const hallDraggableItem = '.shanhai-details-body :is(.inv-card, [data-owned-item])';
+
+document.addEventListener('pointerdown', event => {
+  if (_itemDragIntent || event.button !== 0 || event.isPrimary === false) return;
+  _itemDragSuppressClick = false;
+  if (_modalIsOpen) return;
+  const source = event.target.closest?.(hallDraggableItem);
+  if (!source) return;
+  const itemKey = source.dataset.itemKey || source.dataset.petItem;
+  const item = (window._invItems || []).find(entry => String(entry.item_id) === itemKey);
+  if (!item) return;
+  const audioContext = _sfxCtxGet();
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  const intent = { pointerId: event.pointerId, source, item, x: event.clientX, y: event.clientY, timer: 0 };
+  intent.timer = setTimeout(() => beginItemDrag(intent), 380);
+  _itemDragIntent = intent;
+}, true);
+
+window.addEventListener('pointermove', event => {
+  const intent = _itemDragIntent;
+  if (event.pointerId !== intent?.pointerId) return;
+  if (event.pointerType === 'mouse' && (event.buttons & 1) === 0) {
+    stopItemDrag();
+    return;
+  }
+  if (_itemDragActive) {
+    event.preventDefault();
+    moveItemGhost(event.clientX, event.clientY);
+  } else if (Math.hypot(event.clientX - intent.x, event.clientY - intent.y) > 12) {
+    stopItemDrag();
+  }
+}, { capture: true, passive: false });
+
+window.addEventListener('pointerup', finishItemDrag, true);
+window.addEventListener('pointercancel', finishItemDrag, true);
+window.addEventListener('blur', stopItemDrag);
+document.addEventListener('touchmove', event => {
+  if (_itemDragActive && event.cancelable) event.preventDefault();
+}, { capture: true, passive: false });
+document.addEventListener('dragstart', event => {
+  if (event.target.closest?.(hallDraggableItem)) event.preventDefault();
+});
+document.addEventListener('contextmenu', event => {
+  if (event.target.closest?.(hallDraggableItem)) event.preventDefault();
+});
+document.addEventListener('click', event => {
+  if (!_itemDragSuppressClick || event.detail === 0) return;
+  _itemDragSuppressClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
 
 // ===== 地图附加层：雷区（毒圈）+ 宝箱 =====
-async function loadMapObjects() {
-  const box = document.getElementById("mapExtra");
-  if (!box) return;
+async function loadMapObjects(prefetched) {
+  const box = $('mapExtra');
+  const geometry = window.ShanhaiGeometry;
+  if (!box || !geometry) return;
+  const account = curId;
+  const loginAt = _loginAt;
   let res;
-  try { res = await api("/api/map/objects"); } catch (e) { return; }
-  if (!res || !res.ok) return;
-  let html = "";
-  (res.zones || []).forEach(z => {
-    const left = (z.cx - z.r) / 20 * 100, top = (z.cy - z.r) / 12 * 100;
-    const w = (2 * z.r) / 20 * 100, h = (2 * z.r) / 12 * 100;
-    html += '<div class="map-zone" style="left:' + left + "%;top:" + top + "%;width:" + w + "%;height:" + h + "%;background-image:url(" + z.image + ");opacity:" + (z.opacity != null ? z.opacity : 0.45) + (z.allow_enter ? "" : ";box-shadow:0 0 3vw rgba(255,0,0,.7) inset") + ';" title="' + escapeHtml(z.name || "") + '"></div>';
-  });
-  (res.chests || []).forEach(c => {
-    const m = /^([A-Z])(\d{1,2})$/.exec(String(c.cell || "").toUpperCase());
-    if (!m) return;
-    const col = m[1].charCodeAt(0) - 65, row = parseInt(m[2], 10) - 1;
-    if (col < 0 || col > 19 || row < 0 || row > 11) return;
-    const left = (col + 0.5) / 20 * 100, top = (row + 0.5) / 12 * 100;
-    html += '<img class="map-chest" src="' + c.icon + '" style="left:' + left + "%;top:" + top + '%;" title="' + escapeHtml(c.name || "宝箱") + '">';
-  });
-  box.innerHTML = html;
+  try { res = prefetched || await api('/api/map/objects'); } catch (e) { return; }
+  if (!res?.ok || curId !== account || _loginAt !== loginAt) return;
+  const time = Number(res.now) || 0;
+  if (time && time < _mapObjectsTime) return;
+  _mapObjectsTime = Math.max(_mapObjectsTime, time);
+  const zones = res.zones || [];
+  const chests = res.chests || [];
+  const signature = JSON.stringify([zones, chests.map(c => [c.cell, c.place_id, c.name, c.icon])]);
+  if (_mapObjectsSignature === signature) return;
+  _mapObjectsSignature = signature;
+  window.shanhaiMap.paintZones(zones);
+  const nodes = document.createDocumentFragment();
+  for (const chest of chests) {
+    const cell = geometry.parseCell(chest.cell);
+    if (!cell) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'map-chest';
+    button.dataset.chestCell = cell.position;
+    if (chest.place_id) button.dataset.chestPlace = chest.place_id;
+    button.title = chest.name || '宝箱';
+    button.setAttribute('aria-label', button.title);
+    window.ShanhaiMapView.placeAtPoint(button, geometry.cellPoint(cell.position));
+    const icon = document.createElement('img');
+    icon.src = chest.icon || 'imgs/chest/chest_normal.png';
+    icon.alt = '';
+    icon.draggable = false;
+    button.appendChild(icon);
+    nodes.appendChild(button);
+  }
+  box.replaceChildren(nodes);
 }
 window.loadMapObjects = loadMapObjects;
 
-
-
-
-// 旧名保留兼容（防止别处调用）
-
-function highlightMyPlace() {
-
-  highlightPlaces();
-
-}
-
-
-
-// 找某个 cell 上 place 的在线玩家列表（用于点击 cell 显示玩家）
-
-function findCellPlayers(cellKey) {
-
-  if (!PLACES || !cellKey) return null;
-
-  const place = PLACES.find(p => {
-
-    const pcells = Array.isArray(p.cell) ? p.cell : (p.cell ? [p.cell] : []);
-
-    return pcells.includes(cellKey) && (p.playersAt || []).length > 0;
-
-  });
-
-  return place ? { place, players: place.playersAt } : null;
-
-}
-
-
-
-async function onCellClick(cell) {
+async function onCellClick(cell, placeId) {
 
 
   curCell = cell;
+  const playerId = curId;
+  const loginAt = _loginAt;
 
-  // 查询该格子是否有地图
-
+  const places = PLACES.filter(place => place.enabled && window.ShanhaiGeometry.containsCell(place.cell, cell));
+  const known = places.find(place => String(place.id) === placeId) || places[0];
+  if (known) {
+    showPlaceInfo(known, cell);
+    return;
+  }
   const res = await api('/api/placeAt', { cell });
+  if (curId !== playerId || _loginAt !== loginAt || curCell !== cell) return;
 
 
   if (!res.ok || !res.place) {
@@ -6404,7 +7004,7 @@ async function onCellClick(cell) {
 
   // 同城玩家列表与加好友按钮统一只在「同城娱乐」入口里出现
 
-  showPlaceInfo(res.place);
+  showPlaceInfo(res.place, cell);
 
 }
 
@@ -6580,6 +7180,7 @@ async function showPlaceInfoByCell(cell) {
 
   if (!res.ok || !res.place) return toast('该格子未定义地图', 'err');
 
+  curCell = cell;
   showPlaceInfo(res.place);
 
 }
@@ -6621,85 +7222,53 @@ function _playerIsAtPlace(place) {
   const targetId = String(place.id == null ? '' : place.id).trim();
   // place_id 和当前格子都可能是权威值，任意一个匹配就算“人在这个区域”
   if (pid && targetId && pid === targetId) return true;
-  const myCell = String(curPlayer.current_cell == null ? '' : curPlayer.current_cell).trim().toUpperCase();
-  if (!myCell) return false;
-  const raw = Array.isArray(place.cell) ? place.cell : String(place.cell || '').split(',');
-  return raw.some(function (c) {
-    return String(c || '').trim().toUpperCase() === myCell;
-  });
+  return window.ShanhaiGeometry.containsCell(place.cell, curPlayer.current_cell);
 }
 
-function _mapPlaceInfoHtml(place) {
-  return `<article class="place-info">
-    <header class="realm-panel-head"><h2 class="realm-section-title"><span class="realm-command-icon" aria-hidden="true"><img src="realm-icons/map.webp" alt="" width="96" height="96"></span><span class="place-name">${escapeHtml(place.name)}</span></h2>
-      <button type="button" class="realm-return" onclick="mapDockClose()">关闭</button>
-    </header>
-    ${place.image ? `<div class="place-image"><img src="${escapeHtml(place.image)}" alt=""></div>` : ''}
-    ${place.content ? `<div class="place-content"><div class="pc-inner">${place.content}</div></div>` : ''}
-  </article>`;
+function openShanhaiPlaceDetails(place, cell) {
+  const here = _playerIsAtPlace(place);
+  const name = place.name || '地点';
+  const heading = '<header class="map-place-head"><h2>' + escapeHtml(name) + '</h2>' +
+    '<button type="button" class="hall-panel-close" data-place-close aria-label="关闭地点详情" title="关闭"></button></header>';
+  const actions = '<div class="shanhai-place-actions">' +
+    '<button type="button" class="realm-button realm-primary" data-shanhai-travel>立即前往</button>' +
+    '<button type="button" class="realm-button" data-shanhai-entertainment' + (here ? '' : ' disabled title="抵达后可闲逛"') + '>闲逛一下</button>' +
+    '</div>';
+  const image = place.image ? '<figure class="place-image"><img src="' + escapeHtml(place.image) + '" alt="" decoding="async"></figure>' : '';
+  const description = place.content || '<p class="map-place-empty">暂无地点介绍</p>';
+  const article = '<article class="map-place-info">' + image + '<div class="place-content">' + description + '</div></article>';
+  showModal(name, '<section class="map-place-details">' + heading + actions + article + '</section>',
+    null, '关闭', null, true, () => {
+      const body = $('modalBody');
+      body.querySelector('[data-place-close]').onclick = closeModal;
+      body.querySelector('[data-shanhai-travel]').onclick = async () => {
+        closeModal();
+        try { await doTravel(place, cell); }
+        catch (e) { toast('前往失败：' + (e.message || e), 'err'); }
+      };
+      body.querySelector('[data-shanhai-entertainment]').onclick = () => {
+        closeModal();
+        curViewPlace = place;
+        curCell = cell;
+        entertainment(place.id);
+      };
+    }, true);
 }
 
-function showPlaceInfo(place) {
+function showPlaceInfo(place, selectedCell = curCell) {
   if (typeof place === 'string') place = PLACES.find(p => p.id === place);
   if (!place) return toast('找不到地图数据', 'err');
+  if (!place.enabled) return hidePlaceInfo();
   curViewPlace = place;
-  const dock = $("mapDock");
-  const info = $("placeInfo");
-  if (!place.enabled) {
-    if (dock) { dock.style.display = "none"; dock.innerHTML = ""; }
-    if (info) { info.style.display = "none"; info.innerHTML = ""; }
-    return;
-  }
-  if (!dock) return;
-  const isHere = _playerIsAtPlace(place);
-  // 三个按钮：前往 / 闲逛 / 关闭；没到达的区域，闲逛保持浅色不可点
-  dock.innerHTML =
-      '<button class="dock-btn" title="立即前往" onclick="mapDockGo()"><img src="icon_go.png" alt=""></button>'
-    + '<button class="dock-btn" title="' + (isHere ? '闲逛一下' : '需先到达该区域') + '" onclick="mapDockFun()" ' + (isHere ? '' : 'disabled') + '><img src="icon_fun.png" alt=""></button>'
-    + '<button class="dock-btn dock-x" title="关闭" onclick="mapDockClose()"><img src="icon_x.png" alt=""></button>';
-  dock.style.display = "flex";
-  if (info) {
-    info.innerHTML = _mapPlaceInfoHtml(place);
-    info.style.display = "block";
-  }
-  if (window._dockTimer) clearTimeout(window._dockTimer);
-  window._dockTimer = setTimeout(function () {
-    const ip = $("placeInfo");
-    if (ip && ip.style.display === "block" && ip.innerHTML) return;
-    window.mapDockClose();
-  }, 5000);
+  curCell = window.ShanhaiGeometry.resolveCell(place.cell, selectedCell);
+  openShanhaiPlaceDetails(place, curCell);
 }
-
-window.mapDockGo = async function () {
-  const p = curViewPlace;
-  if (!p) return;
-  if (!p.enabled) return toast('该区域未开启', 'err');
-  window.mapDockClose();                 // 先收掉按钮组
-  try { await doTravel(p); } catch (e) { toast('前往失败：' + (e.message || e), 'err'); }
-};
-window.mapDockFun = function () {
-  const p = curViewPlace;
-  if (!p) return;
-  if (!_playerIsAtPlace(p)) return toast('需要先到达「' + (p.name || p.id) + '」才能闲逛', 'err');
-  entertainment(p.id);
-};
-window.mapDockClose = function () {
-  const dock = $("mapDock"), info = $("placeInfo");
-  if (dock) { dock.style.display = "none"; dock.innerHTML = ""; }
-  if (info) { info.style.display = "none"; info.innerHTML = ""; }
-};
-// 兼容旧调用：现在简介已经随地区点击直接显示，不再需要放大镜
-window.mapDockInfo = function () {
-  if (curViewPlace) showPlaceInfo(curViewPlace);
-};
-
-
 
 // 隐藏所有 content-* tab 面板（统一入口）
 
 function hideAllContentPanels() {
 
-  ['profile','map','posts','shop','announce','inventory','skills','friends'].forEach(t => {
+  ['map','posts','shop','announce','skills','friends'].forEach(t => {
 
     const el = $("content-" + t);
 
@@ -6711,24 +7280,10 @@ function hideAllContentPanels() {
 
 
 
-// 关闭 placeInfo（所有 tab 切换 + 返回按钮共用）
-
+// 关闭地图地点卡（切换页面和返回主页时共用）
 function hidePlaceInfo() {
-
-  const c = $("placeInfo");
-
-  if (c) c.style.display = 'none';
-
-  const dock = $("mapDock");
-  if (dock && dock.style.display !== 'none') {
-    dock.style.display = 'none';
-    dock.innerHTML = '';
-  }
-
+  curViewPlace = null;
 }
-
-
-
 
 async function entertainment(placeId) {
 
@@ -6776,39 +7331,29 @@ async function entertainment(placeId) {
 
 async function showHangOutModal(place, players) {
 
-  let jobInfo = { working_job: null, daily_done: 0, daily_max: 3 };
-
-  // 兜底：uid 为空时尝试从后端再拉一次玩家数据，确保 uid 在
+  const account = curId;
+  const loginAt = _loginAt;
   if (curPlayer && !curPlayer.uid && curId) await refreshPlayerFromServer();
-
-  if (curPlayer && curPlayer.uid) {
-
-    try {
-
-      const r = await api('/api/getMyJob?uid=' + encodeURIComponent(curPlayer.uid));
-
-      if (r && r.ok) jobInfo = r;
-
-    } catch (e) {}
-
-  }
-
+  if (curId !== account || _loginAt !== loginAt || !curPlayer) return;
+  const uid = encodeURIComponent(curPlayer.uid || '');
+  let jobInfo = { working_job: null, daily_done: 0, daily_max: 3 };
   let jobs = [];
   let jobsApiError = '';
-  let jobsDebug = null;
+  let rotation = null;
 
   try {
-
-    const r = await api('/api/listJobsForPlayer?uid=' + encodeURIComponent(curPlayer.uid||'') + '&place_id=' + encodeURIComponent(place.id));
-
-    if (r && r.ok) {
-      jobs = r.jobs || [];
-      jobsDebug = r.debug || null;
-    } else if (r && r.error) {
-      jobsApiError = r.error;
+    const result = await api('/api/listJobsForPlayer?uid=' + uid + '&place_id=' + encodeURIComponent(place.id));
+    if (result?.ok) {
+      jobs = result.jobs || [];
+      rotation = result.work_rotation;
+      jobInfo = result.daily_max ? result : await api('/api/getMyJob?uid=' + uid);
+    } else {
+      jobsApiError = result?.error || '工作列表加载失败';
     }
-
-  } catch (e) { jobsApiError = String(e && e.message || e); }
+  } catch (error) {
+    jobsApiError = error.message || '工作列表加载失败';
+  }
+  if (curId !== account || _loginAt !== loginAt || !curPlayer) return;
 
   const list = (players || []).filter(p => p.uid !== curPlayer.uid);
 
@@ -6900,7 +7445,10 @@ async function showHangOutModal(place, players) {
 
     } else {
 
-  body += `<div style="font-size:3vw;color:rgba(255,255,255,.45);padding:2vw 0;text-align:center;">暂无工作</div>`;
+      const message = jobsApiError || (rotation?.enabled
+        ? (rotation.place_name ? '本轮仅在「' + rotation.place_name + '」开放工作' : '本轮暂无开放工作的地点')
+        : '暂无工作');
+      body += '<p style="text-align:center;color:#ddc598">' + escapeHtml(message) + '</p>';
 
     }
 
@@ -7124,13 +7672,11 @@ async function handlePlaceBtn(action, placeId) {
 
 
 
-function backToProfile(showPanel = false) {
+function backToProfile() {
   hidePlaceInfo();
+  document.querySelector('.shanhai-player-details').open = false;
   hallShowProfileCached();
-  if (showPanel) $('content-profile').scrollIntoView({ block: 'start' });
 }
-
-
 
 async function goPlace(placeId) {
 
@@ -7187,16 +7733,22 @@ function closeTravelModal() {
 
 // 实际执行 travel（多 cell place：必须把玩家点进的那个具体 cell 告诉后端）
 
-async function doTravel(place) {
+async function doTravel(place, selectedCell = curCell) {
 
-  const placeCells = Array.isArray(place.cell) ? place.cell : (place.cell ? [place.cell] : []);
-
-  const cellKey = curCell && placeCells.includes(curCell) ? curCell : (placeCells[0] || '');
-  const res = await api('/api/travel', { dm: curId, placeId: place.id, cell: cellKey });
+  const geometry = window.ShanhaiGeometry;
+  const cellKey = geometry.resolveCell(place.cell, selectedCell);
+  const legacyKey = _mapGridVersion < geometry.gridVersion &&
+    geometry.cellList(place.cell).find(key => geometry.containsCell(key, cellKey));
+  const res = await api('/api/travel', { dm: curId, placeId: place.id, cell: legacyKey || cellKey });
   if (res.error) return toast(res.error, 'err');
 
   curPlayer = res.player;
+  hidePlaceInfo();
   if (res.cell) curCell = res.cell;
+  if (res.cell && _hallStarted) {
+    window.shanhaiMap?.focusCell(res.cell, 1.28);
+    showSelfArrival();
+  }
   renderPlayer();
   highlightPlaces();
   if (res.left_job_place_id) {
@@ -7220,10 +7772,6 @@ async function doTravel(place) {
       sysTip(_cm, "system");
     }
 
-  try { await loadMapObjects(); } catch (e) {}
-
-  //   只关闭地区详情并刷新地图，让当前地图页面保持不动
-  try { hidePlaceInfo(); } catch (e) { }
   try { await loadMap(); } catch (e) { }
   if (curTab === 'map') {
     try { hallRevealContent('map'); } catch (e) { }
@@ -7236,15 +7784,39 @@ async function doTravel(place) {
 // ============ 大厅导航 / 齿轮加载 ============
 
 let _hallNavBusy = false;
+let _hallWheelAudioActive = false;
 
 function _hallSleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 function hallSpinStart() {
-  $('hallHero')?.classList.add('spinning');
+  const row = $('hallHero');
+  if (!row?.classList.contains('spinning')) {
+    playLauncherSound(true, true);
+    _hallWheelAudioActive = true;
+  }
+  row?.classList.add('spinning');
+}
+
+function pulseCurrencyIcon(key, value) {
+  const icon = document.querySelector('#hallPlayer [data-currency-icon="' + key + '"]');
+  if (!icon) return;
+  const nextValue = String(Number(value) || 0);
+  const previousValue = icon.dataset.lastValue;
+  icon.dataset.lastValue = nextValue;
+  if (previousValue === undefined || previousValue === nextValue) return;
+  clearTimeout(icon._currencyPulseTimer);
+  icon.classList.remove('is-changing');
+  void icon.offsetWidth;
+  icon.classList.add('is-changing');
+  icon._currencyPulseTimer = setTimeout(() => icon.classList.remove('is-changing'), 900);
 }
 
 function hallSpinStop() {
   $('hallHero')?.classList.remove('spinning');
+  if (_hallWheelAudioActive) {
+    _hallWheelAudioActive = false;
+    playLauncherSound(false);
+  }
 }
 
 function hallActiveNav(tab) {
@@ -7264,7 +7836,6 @@ function hallRevealContent(tab) {
   const ip = $('infoPanel');
   if (ip) ip.scrollTop = 0;
   hallActiveNav(tab);
-  try { if (typeof fitPlayerDots === 'function') fitPlayerDots(); } catch (e) { }
 }
 
 // 技能内嵌在个人信息里：返回只显示缓存的个人信息，不重新请求
@@ -7558,6 +8129,14 @@ const HALL_SPIN_MIN_MS = 220;
 async function hallNav(tab, opts) {
   if (_hallNavBusy) return;
   opts = opts || {};
+  if (tab !== 'profile') {
+    const playerDetails = document.querySelector('.shanhai-player-details');
+    if (playerDetails) playerDetails.open = false;
+  }
+  if (tab === 'skills') {
+    if (!await switchTab(tab)) toast('修行界面加载失败，请重试', 'err', 2200);
+    return;
+  }
   if (['posts', 'friends', 'shop', 'inventory', 'announce', 'map'].indexOf(tab) >= 0) _clearHallBadge(tab);
   _hallNavBusy = true;
   const useSpin = _wheelSpinEnabled && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7643,7 +8222,6 @@ function hallOpenEntertainment() {
 async function switchTab(tab, opts) {
   opts = opts || {};
   if (tab === 'shop' && !requireHealth()) return false;   // 特殊商城
-  if (tab === 'inventory' && !requireHealth()) return false;   // 背包物品（健康为 0 不能开??
 
   if (tab === 'posts'    && !GAME_CONFIG.world_channel_enabled)  { sysTip('系统调整中', 'chat'); return false; }
   if (tab === 'shop'     && !GAME_CONFIG.special_mall_enabled)   { sysTip('系统调整中', 'chat'); return false; }
@@ -7680,14 +8258,10 @@ async function switchTab(tab, opts) {
     if (tab === 'profile') {
       renderPlayer();
       await loadMap();
-      if (typeof showSkills === 'function' && (opts.force || Date.now() - (window._skillsAt || 0) > 15000)) {
-        await showSkills();
-      }
-      try { refreshSignBtn(); } catch (e) { }
     }
     else if (tab === 'map') await loadMap();
     else if (tab === 'posts') await loadPosts();
-    else if (tab === 'inventory') await loadInventoryTab();
+    else if (tab === 'skills') await showSkills();
     else if (tab === 'shop') await loadShop();
     else if (tab === 'announce') await loadAnnouncementDetail();
     else if (tab === 'friends') await showFriends();
@@ -7701,9 +8275,7 @@ async function switchTab(tab, opts) {
 
 
 (function () {
-  // 左→右：地图 ← 个人信息 ← 背包 ← 商城
-  // 信息页左→右滑 = 地图；信息页右→左滑 = 背包
-  var ORDER = ['map', 'profile', 'inventory', 'shop'];
+  var ORDER = ['map', 'profile', 'shop'];
   var sx = 0, sy = 0, arming = false;
   function onStart(e) {
     if (!e.touches || e.touches.length !== 1) { arming = false; return; }
@@ -7753,8 +8325,21 @@ function realmSearchSummary(query, count, itemLabel) {
 }
 
 function realmItemIconHtml(icon, fallback = '🎁') {
-  if (typeof icon === 'string' && icon.startsWith('data:image/')) {
-    return `<img src="${escapeHtml(icon)}" alt="">`;
+  if (typeof icon === 'string' && /^data:image\//i.test(icon)) return `<img src="${escapeHtml(icon)}" alt="">`;
+  if (typeof icon === 'string' && (/^(?:https?:\/\/|\/|\.\/|images\/|imgs\/|realm-icons\/)/i.test(icon) ||
+      /^[^:?#]+\.(?:png|jpe?g|gif|webp|svg|avif|ico)(?:[?#].*)?$/i.test(icon))) {
+    let src = icon;
+    if (_inventoryIconsRevision > 0) {
+      try {
+        const url = new URL(icon, location.href);
+        const signed = [...url.searchParams.keys()].some(key => /sign(?:ature)?|token/i.test(key));
+        if (!signed) {
+          url.searchParams.set('icons', _inventoryIconsRevision);
+          src = url.href;
+        }
+      } catch {}
+    }
+    return `<img src="${escapeHtml(src)}" alt="">`;
   }
   return `<span>${escapeHtml(icon || fallback)}</span>`;
 }
@@ -8975,13 +9560,39 @@ window.gmkShopSearch = function () {
   loadShop();
 };
 window.gmkShopClear = function () { window._shopKw = ''; loadShop(); };
-async function loadShop(keepCategories = false) {
+let _shopCacheItems = null;
+let _shopCacheAt = 0;
+let _shopRequest = null;
+
+function invalidateShopCache() {
+  _shopCacheItems = null;
+  _shopCacheAt = 0;
+}
+
+async function loadShop(keepCategories = false, forceRefresh = false) {
   const panel = $("realm-body-shop");
   const priorCategories = keepCategories
     ? new Map(Array.from(panel.querySelectorAll('[data-collapse-key]'), section =>
         [section.dataset.collapseKey, section.classList.contains('collapsed')]))
     : new Map();
-  const res = await api('/api/shop');
+  let res;
+  if (!forceRefresh && _shopCacheItems && Date.now() - _shopCacheAt < 30000) {
+    res = { ok: true, items: _shopCacheItems };
+  } else if (!forceRefresh && _shopRequest) {
+    res = await _shopRequest;
+  } else {
+    const request = api('/api/shop').then(result => {
+      if (result?.ok && Array.isArray(result.items)) {
+        _shopCacheItems = result.items;
+        _shopCacheAt = Date.now();
+      }
+      return result;
+    }).finally(() => {
+      if (_shopRequest === request) _shopRequest = null;
+    });
+    _shopRequest = request;
+    res = await request;
+  }
   const items = window._shopItems = (res.ok && res.items) ? res.items : [];
   const rawKw = String(window._shopKw || '');
   const kw = rawKw.trim().toLowerCase();
@@ -9008,17 +9619,17 @@ async function loadShop(keepCategories = false) {
       const soldOut = typeof it.stock === 'number' && it.stock <= 0;
       const name = escapeHtml(it.name);
       const favorite = favorites.has(String(it.id));
-      return `<button type="button" class="shop-item${soldOut ? ' sold-out' : ''}" data-id="${escapeHtml(it.id)}" title="${name}">
+      return `<button type="button" class="shop-item cat-${category}${soldOut ? ' sold-out' : ''}" data-id="${escapeHtml(it.id)}" title="${name}">
         <span class="shop-icon" aria-hidden="true">${realmItemIconHtml(it.icon, '📦')}</span>
         <span class="shop-name">${name}</span>
-        <span class="shop-price">${soldOut ? '售罄' : escapeHtml(it.price) + ' 玄币'}</span>
+        <span class="shop-price">${soldOut ? '—' : '<img src="images/ui/coin.png" alt="">' + escapeHtml(it.price)}</span>
         ${favorite ? '<span class="shop-item-star" aria-label="已收藏">★</span>' : ''}
       </button>`;
     });
 
     const collapsed = !kw && (priorCategories.get(pageKey) ?? GAME_CONFIG.shop_categories_collapsed !== false);
     const cards = entries.length ? pagerSlice(pageKey).map(_pagerRender[pageKey]).join('') : '<div class="empty">该分类暂无商品</div>';
-    html += `<div class="collapse-wrap${collapsed ? ' collapsed' : ''}" data-collapse-key="${pageKey}">
+    html += `<div class="collapse-wrap shop-category-${category}${collapsed ? ' collapsed' : ''}" data-collapse-key="${pageKey}">
       <div class="collapse-head" onclick="this.parentElement.classList.toggle('collapsed')">
         <span>${REALM_ITEM_CATEGORIES[category]}（${entries.length}）</span><span class="collapse-arrow">▼</span>
       </div>
@@ -9068,7 +9679,8 @@ async function buyItem(itemId) {
       renderPlayer();
     }
 
-    await loadShop();
+    invalidateShopCache();
+    await Promise.all([loadShop(false, true), loadHallInventory(true)]);
 
   }, '购买');
 
@@ -9147,8 +9759,7 @@ function openAnnImageViewer(src) {
   document.documentElement.classList.add('realm-image-open');
   box.querySelector('button').focus({ preventScroll: true });
   box.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeAnnImageViewer();
-    else if (['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(event.key)) event.preventDefault();
+    if (['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(event.key)) event.preventDefault();
   });
   var img = box.querySelector('#annIVImg');
   _annIV = { scale: 1, tx: 0, ty: 0, sx: 0, sy: 0, d: 0, lastTap: 0, px: 0, py: 0, tx0: 0, ty0: 0 };
@@ -9378,49 +9989,17 @@ async function rollDiceCustom() {
 function _todayStr() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 }
-window.refreshSignBtn = function () {
-  const b = document.getElementById('signBtn');
-  if (!b) return;
-  let done = false;
-  const lc = String((curPlayer && curPlayer.lastCheckin) || '');
-  if (lc && lc.indexOf(_todayStr()) >= 0) done = true;
-  if (!done) {
-    try { done = localStorage.getItem('hundun_sign_' + curId + '_' + _todayStr()) === '1'; } catch (e) { }
-  }
-  if (done) {
-    b.textContent = '已签到'; b.disabled = true;
-    b.style.background = 'rgba(255,255,255,.10)';
-    b.style.borderColor = 'rgba(255,255,255,.18)';
-    b.style.color = 'rgba(255,255,255,.32)';
-    b.style.boxShadow = 'none'; b.style.cursor = 'not-allowed'; b.style.filter = 'grayscale(1)';
-    b.title = '今天已经签到过了';
-  } else {
-    b.textContent = '签到'; b.disabled = false;
-    b.style.background = 'linear-gradient(180deg,#ffd700,#c8a300)';
-    b.style.borderColor = 'rgba(255,215,0,.8)';
-    b.style.color = '#4a3200';
-    b.style.boxShadow = '0 0 10px rgba(255,215,0,.55), inset 0 1px 0 rgba(255,255,255,.5)';
-    b.style.cursor = 'pointer'; b.style.filter = '';
-    b.title = '签到打卡';
-  }
-};
-window.signBtnClick = async function () {
-  let ok = false;
-  try { ok = await dailyCheckin(); } catch (e) { ok = false; }
-  if (ok) {
-    try { localStorage.setItem('hundun_sign_' + curId + '_' + _todayStr(), '1'); } catch (e) { }
-  }
-  try { refreshSignBtn(); } catch (e) { }
-};
-
 async function dailyCheckin() {
 
-  const res = await api('/api/checkin', { dm: curId });
+  const account = curId;
+  const loginAt = _loginAt;
+  const res = await api('/api/checkin', { dm: account });
+  if (curId !== account || _loginAt !== loginAt) return false;
 
-  if (res.error) {
-    toast(res.error, 'err');
-    // 后端说今天已经签过：当作已完成，刷新按钮并补本地标记
-    return String(res.error).indexOf('已经签到') >= 0;
+  if (res?.error?.includes('已经签到')) return true;
+  if (!res?.ok) {
+    toast(res?.error || '签到暂时没有完成', 'err');
+    return false;
   }
 
   // 后端 reward 是 {gold, treasure_count, health, items} 对象，要按字段拼，不能直接 ${res.reward}
@@ -9435,8 +10014,8 @@ async function dailyCheckin() {
   toast(`签到成功！获得 ${desc}`);
 
   curPlayer = res.player;
-
   renderPlayer();
+  if (res.reward.items?.length) _ownInventoryAt = 0;
 
   // 后端 apiCheckin 已推送 tip（红行），前端不重复
   return true;
@@ -9475,14 +10054,18 @@ function effectToTextClient(eff) {
 
 
 
+function bagItemLabel(name, count) {
+  return '<span class="bag-item-name">' + name + '</span><span class="bag-item-qty">×' + count + '</span>';
+}
+
 function renderItemCard(it) {
   const qty = parseInt(it.qty, 10) || 0;
   const name = escapeHtml(it.name || it.item_id);
-  return `<button type="button" class="inv-card" data-item-key="${escapeHtml(it.item_id)}"
+  const category = REALM_ITEM_CATEGORIES[it.category] ? it.category : 'item';
+  return `<button type="button" class="inv-card bag-item-row cat-${category}" data-item-key="${escapeHtml(it.item_id)}"
     title="${name}" onclick="gmkItemSheet(this.dataset.itemKey)">
-    <span class="inv-thumb" aria-hidden="true">${realmItemIconHtml(it.icon)}</span>
-    <span class="inv-name">${name}</span>
-    <span class="inv-qty">×${qty}</span>
+    <span class="bag-item-icon" aria-hidden="true">${realmItemIconHtml(it.icon, '📦')}</span>
+    <span class="bag-item-name">${name}</span><span class="bag-item-qty">×${qty}</span>
   </button>`;
 }
 
@@ -9492,69 +10075,82 @@ function renderItemCard(it) {
     return false;
   }
   window.requireHealth = requireHealth;
-// 背包页签的数据加载：由 switchTab 调用。
-//   ★ 注意：这个函数里不能再调 switchTab，否则 switchTab → loadInventoryTab → switchTab 会递归。
-async function loadInventoryTab() {
-  const c = $("realm-body-inventory");
-  if (c) c.innerHTML = '<div class="empty">加载中…</div>';
-  const res = await api('/api/inventory?id=' + encodeURIComponent(curId));
-  window._invItems = (res.ok && res.items) ? res.items : [];
-  window._bagNotice = (res && res.bag_notice !== undefined) ? String(res.bag_notice || '') : String((curPlayer && curPlayer.bag_notice) || '');
-  if (window._invKw === undefined) window._invKw = '';
-  gmkInvRender();
-}
-// 兼容旧调用方：现在背包是底部页签，这里只负责切过去（数据由 switchTab 里的 loadInventoryTab 拉）
-async function showInventory() {
-  if (!requireHealth()) return;
-  switchTab('inventory');
+function closePlayerDetails() {
+  const details = $('hallPlayerDetails');
+  const restoreFocus = details.contains(document.activeElement);
+  details.open = false;
+  if (restoreFocus) $('hallPlayerDetailsToggle').focus({ preventScroll: true });
 }
 
-window.gmkInvRender = function () {
-  const panel = $("realm-body-inventory");
-  if (!panel) return;
-  const items = window._invItems || [];
+$('hallPlayerDetailsToggle').addEventListener('click', () => {
+  const details = $('hallPlayerDetails');
+  if (details.open) closePlayerDetails();
+  else details.open = true;
+});
+
+async function showInventory() {
+  if (!curId) return;
+  if (curTab !== 'profile') hallShowProfileCached();
+  document.querySelector('.shanhai-player-details').open = true;
+  await loadHallInventory(true);
+}
+
+function updateInventoryView() {
+  // 刷新背包时保留手指或鼠标正在按住的格子，直到拖动结束。
+  if ($('hallPlayerDetails').open && !_itemDragIntent) gmkInvRender();
+  else _inventoryViewDirty = true;
+}
+
+window.gmkInvRender = function (message, canRetry = false) {
+  _inventoryViewDirty = false;
+  const panel = $('realm-body-inventory');
   const rawKw = String(window._invKw || '');
   const kw = rawKw.trim().toLowerCase();
+  const items = (window._invItems || []).filter(item => {
+    if (!(Number(item.qty) > 0)) return false;
+    if (!kw) return true;
+    const category = REALM_ITEM_CATEGORIES[item.category] || REALM_ITEM_CATEGORIES.item;
+    return [item.name, item.desc, effectToTextClient(item.effect), category, item.item_id]
+      .filter(Boolean).join(' ').toLowerCase().includes(kw);
+  });
+  $('playerPetSlots').innerHTML = profilePetSlots(items, true);
   let html = realmSearchHtml('invSearchInput', '搜索道具名称、说明或效果…', rawKw, 'gmkInvSearch()', 'gmkInvClear()');
-
-  const notice = String(window._bagNotice ?? curPlayer?.bag_notice ?? '').trim();
-  if (notice) html += `<div class="realm-bag-notice">${escapeHtml(notice)}</div>`;
-  if (!items.length) {
-    panel.innerHTML = html + '<div class="empty">背包为空</div>';
-    return;
+  if (message) {
+    html += '<div class="empty">' + escapeHtml(message) + '</div>';
+    if (canRetry) html += '<button type="button" class="realm-button" onclick="loadHallInventory(true)">重新加载</button>';
   }
 
-  const rank = { bind: 0, special: 1, item: 2, pet: 3, material: 4 };
-  const list = items.filter(it => {
-    if (!kw) return true;
-    const category = REALM_ITEM_CATEGORIES[it.category] || REALM_ITEM_CATEGORIES.item;
-    const haystack = [it.name, it.desc, effectToTextClient(it.effect), category, it.item_id];
-    return haystack.filter(Boolean).join(' ').toLowerCase().includes(kw);
-  }).sort((a, b) => (rank[a.category] ?? 2) - (rank[b.category] ?? 2));
+  const notice = String(window._bagNotice ?? curPlayer?.bag_notice ?? '').trim();
+  if (notice) html += '<div class="realm-bag-notice">' + escapeHtml(notice) + '</div>';
+  if (kw) html += realmSearchSummary(rawKw, items.length, '种道具');
 
-  if (kw) html += realmSearchSummary(rawKw, list.length, '种道具');
-  if (!list.length) {
-    html += '<div class="empty">没有找到匹配的道具</div>';
-  } else {
-    const pageKey = 'inv_all';
-    _pagerSet(pageKey, list, renderItemCard);
-    html += `<div class="inv-grid" data-pager-key="${pageKey}">${pagerSlice(pageKey).map(renderItemCard).join('')}${pagerHtml(pageKey)}</div>`;
+  const groups = { bind: [], special: [], item: [], material: [] };
+  for (const item of items) {
+    if (isPetItem(item)) continue;
+    const category = groups[item.category] ? item.category : 'item';
+    groups[category].push(item);
+  }
+  for (const [category, entries] of Object.entries(groups)) {
+    if (!entries.length) continue;
+    const tone = category === 'bind' ? '#e3b75e' : category === 'special' ? '#bb8ce9' :
+      category === 'material' ? '#75c48a' : '#7e9ddd';
+    html += `<section class="bag-category-panel cat-${category}" style="--bag-category:${tone}">
+      <h3>${REALM_ITEM_CATEGORIES[category]}<span>${entries.length}</span></h3>
+      <div class="inv-grid bag-item-list">${entries.map(renderItemCard).join('')}</div>
+    </section>`;
+  }
+  if (!Object.values(groups).some(entries => entries.length) && !message) {
+    html += '<div class="empty">' + (kw ? '没有匹配的普通道具' : '暂无普通道具') + '</div>';
   }
   panel.innerHTML = html;
 };
 
 window.gmkItemSheet = async function (itemId) {
-  let it = (window._invItems || []).find(item => item.item_id === itemId);
-  // 重新读取背包定义，让后台改过的标签和可用操作立即反映到详情。
-  try {
-    if (curId) {
-      const inv = await api('/api/inventory?id=' + encodeURIComponent(curId));
-      if (inv?.ok && Array.isArray(inv.items)) {
-        window._invItems = inv.items;
-        it = inv.items.find(item => item.item_id === itemId) || it;
-      }
-    }
-  } catch (e) { }
+  const account = curId;
+  const loginAt = _loginAt;
+  await loadHallInventory();
+  if (account !== curId || loginAt !== _loginAt) return;
+  const it = (window._invItems || []).find(item => String(item.item_id) === String(itemId));
   if (!it) { toast("背包里没有此道具", "err", 2000); return; }
 
   const cat = it.category || 'item';
@@ -9594,7 +10190,7 @@ window.gmkItemSheet = async function (itemId) {
 
   const body = `
     <header class="item-sheet-hero">
-      <div class="item-sheet-thumb" aria-hidden="true">${realmItemIconHtml(it.icon)}</div>
+      <div class="item-sheet-thumb" data-own-detail-icon="${itemKey}" aria-hidden="true">${realmItemIconHtml(it.icon)}</div>
       <div>
         <h3 class="item-sheet-name">${escapeHtml(it.name)}</h3>
         <div class="item-sheet-meta">
@@ -9689,76 +10285,55 @@ async function chooseAttrChoice(attr) {
   try { await showInventory(); } catch (e) { }
 }
 
-async function useItem(itemId) {
+let _itemUsePending = false;
 
-  // 先拿背包当前数量
-
-  //   直接用背包页已经加载好的 window._invItems 立即弹窗；只有缓存里没有这个道具时，才回退去请求。
-  let item = (window._invItems || []).find(x => x.item_id === itemId);
-  if (!item) {
-    const _inv = await api('/api/inventory?id=' + encodeURIComponent(curId));
-    item = (_inv.ok && _inv.items) ? _inv.items.find(x => x.item_id === itemId) : null;
-  }
-
-
-  if (!item) {
-
-    toast('背包里没有此道具', 'err', 2000);
-
-    return;
-
-  }
-
-  // 属性自选道具：不走数量输入，直接弹七属性选择
-  if (item.attrChoiceEnabled === true) {
-    return openAttrChoice(itemId);
-  }
-
-  const maxQty = item.qty || 1;
-
-  showModal(`使用 ${item.name}`,
-    `<p class="realm-dialog-note">背包持有 <b>${maxQty}</b> 个</p>`
-    + realmQuantityInput('useQty', '使用数量', maxQty), async () => {
-
-    const raw = parseInt($("useQty").value);
-
-    if (!raw || raw < 1) return toast('请输入有效数量', 'err', 1500);
-
-    const qty = Math.min(raw, maxQty);
-
-
-    toast('正在使用…', 'ok', 800);
-
-    try {
-
-      const res = await api('/api/useItem', { dm: curId, item_id: itemId, qty });
-
-      if (res.error) {
-        if (res.need_attr_choice) { closeModal(); return openAttrChoice(itemId); }
-        return toast(res.error, 'err', 2500);
-      }
-
-      closeModal();
-
-      toast(`✨ ${res.itemName} ×${res.qty} 已使用`, 'ok', 1500);
-
-      if (res.player) { curPlayer = res.player; renderPlayer(); }
-
-      // 注意：系统公告在前端重复推一次会重复显示，所以这里**不**再 sysTip（后端已推）
-
-      await showInventory();
-
-    } catch (e) {
-
-      toast('使用失败：' + (e.message || e), 'err', 2500);
-
+async function applyItemUse(itemId, qty, fromDialog = false) {
+  if (_itemUsePending || !curId) return;
+  const account = curId;
+  const loginAt = _loginAt;
+  _itemUsePending = true;
+  try {
+    const res = await api('/api/useItem', { dm: account, item_id: itemId, qty });
+    if (curId !== account || _loginAt !== loginAt) return;
+    if (res?.need_attr_choice) {
+      if (fromDialog) closeModal();
+      return openAttrChoice(itemId);
     }
+    if (!res || res.error) return toast(res?.error || '使用失败', 'err', 2500);
 
-  }, '使用');
-
+    if (fromDialog) closeModal();
+    toast('✨ ' + res.itemName + ' ×' + res.qty + ' 已使用', 'ok', 1500);
+    if (res.player) { curPlayer = res.player; renderPlayer(); }
+    await loadHallInventory(true);
+  } catch (error) {
+    if (curId === account && _loginAt === loginAt) toast('使用失败：' + (error.message || error), 'err', 2500);
+  } finally {
+    _itemUsePending = false;
+  }
 }
 
+async function useItem(itemId, quick = false) {
+  const account = curId;
+  let item = (window._invItems || []).find(entry => String(entry.item_id) === String(itemId));
+  if (!item) {
+    await loadHallInventory(true);
+    if (curId !== account) return;
+    item = (window._invItems || []).find(entry => String(entry.item_id) === String(itemId));
+  }
+  if (!item) return toast('背包里没有此道具', 'err', 2000);
+  if (item.hide_use === true || item.isPassive === true) return toast('这件道具无法主动使用', 'err', 1500);
+  if (item.attrChoiceEnabled === true) return openAttrChoice(itemId);
+  if (quick) return applyItemUse(itemId, 1);
 
+  const maxQty = item.qty || 1;
+  showModal('使用 ' + item.name,
+    '<p class="realm-dialog-note">背包持有 <b>' + maxQty + '</b> 个</p>' +
+    realmQuantityInput('useQty', '使用数量', maxQty), () => {
+      const raw = parseInt($('useQty').value, 10);
+      if (!raw || raw < 1) return toast('请输入有效数量', 'err', 1500);
+      return applyItemUse(itemId, Math.min(raw, maxQty), true);
+    }, '使用');
+}
 
 // 删除（丢弃一个，扣库存不应用 effect）
 
@@ -9780,7 +10355,7 @@ async function discardItem(itemId) {
   showModal(`丢弃 ${item.name}`,
     `<p class="realm-dialog-note">背包持有 <b>${maxQty}</b> 个</p>`
     + realmQuantityInput('discardQty', '丢弃数量', maxQty)
-    + '<p class="realm-gift-warning">此操作不可撤销。</p>', async () => {
+    + '<p class="realm-gift-warning">有商城售价的道具将返还 10% 玄币。</p>', async () => {
 
     const raw = parseInt($("discardQty").value);
 
@@ -9788,7 +10363,7 @@ async function discardItem(itemId) {
 
     const qty = Math.min(raw, maxQty);
 
-    if (!await uiConfirm(`确认丢弃 ${escapeHtml(item.name)} ×${qty}？此操作不可撤销。`)) return;
+    if (!await uiConfirm(`确认丢弃 ${escapeHtml(item.name)} ×${qty}？有商城售价时返还 10% 玄币。`)) return;
 
     toast('正在丢弃…', 'ok', 600);
 
@@ -9800,7 +10375,8 @@ async function discardItem(itemId) {
 
       closeModal();
 
-      toast(`🗑️ 已丢弃 ×${qty}`, 'ok', 1500);
+      if (res.player) { curPlayer = res.player; renderPlayer(); }
+      toast(`🗑️ 已丢弃 ×${qty}${res.refund ? '，返还 ' + res.refund + ' 玄币' : ''}`, 'ok', 1800);
 
       await showInventory();
 
@@ -9903,37 +10479,145 @@ async function giveItemToPlayer(itemId, itemName) {
 
 
 
-// ★ 技能折叠状态记忆：学/练技能后 showSkills() 会整体重绘，原来手动展开的分组会被"重置"回
-//   服务端存的 collapsed 状态（看起来就像被强行折叠）。这里把玩家的操作记在内存里，
-(function () {
-  window._skillCollapse = window._skillCollapse || {};
-  window._skillCkToggle = function (el, key) {
-    var wrap = el && el.parentElement;
-    if (!wrap) return;
-    window._skillCollapse[key] = wrap.classList.toggle('collapsed');
-  };
-  function restore(root) {
-    if (!root) return;
-    var nodes = root.querySelectorAll('[data-ck]');
-    for (var i = 0; i < nodes.length; i++) {
-      var w = nodes[i];
-      var k = w.getAttribute('data-ck');
-      var want = window._skillCollapse[k];
-      if (want === undefined) continue;
-      if (w.classList.contains('collapsed') !== !!want) w.classList.toggle('collapsed', !!want);
+window._skillCollapse = {};
+window._skillCkToggle = (header, key) => {
+  if (header?.parentElement) window._skillCollapse[key] = header.parentElement.classList.toggle('collapsed');
+};
+
+let _skillPanelData = null;
+let _skillPanelRequest = null;
+let _skillPanelAt = 0;
+let _skillSaving = null;
+
+function resetSkillPanel() {
+  _skillPanelData = null;
+  _skillPanelRequest = null;
+  _skillPanelAt = 0;
+  _skillSaving = null;
+  window._skillsRev = null;
+  window._skillCollapse = {};
+  $('inlineSkillsHost').innerHTML = '<div class="empty">加载中…</div>';
+}
+
+function skillMaterialCounts() {
+  const invMap = Object.create(null);
+  const invName = Object.create(null);
+  for (const item of window._invItems || []) {
+    invMap[item.item_id] = (invMap[item.item_id] || 0) + (Number(item.qty) || 0);
+    invName[item.item_id] = item.name || item.item_id;
+  }
+  return { invMap, invName };
+}
+
+function syncSkillMaterials() {
+  if (!_skillPanelData) return;
+  const { invMap, invName } = skillMaterialCounts();
+  const oldCounts = _skillPanelData.invMap;
+  const ids = new Set([...Object.keys(invMap), ...Object.keys(oldCounts)].filter(id => invMap[id] !== oldCounts[id]));
+  Object.assign(oldCounts, Object.fromEntries([...ids].map(id => [id, invMap[id] || 0])));
+  Object.assign(_skillPanelData.invName, invName);
+  patchSkillRows(null, ids);
+}
+
+function patchSkillRows(changed, materials = new Set()) {
+  if (!changed && !materials.size) return;
+  const panel = $('content-skills');
+  const before = panel.scrollTop;
+  for (const group of $('inlineSkillsHost').querySelectorAll('[data-pager-key]')) {
+    const key = group.dataset.pagerKey;
+    const skills = _pagerState[key] || [];
+    for (const row of group.querySelectorAll('[data-skill-row]')) {
+      const item = skills.find(skill => String(skill.id) === row.dataset.skillRow);
+      if (item && (item === changed || materials.has(item.upgrade_cost_item_id) || materials.has(item.cost_item_id))) {
+        row.outerHTML = _pagerRender[key](item);
+      }
     }
   }
-  function boot() {
-    // ★ 监听 content-profile 而不是 content-skills：技能已经内嵌到信息页里了，
-    //   观察祖先节点才能覆盖到动态创建的 #inlineSkillsHost
-    var box = document.getElementById('content-profile');
-    if (!box || !window.MutationObserver) return;
-    new MutationObserver(function () { restore(box); })
-      .observe(box, { childList: true, subtree: true });
+  panel.scrollTop = before;
+}
+
+function applySkillResult(kind, id, result, change) {
+  const groups = _skillPanelData?.[kind] || [];
+  const group = groups.find(entry => entry.skills?.some(skill => String(skill.id) === String(id)));
+  const skill = group?.skills.find(entry => String(entry.id) === String(id));
+  if (skill) change?.(skill);
+  if (Number.isFinite(result.stock)) {
+    curPlayer = { ...curPlayer, stock: result.stock };
+    renderPlayer();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-})();
+  const awarded = result.reward?.inventory_item;
+  if (result.item_id && Number(result.item_spent) > 0) {
+    let spent = Number(result.item_spent);
+    for (const item of window._invItems || []) {
+      if (item.item_id !== result.item_id || !spent) continue;
+      const remove = Math.min(spent, Number(item.qty) || 0);
+      item.qty -= remove;
+      spent -= remove;
+    }
+  }
+  if (awarded) {
+    const bag = window._invItems ||= [];
+    const index = bag.findIndex(item => (awarded._id && item._id === awarded._id) ||
+      (!item._id && item.item_id === awarded.item_id));
+    if (index < 0) bag.push(awarded);
+    else bag[index] = awarded;
+  }
+  if (awarded || (result.item_id && Number(result.item_spent) > 0)) {
+    if (_ownInventoryRequest) {
+      _ownInventoryRequest = null;
+      _ownInventoryAt = 0;
+    }
+    if (Date.now() - _ownInventoryAt < 30000) {
+      syncHallInventoryPower(inventoryPowerFromItems(window._invItems || []), performance.now());
+      renderHallPower();
+    } else {
+      loadHallInventory();
+    }
+    updateInventoryView();
+    syncSkillMaterials();
+  }
+  if (group?.temporary && skill && skill.count === 0) {
+    group.skills = group.skills.filter(entry => entry !== skill);
+    const key = 'sj_' + group.id;
+    _pagerState[key] = group.skills;
+    const host = [...$('inlineSkillsHost').querySelectorAll('[data-pager-key]')].find(node => node.dataset.pagerKey === key);
+    if (group.skills.length) {
+      host?.closest('.collapse-wrap').querySelector('[data-skills-count]').replaceChildren('（' + group.skills.length + '）');
+      pagerGo(key, Math.min(_pagerState[key + '_page'] || 1, Math.ceil(group.skills.length / PAGE_SIZE)));
+    } else {
+      _skillPanelData.sidejobs = groups.filter(entry => entry !== group);
+      host?.closest('.collapse-wrap').remove();
+      if (!_skillPanelData.sects.length && !_skillPanelData.sidejobs.length) renderSkillPanel(_skillPanelData);
+    }
+    return;
+  }
+  patchSkillRows(skill);
+}
+
+async function saveSkillChange(endpoint, fields, onSaved) {
+  if (_skillSaving || !curId) return;
+  const account = curId;
+  const loginAt = _loginAt;
+  const request = {};
+  _skillSaving = request;
+  try {
+    const path = '/api/' + endpoint;
+    const payload = { dm: account, ...fields };
+    let result = await api(path, payload);
+    if (curId !== account || _loginAt !== loginAt) return;
+    if (endpoint === 'sidejobUse' && fields.request_id &&
+        (!result?.ok && (!result?.error || result.networkError || result.status >= 500 || result.code === 'SIDEJOB_USE_UNCONFIRMED'))) {
+      result = await api(path, payload);
+      if (curId !== account || _loginAt !== loginAt) return;
+    }
+    if (!result?.ok) return toast(result?.error || '修行操作未保存，请重试', 'err');
+    onSaved(result);
+  } catch (error) {
+    if (curId === account && _loginAt === loginAt) toast(error.message || '修行操作失败', 'err');
+  } finally {
+    if (_skillSaving === request) _skillSaving = null;
+  }
+}
 
 // ★ 技能按钮单独隐藏：后台每个技能可存 hide_btns 数组（要隐藏的按钮 key）。
 //   玩家端最终显示 = 分组开关（门派/副业的 show_buttons）AND 本技能没有隐藏该 key。
@@ -9947,83 +10631,77 @@ function _isSkillBtnHidden(s, key) {
     try {
       if (!curId) return;
       if (document.visibilityState && document.visibilityState !== 'visible') return;
-      if (curTab !== 'profile') return;
+      if (curTab !== 'skills') return;
       const r = await api('/api/skillsRev');
       if (!r || !r.ok) return;
       const rev = r.rev || 0;
       if (window._skillsRev == null) { window._skillsRev = rev; return; }
       if (rev !== window._skillsRev) {
         window._skillsRev = rev;
-        if (typeof showSkills === 'function') showSkills();
+        showSkills(true);
       }
     } catch (e) { }
   }, 60000);
 })();
 
-async function showSkills() {
-  const _seq = (window._skillsSeq = (window._skillsSeq || 0) + 1);
-  window._skillsAt = Date.now();
-  // 渲染状态标记：只有真正渲染成功才置 true，加载失败时保持 false 方便排查/重试。
-  window._skillsRendered = false;
-
-
-  //   所以这里不再 switchTab，只负责把内容渲染进内嵌容器。
-  const c = $('inlineSkillsHost');
-
-  c.innerHTML = '<div class="empty">加载中…</div>';
-
-  const [res, invRes, sjRes] = await Promise.all([
-
-    api('/api/sectSkills?id=' + encodeURIComponent(curId)),
-
-    api('/api/inventory?id=' + encodeURIComponent(curId)).catch(() => ({ ok: true, items: [] })),
-
-    api('/api/sidejobSkills?id=' + encodeURIComponent(curId)).catch(() => ({ ok: true, sidejobs: [] })),
-
-  ]);
-
-  if (_seq !== window._skillsSeq) return;
-  const _loadErr = (res && res.error) || (sjRes && sjRes.error) || '';
-  // 后端技能版本号：轮询 /api/skillsRev 时用它判断是否需要自动重拉
-  const _rev = (res && res.skillsRev != null) ? res.skillsRev : (sjRes && sjRes.skillsRev);
-  if (_rev != null) window._skillsRev = _rev;
-  const sects = (res.ok && res.sects) ? res.sects : [];
-
-  const sidejobs = (sjRes.ok && sjRes.sidejobs) ? sjRes.sidejobs : [];
-
-
-  if (!sects.length && !sidejobs.length) {
-
-    if (_loadErr) {
-      c.innerHTML = `<div class="empty">技能数据加载失败：${escapeHtml(_loadErr)}</div><button class="back-btn" onclick="showSkills()">重新加载</button>`;
-      return;
-    }
-    window._skillsRendered = true;
-    window._skillsAt = Date.now();
-    c.innerHTML = '<div class="empty">尚无门派或副业</div><button class="back-btn" onclick="hallShowProfileCached()">返回</button>';
-
-    return;
-
+function showSkills(force = false) {
+  if (!curId) return Promise.resolve();
+  if (_skillPanelRequest) return _skillPanelRequest;
+  if (!force && _skillPanelData && Date.now() - _skillPanelAt < 30000) {
+    syncSkillMaterials();
+    return Promise.resolve();
   }
 
-  const playerLv = (res.ok && res.playerLv) || (sjRes.ok && sjRes.playerLv) || 1;
+  const account = curId;
+  const loginAt = _loginAt;
+  const encoded = encodeURIComponent(account);
+  const pending = Promise.all([
+    api('/api/sectSkills?id=' + encoded).catch(() => ({ error: '门派数据加载失败' })),
+    api('/api/sidejobSkills?id=' + encoded).catch(() => ({ error: '副业数据加载失败' })),
+    loadHallInventory(),
+  ]).then(([sectResult, sidejobResult]) => {
+    if (curId !== account || _loginAt !== loginAt || _skillPanelRequest !== pending) return;
+    const error = sectResult?.error || sidejobResult?.error || '';
+    window._skillsRev = sectResult?.skillsRev ?? sidejobResult?.skillsRev ?? window._skillsRev;
+    _skillPanelData = {
+      sects: sectResult?.sects || _skillPanelData?.sects || [],
+      sidejobs: sidejobResult?.sidejobs || _skillPanelData?.sidejobs || [],
+      sidejobUseReceipt: sidejobResult?.use_receipt ?? _skillPanelData?.sidejobUseReceipt,
+      error,
+      ...skillMaterialCounts(),
+    };
+    renderSkillPanel(_skillPanelData);
+    if (!error) _skillPanelAt = Date.now();
+  }).finally(() => {
+    if (_skillPanelRequest === pending) _skillPanelRequest = null;
+  });
+  _skillPanelRequest = pending;
+  return pending;
+}
 
-  const stock = (res.ok && res.stock) || (sjRes.ok && sjRes.stock) || 0;
+function skillGroupColor(value, fallback) {
+  const color = String(value ?? '').trim();
+  return /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(color) ? color : fallback;
+}
 
+function renderSkillPanel({ sects, sidejobs, error: _loadErr, invMap, invName }) {
+  const c = $('inlineSkillsHost');
+  const panel = $('content-skills');
+  const before = panel.scrollTop;
+  const pages = new Map([...c.querySelectorAll('[data-pager-key]')].map(node =>
+    [node.dataset.pagerKey, _pagerState[node.dataset.pagerKey + '_page'] || 1]));
 
-  const invMap = {};
-
-  ((invRes.ok && invRes.items) ? invRes.items : []).forEach(it => { invMap[it.item_id] = (invMap[it.item_id] || 0) + (it.qty || 0); });
-
-
-  const invName = {};
-
-  ((invRes.ok && invRes.items) ? invRes.items : []).forEach(it => { invName[it.item_id] = it.name || it.item_id; });
+  if (!sects.length && !sidejobs.length) {
+    c.innerHTML = _loadErr
+      ? '<div class="empty">' + escapeHtml(_loadErr) + '</div><button class="back-btn" onclick="showSkills(true)">重新加载</button>'
+      : '<div class="empty">尚无门派或副业</div><button class="back-btn" onclick="hallShowProfileCached()">返回</button>';
+    return;
+  }
 
   let html = '';
 
   if (_loadErr) {
-    html += `<div class="empty" style="font-size:2.6vw;color:#ff9f43;padding:1.5vw 0;">部分技能数据加载失败：${escapeHtml(_loadErr)} <a href="javascript:void(0)" onclick="showSkills()" style="color:#ffd700;">重新加载</a></div>`;
+    html += `<div class="empty" style="font-size:2.6vw;color:#ff9f43;padding:1.5vw 0;">部分技能数据加载失败：${escapeHtml(_loadErr)} <a href="javascript:void(0)" onclick="showSkills(true)" style="color:#ffd700;">重新加载</a></div>`;
   }
 
 
@@ -10034,6 +10712,7 @@ async function showSkills() {
     sects.forEach(sect => {
 
       const pageKey = 'skills_' + sect.id;
+      const sectTitleColor = skillGroupColor(sect.title_color, '#ffd700');
 
       _pagerSet(pageKey, sect.skills || [], s => {
 
@@ -10072,7 +10751,7 @@ async function showSkills() {
 
         const upQty = s.upgrade_cost_item_qty || 0;
 
-        return `<div class="profile-skill-row skill-sect-row" style="background:rgba(255,255,255,.05);padding:2vw;border-radius:6px;${opacity}">
+        return `<div class="profile-skill-row skill-sect-row" data-skill-row="${escapeHtml(s.id)}" style="background:rgba(255,255,255,.05);padding:2vw;border-radius:6px;${opacity}">
 
           <div class="profile-skill-layout">
 
@@ -10106,15 +10785,14 @@ async function showSkills() {
 
       });
 
+      _pagerState[pageKey + '_page'] = Math.min(pages.get(pageKey) || 1, Math.max(1, Math.ceil((sect.skills || []).length / PAGE_SIZE)));
       const slice = pagerSlice(pageKey);
-
-      // 门派也默认折叠（按 sect.collapsed 字段决定）
-
-      const wrapCls = 'collapse-wrap' + (sect.collapsed ? ' collapsed' : '');
+      const folded = window._skillCollapse['sect_' + (sect.id || sect.name || '')] ?? sect.collapsed;
+      const wrapCls = 'collapse-wrap' + (folded ? ' collapsed' : '');
 
       html += `<div class="${wrapCls} skill-sect-box" data-ck="sect_${escapeHtml(sect.id || sect.name || '')}" style="margin-bottom:3vw;background:rgba(255,255,255,.04);border:1px solid rgba(255,215,0,.3);border-radius:8px;padding:2vw;">
 
-        <div class="collapse-head" onclick="_skillCkToggle(this,'sect_${escapeHtml(sect.id || sect.name || '')}')" style="font-weight:bold;color:#ffd700;font-size:3.6vw;cursor:pointer;">
+        <div class="collapse-head" onclick="_skillCkToggle(this,'sect_${escapeHtml(sect.id || sect.name || '')}')" style="--skill-group-color:${sectTitleColor};cursor:pointer;">
 
           <span>${escapeHtml(sect.name)} · ${escapeHtml(sect.profession||'')}<span style="color:rgba(255,255,255,.5);font-size:2.8vw;font-weight:normal;">（${(sect.skills||[]).length}）</span></span>
 
@@ -10142,6 +10820,7 @@ async function showSkills() {
     sidejobs.forEach(sj => {
 
       const pageKey = 'sj_' + sj.id;
+      const sidejobTitleColor = skillGroupColor(sj.title_color, '#c084fc');
 
       _pagerSet(pageKey, sj.skills || [], s => {
 
@@ -10185,7 +10864,7 @@ async function showSkills() {
 
         const gainQty = s.gain_qty || 1;
 
-        return `<div class="profile-skill-row skill-sidejob-row" style="background:rgba(255,255,255,.05);padding:2vw;border-radius:6px;${opacity}">
+        return `<div class="profile-skill-row skill-sidejob-row" data-skill-row="${escapeHtml(s.id)}" style="background:rgba(255,255,255,.05);padding:2vw;border-radius:6px;${opacity}">
 
           <div class="profile-skill-layout">
 
@@ -10219,9 +10898,10 @@ async function showSkills() {
 
       });
 
+      _pagerState[pageKey + '_page'] = Math.min(pages.get(pageKey) || 1, Math.max(1, Math.ceil((sj.skills || []).length / PAGE_SIZE)));
       const slice2 = pagerSlice(pageKey);
-
-      const wrapCls = 'collapse-wrap' + ((sj.collapsed && !sj.temporary) ? ' collapsed' : '');
+      const folded = window._skillCollapse['sj_' + (sj.id || sj.name || '')] ?? (sj.collapsed && !sj.temporary);
+      const wrapCls = 'collapse-wrap' + (folded ? ' collapsed' : '');
 
       const tempBadge = sj.temporary
         ? ' <span style="display:inline-block;background:linear-gradient(180deg,#ffb74d,#e67e22);color:#3a2100;font-size:2.25vw;font-weight:800;padding:.25vw 1.2vw;border-radius:99px;vertical-align:middle;box-shadow:0 1px 3px rgba(0,0,0,.45);">临时</span>'
@@ -10229,9 +10909,9 @@ async function showSkills() {
 
       html += `<div class="${wrapCls} skill-sidejob-box" data-ck="sj_${escapeHtml(sj.id || sj.name || '')}" style="margin-bottom:3vw;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.3);border-radius:8px;padding:2vw;">
 
-        <div class="collapse-head" onclick="_skillCkToggle(this,'sj_${escapeHtml(sj.id || sj.name || '')}')" style="font-weight:bold;color:${escapeHtml(sj.title_color || '#c084fc')};font-size:3.6vw;cursor:pointer;">
+        <div class="collapse-head" onclick="_skillCkToggle(this,'sj_${escapeHtml(sj.id || sj.name || '')}')" style="--skill-group-color:${sidejobTitleColor};cursor:pointer;">
 
-          <span>${escapeHtml(sj.name)}${tempBadge}${sj.note ? ` <span style="font-size:2.6vw;color:rgba(255,255,255,.5);font-weight:normal;">${escapeHtml(sj.note)}</span>` : ''}<span style="color:rgba(255,255,255,.5);font-size:2.8vw;font-weight:normal;">（${(sj.skills||[]).length}）</span></span>
+          <span>${escapeHtml(sj.name)}${tempBadge}${sj.note ? ` <span style="font-size:2.6vw;color:rgba(255,255,255,.5);font-weight:normal;">${escapeHtml(sj.note)}</span>` : ''}<span data-skills-count style="color:rgba(255,255,255,.5);font-size:2.8vw;font-weight:normal;">（${(sj.skills||[]).length}）</span></span>
 
           <span class="collapse-arrow">▼</span>
 
@@ -10254,27 +10934,15 @@ async function showSkills() {
   html += '<button class="back-btn" onclick="hallShowProfileCached()">返回</button>';
 
   c.innerHTML = html;
-
-  // 只有全部接口都成功才标记为已渲染；有错误时允许切回页签再自动重试
-  window._skillsRendered = !_loadErr;
-  if (!_loadErr) window._skillsAt = Date.now();
-
+  panel.scrollTop = before;
 }
 
-
-
 async function learnSectSkill(skillId, skillName) {
-
-  const r = await api('/api/sectLearnSkill', { dm: curId, skill_id: skillId });
-
-  if (r.error) return toast(r.error, 'err');
-
-  toast('已学习！', 'ok', 1500);
-
-  sysTip(`【${curPlayer.name}】学习了【${skillName}】`);
-
-  showSkills();
-
+  await saveSkillChange('sectLearnSkill', { skill_id: skillId }, result => {
+    applySkillResult('sects', skillId, result, skill => { skill.unlocked = true; skill.level = 0; });
+    toast('已学习！', 'ok', 1500);
+    sysTip('【' + curPlayer.name + '】学习了【' + skillName + '】');
+  });
 }
 
 function upgradeSectSkill(skillId, skillName, itemId, itemName, qty) {
@@ -10284,7 +10952,6 @@ function upgradeSectSkill(skillId, skillName, itemId, itemName, qty) {
     : `升级【${skillName}】（无道具消耗）？`;
   showModal('技能升级', `
     <div style="padding:1vw 0 2vw;font-size:3.6vw;line-height:1.85;color:rgba(255,255,255,.92);">${escapeHtml(msg)}</div>
-    <div style="font-size:2.8vw;color:rgba(255,255,255,.45);line-height:1.6;">升级成功后会立刻刷新下方技能列表</div>
   `, function () {
     // ★ showModal 的确定按钮不会自动关窗（约定是回调里自己关），漏了就"确认后窗口不消失"
     closeModal();
@@ -10293,12 +10960,11 @@ function upgradeSectSkill(skillId, skillName, itemId, itemName, qty) {
 }
 
 async function _doUpgradeSectSkill(skillId, skillName) {
-  const r = await api('/api/sectUpgradeSkill', { dm: curId, skill_id: skillId });
-  if (r.error) return toast(r.error, 'err');
-  toast(`✨ ${skillName} → Lv.${r.newLevel}`, 'ok', 1500);
-  try { sysTip(`【${curPlayer.name}】升级了【${skillName}】`); } catch (e) { }
-  // 直接重拉技能列表。原来这里用 /api/login 刷新玩家数据 —— 加了登录口令后，
-  showSkills();
+  await saveSkillChange('sectUpgradeSkill', { skill_id: skillId }, result => {
+    applySkillResult('sects', skillId, result, skill => { skill.level = result.newLevel; });
+    toast('✨ ' + skillName + ' → Lv.' + result.newLevel, 'ok', 1500);
+    sysTip('【' + curPlayer.name + '】升级了【' + skillName + '】');
+  });
 }
 
 //   为什么要自己画：await uiPrompt() 在手机浏览器 / 站内 WebView 里会被屏蔽，
@@ -10309,11 +10975,11 @@ function askQtyModal(title, hint, maxQty, okText, onConfirm) {
     <div class="form-row full"><div><label>次数（1 ~ ${mx}）</label><input id="askQtyInput" type="number" min="1" max="${mx}" value="1" autocomplete="off"></div></div>
   `, async () => {
     const el = $('askQtyInput');
-    const raw = parseInt(el && el.value);
-    if (!raw || raw < 1) return toast('请输入 ≥ 1 的次数', 'err');
-    const n = Math.min(raw, mx);
+    if (!isCurrentModalContent(el)) return;
+    const qty = Number(el.value);
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > mx) return toast('请输入 1 到 ' + mx + ' 之间的整数次数', 'err');
     closeModal();
-    try { await onConfirm(n); } catch (e) { console.error('[askQtyModal]', e); }
+    try { await onConfirm(qty); } catch (e) { console.error('[askQtyModal]', e); }
   }, okText || '确认');
 }
 
@@ -10331,11 +10997,10 @@ async function useSectSkill(skillId, skillName, blueCost) {
   askQtyModal(`使用【${skillName}】`,
     bc > 0 ? `每使用 1 次消耗 ${bc} 点蓝条，当前蓝条 ${myStock}` : '输入要使用的次数',
     maxQty, '确认使用', async (n) => {
-      const r = await api('/api/sectUseSkill', { dm: curId, skill_id: skillId, qty: n });
-      if (r.error) return toast(r.error, 'err');
-      toast(`✨ 已使用 ${n} 次`, 'ok', 1200);
-      await refreshPlayerFromServer();
-      showSkills();
+      await saveSkillChange('sectUseSkill', { skill_id: skillId, qty: n }, result => {
+        applySkillResult('sects', skillId, result);
+        toast('✨ 已使用 ' + result.used + ' 次', 'ok', 1200);
+      });
     });
 
 }
@@ -10349,27 +11014,10 @@ async function transferSectSkill(skillId, skillName) {
   if (!friends.length) return toast('暂无好友', 'err');
 
 
-  let halfTip = '';
-
-  try {
-
-    const skillRes = await api('/api/sectSkills?id=' + encodeURIComponent(curId));
-
-    const allSkills = [];
-
-    ((skillRes.ok && skillRes.sects) || []).forEach(s => s.skills.forEach(k => allSkills.push(k)));
-
-    const s = allSkills.find(k => k.id === skillId);
-
-    if (s && s.upgrade_cost_item_id) {
-
-      const need = Math.max(1, Math.ceil((s.upgrade_cost_item_qty || 1) / 2));
-
-      halfTip = `\n（会从背包扣除 ${s.upgrade_cost_item_id} ×${need}，即升级消耗的一半）`;
-
-    }
-
-  } catch(e) {}
+  const skill = (_skillPanelData?.sects || []).flatMap(sect => sect.skills || []).find(entry => entry.id === skillId);
+  const halfTip = skill?.upgrade_cost_item_id
+    ? '\n（会从背包扣除 ' + skill.upgrade_cost_item_id + ' ×' + Math.max(1, Math.ceil((skill.upgrade_cost_item_qty || 1) / 2)) + '，即升级消耗的一半）'
+    : '';
 
   let html = '<div style="display:flex;flex-direction:column;gap:2vw;max-height:60vh;overflow-y:auto;">';
 
@@ -10399,24 +11047,11 @@ async function transferSectSkill(skillId, skillName) {
 
         if (!await uiConfirm(`确认传授【${skillName}】给 ${toName}？${halfTip}\n传授后你仍保留此技能，对方无需重新学习。`)) return;
 
-        const r = await api('/api/sectTransferSkill', { dm: curId, skill_id: skillId, to_id: toId });
-
-        if (r.error) return toast(r.error, 'err');
-
-        toast(`已传授给 ${toName}`, 'ok', 1500);
-
-        // 后端已推 chat tip（"【A】将【技能】×N 传授给了【B】"），前端不重复推
-
-        closeModal();
-
-
-        showSkills();
-
-        try {
-
-          await refreshPlayerFromServer();
-
-        } catch(e) {}
+        await saveSkillChange('sectTransferSkill', { skill_id: skillId, to_id: toId }, result => {
+          applySkillResult('sects', skillId, result);
+          toast('已传授给 ' + toName, 'ok', 1500);
+          closeModal();
+        });
 
       };
 
@@ -10441,19 +11076,14 @@ async function cultivateSidejobSkill(skillId, skillName, itemId, itemName, qty, 
 
   if (!await uiConfirm(msg)) return;
 
-  const r = await api('/api/sidejobCultivate', { dm: curId, skill_id: skillId });
-
-  if (r.error) return toast(r.error, 'err');
-
-  toast(`✨ 修炼成功，+${r.gained} 次`, 'ok', 1500);
-
-  sysTip(`【${curPlayer.name}】修炼了【${skillName}】（+${r.gained} 次）`, 'gift');
-
-  showSkills();
-
+  await saveSkillChange('sidejobCultivate', { skill_id: skillId }, result => {
+    applySkillResult('sidejobs', skillId, { item_id: itemId, item_spent: qty, ...result }, skill => {
+      skill.count = result.remaining ?? (Number(skill.count) || 0) + (Number(result.gained) || 0);
+    });
+    toast('✨ 修炼成功，+' + result.gained + ' 次', 'ok', 1500);
+    sysTip('【' + curPlayer.name + '】修炼了【' + skillName + '】（+' + result.gained + ' 次）', 'gift');
+  });
 }
-
-
 
 async function useSidejobSkill(skillId, skillName, maxCount) {
 
@@ -10461,10 +11091,18 @@ async function useSidejobSkill(skillId, skillName, maxCount) {
 
   askQtyModal(`使用【${skillName}】`, '输入要使用的次数（剩余 ' + (parseInt(maxCount) || 0) + ' 次）',
     Math.max(1, parseInt(maxCount) || 1), '确认使用', async (n) => {
-      const r = await api('/api/sidejobUse', { dm: curId, skill_id: skillId, qty: n });
-      if (r.error) return toast(r.error, 'err');
-      toast(`✨ 已使用 ${n} 次（剩余 ${r.remaining}）`, 'ok', 1200);
-      showSkills();
+      const fields = { skill_id: skillId, qty: n };
+      if (_skillPanelData?.sidejobUseReceipt && globalThis.crypto?.getRandomValues) {
+        const random = crypto.getRandomValues(new Uint8Array(16));
+        fields.request_id = Array.from(random, byte => byte.toString(16).padStart(2, '0')).join('');
+      }
+      await saveSkillChange('sidejobUse', fields, result => {
+        applySkillResult('sidejobs', skillId, result, skill => { skill.count = result.remaining; });
+        const reward = result.reward;
+        if (result.replayed && reward) loadHallInventory(true);
+        const message = `已使用 ${n} 次（剩余 ${result.remaining}）`;
+        toast(reward ? `${message}，获得【${reward.name}】×${reward.qty}` : message, 'ok', reward ? 2200 : 1200);
+      });
     });
 
 }
@@ -10487,15 +11125,11 @@ async function discardSidejobSkill(skillId, skillName) {
 
     if (!n || n < 1) return toast('请输入 ≥ 1 的数量', 'err');
 
-    const r = await api('/api/sidejobDiscard', { dm: curId, skill_id: skillId, qty: n });
-
-    if (r.error) return toast(r.error, 'err');
-
-    toast(`已删除 ${n} 次（剩余 ${r.remaining}）`, 'ok', 1200);
-
-    closeModal();
-
-    showSkills();
+    await saveSkillChange('sidejobDiscard', { skill_id: skillId, qty: n }, result => {
+      applySkillResult('sidejobs', skillId, result, skill => { skill.count = result.remaining; });
+      toast('已删除 ' + n + ' 次（剩余 ' + result.remaining + '）', 'ok', 1200);
+      closeModal();
+    });
 
   }, '删除');
 
@@ -10556,17 +11190,13 @@ async function transferSidejobSkill(skillId, skillName) {
 
         btn.onclick = async () => {
 
-          const r = await api('/api/sidejobTransfer', { dm: curId, skill_id: skillId, to_id: btn.dataset.fid, qty: n });
-
-          if (r.error) return toast(r.error, 'err');
-
-          toast(r.temporary
-            ? `已作为【临时技能】送给【${btn.dataset.fname}】（临时技能全部用完/删除后消失）`
-            : `已传授给【${btn.dataset.fname}】（你的剩余 ${r.remaining}）`, 'ok', 1800);
-
-          closeModal();
-
-          showSkills();
+          const friendName = btn.dataset.fname;
+          await saveSkillChange('sidejobTransfer', { skill_id: skillId, to_id: btn.dataset.fid, qty: n }, result => {
+            applySkillResult('sidejobs', skillId, result, skill => { skill.count = result.remaining; });
+            toast(result.temporary ? '已作为【临时技能】送给【' + friendName + '】' :
+              '已传授给【' + friendName + '】（你的剩余 ' + result.remaining + '）', 'ok', 1800);
+            closeModal();
+          });
 
         };
 
@@ -10803,34 +11433,12 @@ window.gmkFriendItemInfo = function (itemId) {
     + '<div class="fd-bi-close" onclick="document.getElementById(\'fdBagInfo\').innerHTML=\'\'">收起 ✕</div>';
 };;
 async function viewFriend(friendId) {
-  const res = await api('/api/friendDetail?id=' + encodeURIComponent(curId) + '&friendId=' + encodeURIComponent(friendId));
-  if (res.error) return toast(res.error, 'err');
-  const f = res.friend;
-  let placeName = '--';
-  if (f.place_id) {
-    const p = PLACES.find(x => String(x.id) === String(f.place_id));
-    if (p) placeName = p.name;
-  }
-  //   （防止地图上圆点被占满，导致玩家点不到地区）
-  // 注意：这里不能自动 showPlaceInfo。
-  // 好友资料/背包是弹窗，自动打开地区介绍会留在弹窗下面，关闭背包后突然出现，像用户误点了地区。
-  // 称号已在 friendDetail 里返回（真称号 + 打工临时称号）
-  let html = buildPlayerCard(f, f.uid, { placeName: placeName, hideStats: true });
-    const _st = [
-      ['🧠','精神', f.spirit], ['👁️','感知', f.sense], ['💪','体魄', f.body], ['🏃','敏捷', f.agile],
-      ['🌸','魅力', f.charm], ['🩸','血脉', f.blood], ['📖','悟性', f.wisdom], ['📜','觉悟', f.enlighten]
-    ];
-    html += '<div class="fd-stats">'
-      + _st.map(([ico, cn, v]) =>
-          '<div class="fd-stat"><span class="fd-stat-n">' + ico + ' ' + cn + '</span><b class="fd-stat-v">' + (parseInt(v) || 0) + '</b></div>'
-        ).join('')
-      + '</div>';
-    // 补充信息
-    html += '<div class="fd-extra">📅 最近签到：' + escapeHtml(f.lastCheckin || '--')
-      + (f.job_name ? '<br>💼 正在打工：<b style="color:#ffd700;">' + escapeHtml(f.job_name) + '</b>' : '')
-      + '</div>';
-    html += '<button class="fd-bagbtn" onclick="viewFriendBag(\'' + escapeHtml(f.id) + '\', \'' + escapeHtml(String(f.name || '').replace(/'/g, "")) + '\')">🎒 查看 TA 的背包</button>';
-    showModal('好友 · ' + f.name, html, null, '关闭', null, true);
+  const account = curId;
+  const res = await api('/api/friendDetail?id=' + encodeURIComponent(account) + '&friendId=' + encodeURIComponent(friendId));
+  if (account !== curId) return;
+  if (res?.error) return toast(res.error, 'err');
+  if (!res?.friend?.uid) return toast('加载不到好友资料', 'err');
+  showMapPlayerModal(res.friend.uid);
 }
 
 
@@ -11040,8 +11648,6 @@ async function pollOpenChats() {
     return el && el.classList && el.classList.contains('show');
   });
   if (_blocked) return;
-  const _pi = $('placeInfo');
-  if (_pi && _pi.style.display === 'block') return;
 
   const wins = window._chatWindows || {};
   const openIds = Object.keys(wins).filter(function (fid) {
@@ -11717,9 +12323,9 @@ if (!requireHealth()) return;   // 好友决斗
 
       <div style="display:flex;gap:1.5vw;flex-shrink:0;">
 
-        <button onclick="closeModal();duelChooseGame('${escapeHtml(f.id)}','${escapeHtml(f.name)}')" style="padding:2vw 3vw;background:rgba(255,77,90,.2);border:1px solid #ff4d5a;color:#fff;border-radius:6px;font-weight:bold;font-size:3vw;cursor:pointer;">⚔️ 决斗</button>
+        <button onclick="duelChooseGame('${escapeHtml(f.id)}','${escapeHtml(f.name)}')" style="padding:2vw 3vw;background:rgba(255,77,90,.2);border:1px solid #ff4d5a;color:#fff;border-radius:6px;font-weight:bold;font-size:3vw;cursor:pointer;">⚔️ 决斗</button>
 
-        <button onclick="closeModal();duelSteal('${escapeHtml(f.id)}','${escapeHtml(f.name)}')" style="padding:2vw 3vw;background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#fff;border-radius:6px;font-weight:bold;font-size:3vw;cursor:pointer;">💰 偷窃</button>
+        <button onclick="duelSteal('${escapeHtml(f.id)}','${escapeHtml(f.name)}',this)" style="padding:2vw 3vw;background:rgba(255,215,0,.15);border:1px solid #ffd700;color:#fff;border-radius:6px;font-weight:bold;font-size:3vw;cursor:pointer;">💰 偷窃</button>
 
       </div>
 
@@ -11737,7 +12343,7 @@ if (!requireHealth()) return;   // 好友决斗
 
 // 选择游戏模式（rps / dice），然后进入"我先选 + 邀请对方"流程
 
-async function duelChooseGame(friendId, friendName) {
+function duelChooseGame(friendId, friendName, useUid = false) {
 
   const body = `
 
@@ -11749,13 +12355,22 @@ async function duelChooseGame(friendId, friendName) {
 
     <div style="display:flex;flex-direction:column;gap:2vw;">
 
-      <button class="action-btn" onclick="closeModal();duelInviteAndChoose('${escapeHtml(friendId)}','${escapeHtml(friendName)}','rps');"><img class="btn-bg-img" src="btn_bg.png"><span class="btn-text">✌️ 剪刀石头布</span></button>
+      <button class="action-btn" data-duel-game="rps"><img class="btn-bg-img" src="btn_bg.png" alt=""><span class="btn-text">✌️ 剪刀石头布</span></button>
 
-      <button class="action-btn" onclick="closeModal();duelInviteAndChoose('${escapeHtml(friendId)}','${escapeHtml(friendName)}','dice');"><img class="btn-bg-img" src="btn_bg.png"><span class="btn-text">🎲 摇骰子</span></button>
+      <button class="action-btn" data-duel-game="dice"><img class="btn-bg-img" src="btn_bg.png" alt=""><span class="btn-text">🎲 摇骰子</span></button>
 
     </div>`;
 
-  showModal('选择决斗类型', body, null, '关闭', null, true);
+  showModal('选择决斗类型', body, null, '关闭', null, true, () => {
+    const buttons = $('modalBody').querySelectorAll('[data-duel-game]');
+    for (const button of buttons) {
+      button.onclick = async () => {
+        for (const option of buttons) option.disabled = true;
+        try { await duelInviteAndChoose(friendId, friendName, button.dataset.duelGame, useUid, button); }
+        finally { for (const option of buttons) option.disabled = false; }
+      };
+    }
+  }, false, { replace: true });
 
 }
 
@@ -11763,39 +12378,37 @@ async function duelChooseGame(friendId, friendName) {
 
 // 偷窃
 
-async function duelSteal(friendId, friendName) {
-
-  if (!await uiConfirm(`确认偷窃【${friendName}】？\n将随机减少对方 ${GAME_CONFIG.steal_min||5}-${GAME_CONFIG.steal_max||30} 玄币，每天只能偷这位好友一次。`)) return;
-
-  const r = await api('/api/steal/try', { dm: curId, friendId });
-
-  if (r.error) return toast(r.error, 'err');
-
-  toast(`💰 偷到 ${r.stolen} 玄币！`, 'ok', 1800);
-
-  // 后端 apiStealTry 已推送 tip（绿行 chat），前端不重复
-
-  // 刷新玩家数据
-
+async function duelSteal(friendId, friendName, button) {
+  if (!curId || button.disabled) return;
+  const account = curId;
+  const loginAt = _loginAt;
+  button.disabled = true;
   try {
-
-    await refreshPlayerFromServer();
-
-  } catch(e) {}
-
-  closeModal();
-
+    if (!await uiConfirm(`确认偷窃【${friendName}】？\n将随机减少对方 ${GAME_CONFIG.steal_min||5}-${GAME_CONFIG.steal_max||30} 玄币，每天只能偷这位好友一次。`)) return;
+    if (account !== curId || loginAt !== _loginAt || !isCurrentModalContent(button)) return;
+    const r = await api('/api/steal/try', { dm: account, friendId });
+    if (account !== curId || loginAt !== _loginAt) return;
+    if (r.error) return toast(r.error, 'err');
+    if (isCurrentModalContent(button)) closeModal();
+    toast(`💰 偷到 ${r.stolen} 玄币！`, 'ok', 1800);
+    refreshPlayerFromServer();
+  } finally {
+    button.disabled = false;
+  }
 }
 
 
 
 // 发起决斗并由发起方先选（rps: 石头/剪刀/布；dice: 大/小）
 
-async function duelInviteAndChoose(friendId, friendName, game) {
+async function duelInviteAndChoose(friendId, friendName, game, useUid, button) {
 
   // 1) 先调用 invite 接口
 
-  const invite = await api('/api/duel/invite', { dm: curId, friendId, game });
+  const account = curId;
+  const loginAt = _loginAt;
+  const invite = await api('/api/duel/invite', { dm: account, ...(useUid ? { friendUid: friendId } : { friendId }), game });
+  if (account !== curId || loginAt !== _loginAt) return;
 
   if (invite.error) return toast(invite.error, 'err');
 
@@ -11803,7 +12416,7 @@ async function duelInviteAndChoose(friendId, friendName, game) {
 
   toast(`已向【${friendName}】发起${game === 'rps' ? '剪刀石头布' : '摇骰子'}决斗邀请`, 'ok', 1500);
 
-
+  if (!isCurrentModalContent(button)) return;
   showDuelChooserModal({
 
     duelId,
@@ -11818,7 +12431,7 @@ async function duelInviteAndChoose(friendId, friendName, game) {
 
     otherId: friendId,
 
-  });
+  }, true);
 
 }
 
@@ -11826,7 +12439,7 @@ async function duelInviteAndChoose(friendId, friendName, game) {
 
 // 通用选择 modal：rps 或 dice
 
-function showDuelChooserModal({ duelId, game, selfRole, selfName, otherName, otherId, alreadyChosen }) {
+function showDuelChooserModal({ duelId, game, selfRole, selfName, otherName, otherId, alreadyChosen }, replace = false) {
 
   const key = 'choose:' + duelId;
 
@@ -11873,11 +12486,8 @@ function showDuelChooserModal({ duelId, game, selfRole, selfName, otherName, oth
   // 用 afterRender 回调确保 modal body 已渲染（队列模式下 setTimeout 50ms 可能 modal 还没渲染）
 
   showModal(`⚔️ ${gameLabel} · 选择`, body, null, '关闭', () => {
-
     _duelMarkClosed(key);
-
-    closeModal();
-
+    if (_currentModalKey === key) closeModal();
   }, true, () => {
 
     document.querySelectorAll('#modal [data-choice]').forEach(btn => {
@@ -11886,21 +12496,22 @@ function showDuelChooserModal({ duelId, game, selfRole, selfName, otherName, oth
 
         const choice = btn.dataset.choice;
 
-        const r = await api('/api/duel/choose', { dm: curId, duelId, choice });
-
+        const account = curId;
+        const loginAt = _loginAt;
+        const buttons = [...$('modalBody').querySelectorAll('[data-choice], #duel_decline_btn')];
+        for (const button of buttons) button.disabled = true;
+        const r = await api('/api/duel/choose', { dm: account, duelId, choice });
+        if (account !== curId || loginAt !== _loginAt) return;
+        for (const button of buttons) button.disabled = false;
         if (r.error) return toast(r.error, 'err');
 
         toast(`已选择：${choice}`, 'ok', 1200);
 
-        _duelMarkClosed(key);
-
-        // 关闭选择 modal，进入等待对方 modal
-
-        closeModal();
+        if (!isCurrentModalContent(btn)) return;
 
         if (!r.settled) {
 
-          showDuelWaitingModal(duelId, game, selfName, otherName);
+          showDuelWaitingModal(duelId, game, selfName, otherName, true);
 
         } else {
 
@@ -11911,7 +12522,7 @@ function showDuelChooserModal({ duelId, game, selfRole, selfName, otherName, oth
 
           _duelState.handledChosen.add(duelId);
 
-          showDuelResultModal(r, selfName, otherName, game);
+          showDuelResultModal(r, selfName, otherName, game, true);
 
         }
 
@@ -11932,17 +12543,20 @@ function showDuelChooserModal({ duelId, game, selfRole, selfName, otherName, oth
 
       declineBtn.onclick = async () => {
 
+        const account = curId;
+        const loginAt = _loginAt;
         if (!await uiConfirm('确认拒绝此决斗邀请？')) return;
-
-        const r = await api('/api/duel/decline', { dm: curId, duelId });
+        if (account !== curId || loginAt !== _loginAt || !isCurrentModalContent(declineBtn)) return;
+        declineBtn.disabled = true;
+        const r = await api('/api/duel/decline', { dm: account, duelId });
+        if (account !== curId || loginAt !== _loginAt) return;
+        declineBtn.disabled = false;
 
         if (r.error) return toast(r.error, 'err');
 
         toast('已拒绝', 'ok');
 
-        _duelMarkClosed(key);
-
-        closeModal();
+        dismissDuelModal(key);
 
       };
 
@@ -11950,14 +12564,14 @@ function showDuelChooserModal({ duelId, game, selfRole, selfName, otherName, oth
 
     }
 
-  });
+  }, false, { key, replace });
 
 }
 
 
 
 
-function showDuelWaitingModal(duelId, game, selfName, otherName) {
+function showDuelWaitingModal(duelId, game, selfName, otherName, replace = false) {
 
   const key = 'waiting:' + duelId;
 
@@ -11990,12 +12604,9 @@ function showDuelWaitingModal(duelId, game, selfName, otherName) {
     </div>`;
 
   showModal(`⚔️ ${gameLabel}`, body, null, '关闭', () => {
-
     _duelMarkClosed(key);
-
-    closeModal();
-
-  }, true);
+    if (_currentModalKey === key) closeModal();
+  }, true, null, false, { key, replace });
 
 }
 
@@ -12003,7 +12614,7 @@ function showDuelWaitingModal(duelId, game, selfName, otherName) {
 
 // 显示决斗结果
 
-function showDuelResultModal(result, myName, otherName, game) {
+function showDuelResultModal(result, myName, otherName, game, replace = false) {
 
   const key = 'result:' + (result.duelId || '');
 
@@ -12147,19 +12758,8 @@ function showDuelResultModal(result, myName, otherName, game) {
 
   </div>`;
 
-  showModal(`${gameLabel} · 决斗结果`, body, async () => {
-
-    try {
-
-      await refreshPlayerFromServer();
-
-    } catch(e) {}
-
-    _duelMarkClosed(key);
-
-    closeModal();
-
-  }, '关闭', null, true);
+  showModal(`${gameLabel} · 决斗结果`, body, null, '关闭', null, true, null, false, { key, replace });
+  refreshPlayerFromServer();
 
 }
 
@@ -12206,9 +12806,7 @@ window._handleDuelMeta = async function(meta, tip) {
 
     if (_duelIsOpen('waiting:' + meta.duelId)) {
 
-      _duelMarkClosed('waiting:' + meta.duelId);
-
-      closeModal();
+      dismissDuelModal('waiting:' + meta.duelId);
 
       const list = await api('/api/duel/list?id=' + encodeURIComponent(curId));
 
@@ -12248,9 +12846,7 @@ window._handleDuelMeta = async function(meta, tip) {
 
     if (_duelIsOpen('waiting:' + meta.duelId)) {
 
-      _duelMarkClosed('waiting:' + meta.duelId);
-
-      closeModal();
+      dismissDuelModal('waiting:' + meta.duelId);
 
     }
 
@@ -12267,17 +12863,7 @@ window._handleDuelMeta = async function(meta, tip) {
 
     if (!_duelState.handledChosen.has(meta.duelId)) _duelState.handledChosen.add(meta.duelId);
 
-    ['choose', 'waiting'].forEach(k => {
-
-      if (_duelIsOpen(k + ':' + meta.duelId)) {
-
-        _duelMarkClosed(k + ':' + meta.duelId);
-
-        closeModal();
-
-      }
-
-    });
+    ['choose', 'waiting'].forEach(k => dismissDuelModal(k + ':' + meta.duelId));
 
 
     const list = await api('/api/duel/list?id=' + encodeURIComponent(curId));
@@ -12318,12 +12904,6 @@ window._handleDuelMeta = async function(meta, tip) {
 
     }, myName, otherName, meta.game);
 
-
-    try {
-
-      await refreshPlayerFromServer();
-
-    } catch(e) {}
 
   }
 
@@ -12390,11 +12970,9 @@ async function _bgmWarmCache(src) {
 let musicOn = true, playing = false;
 const HALL_BGM_ON_KEY = 'hundun_hall_bgm_on';
 const HALL_BGM_VOL_KEY = 'hundun_hall_bgm_vol';
-const HALL_WHEEL_SPIN_KEY = 'hundun_wheel_spin';
 let _localBgmOn = null;   // null=从未设置；true/false=玩家明确设置
 let _localBgmVol = null;  // null=从未设置??-100=玩家明确设置
-let _wheelSpinEnabled = true; // 玩家自己的轮盘旋转开??
-let _wheelSpinMode = 'player'; // 后台全服模式：player / on / off
+let _wheelSpinEnabled = true;
 
 // 数据设置（game_config）：玩家端登录时拉一次，决定哪些面板/功能可用
 
@@ -12461,16 +13039,8 @@ async function loadGameConfig() {
 
       GAME_CONFIG = res.config;
 
-      _wheelSpinMode = (GAME_CONFIG.wheel_spin_mode === 'on' || GAME_CONFIG.wheel_spin_mode === 'off')
-        ? GAME_CONFIG.wheel_spin_mode : 'player';
-      if (_wheelSpinMode !== 'player') {
-        _wheelSpinEnabled = (_wheelSpinMode === 'on');
-        _applyWheelSpin();
-      } else if (curId) {
-        _loadWheelSpinForPlayer();
-      } else {
-        _applyWheelSpin();
-      }
+      applyWheelSpinMode(GAME_CONFIG.wheel_spin_mode);
+      syncInventoryIcons(GAME_CONFIG.inventory_icons_revision);
 
       try { if (typeof window._applyMapBg === 'function') window._applyMapBg(); } catch (e) {}
 
@@ -12642,70 +13212,12 @@ function _loadHallBgmPrefForPlayer() {
   } catch (e) { }
 }
 
-function _applyWheelSpin() {
+function applyWheelSpinMode(mode) {
+  _wheelSpinEnabled = mode !== 'off';
   const hero = $('hallHero');
-  if (hero) {
-    hero.classList.toggle('no-spin', !_wheelSpinEnabled);
-    if (!_wheelSpinEnabled) hero.classList.remove('spinning');
-  }
-  const sw = $('wheelSw');
-  if (sw) {
-    sw.classList.toggle('on', !!_wheelSpinEnabled);
-    sw.classList.toggle('locked', _wheelSpinMode !== 'player');
-  }
-  const hint = $('wheelModeHint');
-  if (hint) hint.textContent = _wheelSpinMode === 'player'
-    ? '控制切换界面时的短动效。'
-    : '当前由管理员统一设置。';
-}
-
-function _saveWheelSpinPref() {
-  try {
-    localStorage.setItem(HALL_WHEEL_SPIN_KEY, _wheelSpinEnabled ? '1' : '0');
-    if (curId) localStorage.setItem(HALL_WHEEL_SPIN_KEY + ':' + curId, _wheelSpinEnabled ? '1' : '0');
-  } catch (e) { }
-}
-
-function _initWheelSpinPref() {
-  try {
-    const v = localStorage.getItem(HALL_WHEEL_SPIN_KEY);
-    if (v === '0' || v === '1') _wheelSpinEnabled = (v === '1');
-  } catch (e) { }
-  _applyWheelSpin();
-}
-
-function _loadWheelSpinForPlayer() {
-  if (_wheelSpinMode === 'on') {
-    _wheelSpinEnabled = true;
-    _applyWheelSpin();
-    return;
-  }
-  if (_wheelSpinMode === 'off') {
-    _wheelSpinEnabled = false;
-    _applyWheelSpin();
-    return;
-  }
-  if (!curId) return;
-  try {
-    const v = localStorage.getItem(HALL_WHEEL_SPIN_KEY + ':' + curId);
-    _wheelSpinEnabled = (v !== '0');   // 没设置过默认开??
-  } catch (e) {
-    _wheelSpinEnabled = true;
-  }
-  _applyWheelSpin();
-}
-
-function toggleWheelSpin() {
-  if (_wheelSpinMode !== 'player') {
-    toast('界面切换动效由管理员统一设置', 'err', 1800);
-    return;
-  }
-  _wheelSpinEnabled = !_wheelSpinEnabled;
-  _saveWheelSpinPref();
-  _applyWheelSpin();
-  try {
-    toast(_wheelSpinEnabled ? '界面切换动效已开启' : '界面切换动效已关闭', 'ok', 1400);
-  } catch (e) { }
+  if (!hero) return;
+  hero.classList.toggle('no-spin', !_wheelSpinEnabled);
+  if (!_wheelSpinEnabled) hero.classList.remove('spinning');
 }
 
 function setVol(v){
@@ -12940,15 +13452,17 @@ let _modalIsOpen = false;
 
 // 关键修复：当前 modal 的 onCancel 回调（closeModal/backOrLogout 会自动调用它，让带状态清理的 modal 能正确清理）
 let _currentModalOnCancel = null;
+let _currentModalKey = '';
 
-
-
-function showModal(title, body, onOk, okText='确定', onCancel, hideOk=false, afterRender, hideCancel=false) {
-
-  _modalQueue.push({ title, body, onOk, okText, onCancel, hideOk, afterRender, hideCancel });
-
+function showModal(title, body, onOk, okText='确定', onCancel, hideOk=false, afterRender, hideCancel=false, { key = '', replace = false } = {}) {
+  const item = { title, body, onOk, okText, onCancel, hideOk, afterRender, hideCancel, key };
+  if (replace) {
+    closeModal();
+    showModalNow(item);
+    return;
+  }
+  _modalQueue.push(item);
   pumpModalQueue();
-
 }
 
 
@@ -12961,16 +13475,15 @@ function pumpModalQueue() {
 
   const item = _modalQueue.shift();
 
-  _modalIsOpen = true;
-
   showModalNow(item);
 
 }
 
 
 
-function showModalNow({ title, body, onOk, okText, onCancel, hideOk, afterRender, hideCancel }) {
-
+function showModalNow({ title, body, onOk, okText, onCancel, hideOk, afterRender, hideCancel, key }) {
+  _modalIsOpen = true;
+  _currentModalKey = key;
   $("modalTitle").textContent = title;
 
   $("modalBody").innerHTML = body;
@@ -13018,6 +13531,9 @@ function showModalNow({ title, body, onOk, okText, onCancel, hideOk, afterRender
   }
 
   $("modal").classList.add('show');
+  $('playerProfileModal').inert = true;
+  $("modal").querySelector('.modal').scrollTop = 0;
+  $("modalBody").scrollTop = 0;
 
   // 关键：modal body 已渲染，立即调用 afterRender 回调（替代旧的 setTimeout 50ms）
 
@@ -13033,30 +13549,50 @@ function showModalNow({ title, body, onOk, okText, onCancel, hideOk, afterRender
 
 
 function closeModal() {
-
+  if (!_modalIsOpen) return;
+  const onCancel = _currentModalOnCancel;
+  _currentModalOnCancel = null;
+  _currentModalKey = '';
   $("modal").classList.remove('show');
-
+  $('playerProfileModal').inert = false;
   _modalIsOpen = false;
-
-  // 关键修复：触发当前 modal 的 onCancel 回调（让决斗 chooser 等带状态清理的 modal 能正确清理）
-  //   之前 closeModal 只藏 DOM，不调 onCancel → 走返回键关的 chooser 永远不 _duelMarkClosed → 双方锁死
-  if (_currentModalOnCancel) {
-    try { _currentModalOnCancel(); } catch (e) { console.error('[closeModal] onCancel 抛错', e); }
-    _currentModalOnCancel = null;
+  if (onCancel) {
+    try { onCancel(); } catch (e) { console.error('[closeModal] onCancel 抛错', e); }
   }
-
-  // 80ms 后弹下一个：给浏览器时间消化关闭动画，也让用户能看清"上一个关完了"
-
   setTimeout(pumpModalQueue, 80);
-
 }
 
+function isCurrentModalContent(node) {
+  return _modalIsOpen && $('modalBody').contains(node);
+}
 
+function dismissDuelModal(key) {
+  const index = _modalQueue.findIndex(item => item.key === key);
+  if (index >= 0) _modalQueue.splice(index, 1);
+  _duelMarkClosed(key);
+  if (_currentModalKey === key) closeModal();
+}
+
+function closeFrontDialog() {
+  if (window.closeUiDialog?.()) return true;
+  if ($('annImageViewer')) { closeAnnImageViewer(); return true; }
+  if ($('loginPinMask').classList.contains('show')) { closeLoginPin(); return true; }
+  if (_modalIsOpen) { closeModal(); return true; }
+  if ($('playerProfileModal').classList.contains('show')) { closePlayerProfile(); return true; }
+  if ($('diceMenu').style.display !== 'none') { closeDiceMenu(); return true; }
+  if ($('chatOverlay')?.classList.contains('show')) { closeAllChats(); return true; }
+  if ($('travelModal').classList.contains('show')) { closeTravelModal(); return true; }
+  if ($('cellPlayersModal')?.classList.contains('show')) { hideCellPlayersModal(); return true; }
+  if (_noticeOverlayOpen) { closeNoticePanel(); return true; }
+  if ($('settings').classList.contains('show')) { closeSettings(); return true; }
+  return false;
+}
 
 
 function clearModalQueue() {
 
   _modalQueue.length = 0;
+  closePlayerProfile();
 
   closeModal();
 
@@ -13250,6 +13786,11 @@ function fmtTime(ts) {
   window.uiAlert = function (msg, title) { return open({ msg: msg, title: title, mode: 'alert' }); };
   window.uiConfirm = function (msg, title) { return open({ msg: msg, title: title, mode: 'confirm' }); };
   window.uiPrompt = function (msg, def, title, number) { return open({ msg: msg, title: title, mode: 'prompt', def: def, number: number }); };
+  window.closeUiDialog = function () {
+    if (!_res) return false;
+    close(document.getElementById('uiDlg2').dataset.mode === 'prompt' ? null : false);
+    return true;
+  };
 })();
 
 
@@ -13264,7 +13805,6 @@ function escapeHtml(s) {
 // ============ 启动 ============
 
 _initHallBgmPref();
-_initWheelSpinPref();
 loadAnnouncement();
 // 关键修复：启动页就应用后台的 bgm 设置（之前只在大厅页 enterHall 时才拉 gameConfig 应用）
 //   现在启动页 + 大厅页都听 bgm_default_volume 和 bgm_enabled

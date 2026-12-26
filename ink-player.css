@@ -8,6 +8,15 @@ body[data-realm='ink'] {
   --ink-positive: #abd0a4;
 }
 
+body[data-realm='ink'] :is(#startPage, #hallPage) { max-inline-size: 100%; min-inline-size: 0; }
+body[data-realm='ink'] :is(.realm-shell, .realm-panel-body, #modalBody, .chat-msgs, .notice-list) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+body[data-realm='ink'] :is(.realm-panel-body, #modalBody, .chat-msgs) img { max-inline-size: 100%; }
+
+#content-profile { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+
 .realm-panel-head {
   display: flex;
   align-items: center;
@@ -61,7 +70,7 @@ body[data-realm='ink'] :is(.realm-button, #modalBody button).realm-danger {
   background: #39231c !important;
 }
 
-body[data-realm='ink'] :is(.realm-panel-body, #modalBody, #settings, .gmk-layer) button:disabled {
+body[data-realm='ink'] :is(.realm-panel-body, #modalBody, #playerProfileBody, #settings, .gmk-layer) button:disabled {
   opacity: .55;
   cursor: default;
 }
@@ -361,20 +370,7 @@ body[data-realm='ink'] :is(.modal-title, .notice-drawer-title, .set-title, .logi
 body[data-realm='ink'] :is(.modal-title, .login-pin-head) { margin: 0 0 12px; padding: 0 0 9px; border-bottom: 1px solid var(--line); }
 body[data-realm='ink'] .modal-foot { display: flex; gap: 7px; margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line); }
 body[data-realm='ink'] .modal-foot button { flex: 1; }
-body[data-realm='ink'] #modalBody { color: var(--text); font: 400 13px/1.5 var(--body-font); overflow-wrap: anywhere; }
-body[data-realm='ink'] #toast {
-  width: max-content;
-  max-width: min(90vw, 400px);
-  padding: 8px 12px;
-  background: var(--panel);
-  border: 1px solid var(--outline);
-  border-radius: var(--radius);
-  box-shadow: 0 5px 18px #0005;
-  color: var(--text);
-  font: 550 13px/1.5 var(--body-font);
-}
-body[data-realm='ink'] #toast.err { border-color: #8d5042; color: var(--ink-danger); }
-body[data-realm='ink'] #toast.ok { border-color: var(--ring); }
+body[data-realm='ink'] :is(#modalBody, #playerProfileBody) { color: var(--text); font: 400 13px/1.5 var(--body-font); overflow-wrap: anywhere; }
 body[data-realm='ink'] .login-pin-card { width: min(100%, 400px); max-width: 400px; padding: var(--ink-padding); }
 body[data-realm='ink'] .login-pin-card input { font: 400 16px/1.25 var(--body-font); border-color: var(--outline); background: var(--ink-field); color: var(--text); box-shadow: none; }
 body[data-realm='ink'] .login-pin-submit { border-radius: var(--radius); min-height: 40px; font: 700 14px/1.25 var(--body-font); }
@@ -445,24 +441,6 @@ body[data-realm='ink'] .map-dock .dock-btn.dock-x { border-color: #a56552; }
 .realm-travel-cost { display: grid; justify-items: center; gap: 5px; padding: 10px; color: var(--muted); }
 .realm-travel-cost strong { color: var(--accent); font: 700 25px/1.2 var(--display-font); }
 .realm-travel-cost small { font-size: 12px; }
-
-body[data-realm='ink'] .notice-drawer {
-  width: min(100%, 420px);
-  padding: var(--ink-padding);
-}
-body[data-realm='ink'] .notice-drawer-head { margin: 0 0 8px; padding: 0 0 8px; border-bottom: 1px solid var(--line); }
-body[data-realm='ink'] .notice-drawer-head .realm-panel-head { width: 100%; margin: 0; }
-.notice-titles:not(:empty) {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  align-items: start;
-  gap: 4px;
-  overflow: visible;
-}
-.notice-titles > span { min-width: 0; padding: 2px; font-size: 9px; text-align: center; white-space: normal; }
-body[data-realm='ink'] .notice-section { background: var(--panel); border-color: var(--line); border-radius: var(--radius); }
-body[data-realm='ink'] .notice-section-title { color: var(--accent); font: 650 13px/1.3 var(--body-font); }
-body[data-realm='ink'] .notice-list :is(.sysbar-item, .sysbar-text, .sysbar-time) { color: var(--text); font-size: 12px; }
 
 body[data-realm='ink'] .drawer-content .set-card { margin: 0; padding: var(--ink-padding); border: none; border-radius: var(--radius); background: var(--surface); box-shadow: none; }
 body[data-realm='ink'] .drawer-content .set-title { margin: 0; }
