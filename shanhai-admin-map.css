@@ -165,7 +165,19 @@
 #adminWorldMap .shanhai-map-viewport:focus-visible { outline: 2px solid var(--map-gold); outline-offset: -2px; }
 #adminWorldMap .shanhai-dragging, #adminWorldMap .shanhai-dragging * { cursor: grabbing; }
 #adminWorldMap .shanhai-camera { position: absolute; inset: 0 0 auto; transform-origin: top left; }
-#adminWorldMap .map-bg { display: block; width: 100%; height: auto; border: 0; pointer-events: none; }
+#adminWorldMap .shanhai-map-art {
+  display: block;
+  background: url('images/hundun-world-preview.jpg') center / 100% 100% no-repeat;
+}
+#adminWorldMap .map-bg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2751 / 4403;
+  object-fit: fill;
+  border: 0;
+  pointer-events: none;
+}
 .admin-map-layer { position: absolute; inset: 0; pointer-events: none; }
 .admin-map-zones { z-index: 1; }
 .admin-map-grid { z-index: 2; width: 100%; height: 100%; }

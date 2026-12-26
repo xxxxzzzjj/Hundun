@@ -14,8 +14,8 @@
   const previousRows = [1.0, 18.9, 37.4, 56.2, 75.4, 98.8];
   const left = previousColumns[0] / 100;
   const top = previousRows[0] / 100;
-  const right = previousColumns.at(-1) / 100;
-  const bottom = previousRows.at(-1) / 100;
+  const right = previousColumns[previousColumns.length - 1] / 100;
+  const bottom = previousRows[previousRows.length - 1] / 100;
   const width = right - left;
   const height = bottom - top;
   const clamp = (number, min, max) => Math.max(min, Math.min(max, number));

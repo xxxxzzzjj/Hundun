@@ -4,7 +4,9 @@
   const root = document.getElementById('adminWorldMap');
   if (!root) return;
   const geo = window.ShanhaiGeometry;
-  const { placeAtPoint, paintZones, createCamera } = window.ShanhaiMapView;
+  const mapView = window.ShanhaiMapView;
+  if (!geo || !mapView) return;
+  const { placeAtPoint, paintZones, createCamera } = mapView;
   const viewport = root.querySelector('.shanhai-map-viewport');
   const camera = root.querySelector('.shanhai-camera');
   const sites = root.querySelector('.admin-map-sites');

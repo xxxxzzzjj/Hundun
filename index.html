@@ -6,6 +6,7 @@
 <meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+<link rel="preload" as="image" href="images/hundun-world-preview.jpg">
 
 <title>混沌纪元</title>
 
@@ -1803,7 +1804,13 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
           <div class="shanhai-map-motion">
             <div class="shanhai-camera">
               <div class="map-area">
-                <img class="map-bg" id="mapBgLayer" src="images/hundun-world.jpg" width="2751" height="4403" decoding="async" draggable="false" alt="">
+                <picture class="shanhai-map-art">
+                  <source type="image/webp" media="(max-width: 767px), (pointer: coarse)" srcset="images/hundun-world-mobile.webp">
+                  <source type="image/webp" srcset="images/hundun-world-hd.webp">
+                  <img class="map-bg" id="mapBgLayer" src="images/hundun-world-preview.jpg" width="2751" height="4403"
+                       loading="lazy" decoding="async" draggable="false" alt=""
+                       onerror="this.parentNode.querySelectorAll('source').forEach(source => source.remove())">
+                </picture>
                 <div class="shanhai-sky" aria-hidden="true">
                   <div class="shanhai-clouds"></div>
                   <div class="shanhai-sunset"></div>
@@ -1820,6 +1827,10 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
             </div>
           </div>
         </div>
+        <div id="hallMapStatus" class="shanhai-map-status" hidden>
+          <p role="status">地图加载失败，请重新加载。</p>
+          <button type="button" onclick="location.reload()">重新加载</button>
+        </div>
         <p class="shanhai-map-help" id="shanhaiMapHelp"><span class="shanhai-touch-help">拖动地图 · 双指缩放</span><span class="shanhai-mouse-help">拖动地图 · Ctrl + 滚轮缩放</span></p>
         <div class="shanhai-map-tools" aria-label="地图视野">
           <button type="button" data-map-action="overview" aria-pressed="false">全图</button>
@@ -1833,8 +1844,8 @@ body[data-realm='ink'] { width: 100%; min-width: 0; overflow: visible; }
           </button>
         </div>
       </div>
-      <script src="shanhai-geometry.js?v=20261226h" defer></script>
-      <script src="shanhai-map.js?v=20261226j" defer></script>
+      <script src="shanhai-geometry.js?v=20261226-map2" defer></script>
+      <script src="shanhai-map.js?v=20261226-map2" defer></script>
     </section>
 
     <section class="realm-launcher" id="realmLauncher" aria-label="大厅启动轮盘">
@@ -4136,7 +4147,7 @@ div:has(> #annSearchInput) {
 </style>
 
 <link rel="stylesheet" href="ink-player.css?v=20261226l">
-<link rel="stylesheet" href="shanhai.css?v=20261226j">
+<link rel="stylesheet" href="shanhai.css?v=20261226-map2">
 <link rel="stylesheet" href="xuanjin-layout.css?v=20261226l">
 
 <div class="gmk-layer gmk-lv-lobby" id="gmkLobby">
@@ -4466,6 +4477,13 @@ let _mapGridVersion = 0;
 let _mapObjectsSignature = '';
 let _mapObjectsTime = 0;
 let _mapPlayers = [];
+const hallMapReady = new Promise(resolve => {
+  document.addEventListener('DOMContentLoaded', () => {
+    const map = window.ShanhaiHallMap;
+    $('hallMapStatus').hidden = Boolean(map);
+    resolve(map);
+  }, { once: true });
+});
 let _hallStarted = false;
 let _hallLaunchSequence = 0;
 let _hallLaunchOpen = false;
@@ -5290,7 +5308,7 @@ function enterHall() {
   _mapGridVersion = 0;
   _mapObjectsSignature = '';
   _mapObjectsTime = 0;
-  window.shanhaiMap?.reset();
+  window.ShanhaiHallMap?.reset();
   document.querySelector('.shanhai-player-details').open = false;
   hallSpinStop();
   stopItemDrag();
@@ -5477,7 +5495,9 @@ async function startHallExperience() {
     if (!sameSession() || sequence !== _hallLaunchSequence) return;
     return;
   }
-  if (!window.ShanhaiGeometry.parseCell(curPlayer?.current_cell)) {
+  const map = await hallMapReady;
+  if (!sameSession() || sequence !== _hallLaunchSequence) return;
+  if (map && !window.ShanhaiGeometry.parseCell(curPlayer?.current_cell)) {
     await Promise.race([refresh, _hallSleep(250)]);
     if (!sameSession() || sequence !== _hallLaunchSequence) return;
   }
@@ -5498,8 +5518,11 @@ async function startHallExperience() {
 }
 
 async function showSelfArrival(revealCell = false) {
-  const key = window.ShanhaiGeometry?.parseCell(curPlayer?.current_cell)?.position;
-  if (!key || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const map = window.ShanhaiHallMap;
+  if (!map || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const geometry = window.ShanhaiGeometry;
+  const key = geometry.parseCell(curPlayer?.current_cell)?.position;
+  if (!key) return;
   const layer = $('mapArrival');
   const effect = document.createElement('div');
   effect.className = 'player-arrival-effect';
@@ -5514,8 +5537,8 @@ async function showSelfArrival(revealCell = false) {
     mote.style.setProperty('--mote-delay', index % 5 * 18 + 'ms');
     effect.appendChild(mote);
   }
-  window.ShanhaiMapView.placeAtPoint(effect, window.ShanhaiGeometry.cellPoint(key));
-  if (revealCell) window.shanhaiMap?.revealCell(key);
+  window.ShanhaiMapView.placeAtPoint(effect, geometry.cellPoint(key));
+  if (revealCell) map.revealCell(key);
   layer.replaceChildren(effect);
   const viewport = $('shanhaiMap').getBoundingClientRect();
   const rise = effect.getBoundingClientRect().top - viewport.top - viewport.height * .15;
@@ -5686,6 +5709,8 @@ async function refreshOnlineMap(prefetched) {
   const playerId = curId;
   const loginAt = _loginAt;
   if (!playerId) return;
+  const map = await hallMapReady;
+  if (!map || curId !== playerId || _loginAt !== loginAt) return;
   const res = prefetched || await api('/api/places' + (curTab === 'profile' || curTab === 'map' ? '?pets=1' : ''));
   if (curId !== playerId || _loginAt !== loginAt || !res?.ok || !Array.isArray(res.places)) return;
   PLACES = res.places;
@@ -6297,7 +6322,7 @@ async function loadMap() {
 
 function highlightPlaces() {
   const grid = $('mapGrid');
-  const map = window.shanhaiMap;
+  const map = window.ShanhaiHallMap;
   const geometry = window.ShanhaiGeometry;
   if (!grid || !map || !geometry) return;
   const { cellPoint, containsCell, parseCell, resolveCell } = geometry;
@@ -6936,10 +6961,11 @@ document.addEventListener('click', event => {
 // ===== 地图附加层：雷区（毒圈）+ 宝箱 =====
 async function loadMapObjects(prefetched) {
   const box = $('mapExtra');
-  const geometry = window.ShanhaiGeometry;
-  if (!box || !geometry) return;
   const account = curId;
   const loginAt = _loginAt;
+  const map = await hallMapReady;
+  if (!box || !map || curId !== account || _loginAt !== loginAt) return;
+  const geometry = window.ShanhaiGeometry;
   let res;
   try { res = prefetched || await api('/api/map/objects'); } catch (e) { return; }
   if (!res?.ok || curId !== account || _loginAt !== loginAt) return;
@@ -6951,7 +6977,7 @@ async function loadMapObjects(prefetched) {
   const signature = JSON.stringify([zones, chests.map(c => [c.cell, c.place_id, c.name, c.icon])]);
   if (_mapObjectsSignature === signature) return;
   _mapObjectsSignature = signature;
-  window.shanhaiMap.paintZones(zones);
+  map.paintZones(zones);
   const nodes = document.createDocumentFragment();
   for (const chest of chests) {
     const cell = geometry.parseCell(chest.cell);
@@ -7746,7 +7772,7 @@ async function doTravel(place, selectedCell = curCell) {
   hidePlaceInfo();
   if (res.cell) curCell = res.cell;
   if (res.cell && _hallStarted) {
-    window.shanhaiMap?.focusCell(res.cell, 1.28);
+    window.ShanhaiHallMap?.focusCell(res.cell, 1.28);
     showSelfArrival();
   }
   renderPlayer();

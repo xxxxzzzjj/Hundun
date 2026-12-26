@@ -889,7 +889,7 @@ body.ink-admin {
   .ink-admin .topbar-title .realm-seal { width: 25px; height: 25px; font-size: 14px; }
 }
 </style>
-<link rel="stylesheet" href="shanhai-admin-map.css?v=20261226k">
+<link rel="stylesheet" href="shanhai-admin-map.css?v=20261226-map2">
 </head>
 <body class="ink-admin" data-realm="ink">
 
@@ -1006,7 +1006,13 @@ body.ink-admin {
         <div class="admin-map-frame">
           <div class="shanhai-map-viewport" tabindex="0" aria-label="拖动浏览地图，双指或按钮缩放">
             <div class="shanhai-camera">
-              <img class="map-bg" src="images/hundun-world.jpg" width="2751" height="4403" alt="" draggable="false" decoding="async">
+              <picture class="shanhai-map-art">
+                <source type="image/webp" media="(max-width: 767px), (pointer: coarse)" srcset="images/hundun-world-mobile.webp">
+                <source type="image/webp" srcset="images/hundun-world-hd.webp">
+                <img class="map-bg" src="images/hundun-world-preview.jpg" width="2751" height="4403"
+                     loading="lazy" decoding="async" draggable="false" alt=""
+                     onerror="this.parentNode.querySelectorAll('source').forEach(source => source.remove())">
+              </picture>
               <div class="admin-map-layer admin-map-zones"></div>
               <canvas class="admin-map-layer admin-map-grid" width="1000" height="1479" aria-hidden="true" hidden></canvas>
               <div class="admin-map-drop" aria-hidden="true" hidden></div>
@@ -1881,6 +1887,17 @@ var $ = id => document.getElementById(id);
 
 <script>
 let ALL_PLACES = [];
+const adminMapReady = new Promise(resolve => {
+  document.addEventListener('DOMContentLoaded', () => {
+    const map = window.shanhaiAdminMap;
+    if (!map) {
+      const status = document.querySelector('#adminWorldMap .admin-map-status');
+      status.textContent = '地图加载失败，请重新加载网页。';
+      status.classList.add('is-error');
+    }
+    resolve(map);
+  }, { once: true });
+});
 let ALL_PLAYERS = [];
 let ALL_SECTS = [];
 let ALL_SECT_BINDS = [];
@@ -3736,8 +3753,11 @@ async function loadPlaces() {
   if (session !== ADMIN_PASS) return;
   if (res.error) { $("placeList").innerHTML = '<div class="empty">' + escapeHtml(res.error) + '</div>'; return; }
   ALL_PLACES = res.places || [];
+  const places = ALL_PLACES;
   renderWorkRotation(res.work_rotation);
-  const mapReady = window.shanhaiAdminMap?.load(ALL_PLACES, res.map_grid_version);
+  const mapReady = adminMapReady.then(map => {
+    if (session === ADMIN_PASS && places === ALL_PLACES) return map?.load(places, res.map_grid_version);
+  });
   if (!ALL_PLACES.length) {
     $("placeList").innerHTML = '<div class="empty">暂无地点</div>';
     await mapReady;
@@ -8899,8 +8919,8 @@ async function zoneDiagModal() {
   }, '查询');
 }
 </script>
-<script src="shanhai-geometry.js?v=20261226h" defer></script>
-<script src="shanhai-map.js?v=20261226i" defer></script>
-<script src="shanhai-admin-map.js?v=20261226k" defer></script>
+<script src="shanhai-geometry.js?v=20261226-map2" defer></script>
+<script src="shanhai-map.js?v=20261226-map2" defer></script>
+<script src="shanhai-admin-map.js?v=20261226-map2" defer></script>
 </body>
 </html>

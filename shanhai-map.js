@@ -2,6 +2,7 @@
   'use strict';
 
   const geometry = window.ShanhaiGeometry;
+  if (!geometry) return;
   const { aspect, cellAt, cellPoint, placeLabelCell, zoneCircle } = geometry;
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
@@ -425,7 +426,7 @@
   else reducedMotion.addListener(syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
   window._applyMapBg = syncMotion;
-  window.shanhaiMap = {
+  window.ShanhaiHallMap = {
     renderSites,
     renderPets,
     paintZones: entries => paintZones(zones, entries),
@@ -451,5 +452,7 @@
       view.reset();
     },
   };
+  // Keep the map available to pages that were cached before the new API name.
+  window.shanhaiMap = window.ShanhaiHallMap;
   syncMotion();
 })();

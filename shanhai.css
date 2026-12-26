@@ -23,7 +23,7 @@ body[data-edition='shanhai'] [hidden] { display: none !important; }
 
 [data-edition='shanhai'] .realm-entry-art {
   background: linear-gradient(180deg, #100e0c20, #100e0c9c 68%, var(--page)),
-    url('images/hundun-world.jpg') center 47% / cover no-repeat;
+    url('images/hundun-world-preview.jpg') center 47% / cover no-repeat;
 }
 
 [data-edition='shanhai'] .realm-entry-brand { color: var(--strong); }
@@ -283,6 +283,40 @@ body[data-edition='shanhai'] [hidden] { display: none !important; }
   aspect-ratio: auto;
   overflow: hidden;
   overflow: clip;
+}
+
+[data-edition='shanhai'] .shanhai-map-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url('images/hundun-world-preview.jpg') center / 100% 100% no-repeat;
+}
+
+.shanhai-map-status {
+  position: absolute;
+  z-index: 25;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 12px 16px;
+  border: 1px solid var(--outline);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.shanhai-map-status p { margin: 0 0 8px; }
+.shanhai-map-status button {
+  padding: 5px 10px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--nav-active);
+  color: var(--strong);
+  font: inherit;
+  cursor: pointer;
 }
 
 [data-edition='shanhai'] #hallPage .realm-map .map-bg {
