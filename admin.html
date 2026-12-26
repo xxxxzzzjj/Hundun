@@ -621,6 +621,7 @@ body.ink-admin {
 .admin-player-facts dd[title] { font-weight: 400; }
 .admin-player-facts .player-health { color: var(--health); }
 .admin-player-facts .player-stock { color: var(--mana); }
+.admin-player-facts .player-power { color: var(--accent); white-space: nowrap; }
 .adm-stats {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -887,6 +888,7 @@ body.ink-admin {
 }
 @media (max-width: 359px) {
   .ink-admin .topbar-title .realm-seal { width: 25px; height: 25px; font-size: 14px; }
+  .admin-player-facts { column-gap: 5px; }
 }
 </style>
 <link rel="stylesheet" href="shanhai-admin-map.css?v=20261226-map2">
@@ -2405,7 +2407,7 @@ async function loadPlayers() {
   $("playerList").innerHTML = '<div class="empty">加载中…</div>';
   // 同时拉地点（中文名映射）、玩家、门派、玩家-门派绑定
   const [res, pl, sectRes, bindRes] = await Promise.all([
-    api('/api/admin/players'),
+    api('/api/admin/players?include_power=1'),
     api('/api/admin/places').catch(() => ({ ok: true, places: [] })),
     api('/api/admin/sectList').catch(() => ({ ok: true, sects: [] })),
     api('/api/admin/allPlayerSectBinds').catch(() => ({ ok: true, binds: [] })),
@@ -2497,6 +2499,21 @@ const PLAYER_CARD_ATTRIBUTES = [
   ['charm', '魅力'], ['blood', '血脉'], ['wisdom', '悟性'], ['enlighten', '觉悟'],
 ];
 
+function adminPlayerPower(player) {
+  if (!Number.isFinite(player.inventory_power)) return '–';
+  const level = Math.max(1, Number(player.lv) || 0);
+  const body = Math.max(1, Number(player.body) || 0);
+  const health = Number(player.health) || 0;
+  const cap = Number(player.health_cap);
+  const healthRatio = Math.max(0, Math.min(1, health / (cap > 0 ? cap : Math.max(health, 100))));
+  const lowStats = PLAYER_CARD_ATTRIBUTES.filter(([key]) => {
+    const value = Number(player[key]);
+    return key !== 'enlighten' && value >= 1 && value <= 3;
+  }).length;
+  const base = Math.max(0, level * body * 10 + player.inventory_power);
+  return Number((base * healthRatio * (10 - lowStats) / 10).toFixed(2));
+}
+
 function renderPlayerList() {
   const _scrollY = window.scrollY || 0;
   const kw = _playerSearch.trim().toLowerCase();
@@ -2536,6 +2553,7 @@ function renderPlayerList() {
         <div><dt>健康</dt><dd class="player-health">${escapeHtml(p.health ?? 0)}</dd></div>
         <div><dt>蓝条</dt><dd class="player-stock">${escapeHtml(p.stock ?? 0)}</dd></div>
         <div><dt>位置</dt><dd title="${placeName}">${placeName}</dd></div>
+        <div><dt>战力</dt><dd class="player-power">${adminPlayerPower(p)}</dd></div>
       </dl>
       <dl class="adm-stats">${stats}</dl>
       <div class="player-ops">
